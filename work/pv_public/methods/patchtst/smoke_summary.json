@@ -1,0 +1,23 @@
+{
+ "method": "PatchTST",
+ "status": "smoke_only_not_a_reproduction",
+ "station": "S-1 (station00)",
+ "pred_len": 96,
+ "epochs": 1,
+ "patience_used": 1,
+ "gpu": false,
+ "omp_num_threads": 8,
+ "train_windows": 23002,
+ "val_windows": 2805,
+ "test_windows_dataset": 2804,
+ "test_windows_evaluated_drop_last": 2688,
+ "epoch_time_sec": 1205.0909,
+ "elapsed_sec": 1253.54,
+ "val_loss_epoch1": 0.9630543,
+ "val_r2_epoch1": 0.4117647,
+ "test_mse_mw2": 1.0418871641159058,
+ "test_mae_mw": 0.7986838221549988,
+ "test_r2": 0.5610238909721375,
+ "source": "work/pv_public/methods/zju_pv_power results/ PatchTST/96/...; log smoke_S1_e1.log",
+ "note": "only one epoch; do not compare with trained models"
+}

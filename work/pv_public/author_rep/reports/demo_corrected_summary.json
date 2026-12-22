@@ -1,0 +1,38 @@
+{
+ "station": "station07",
+ "start_bjt": "2019-03-17 00:00",
+ "end_bjt": "2019-03-19 00:00",
+ "rows": 192,
+ "tilt_deg": 31.0,
+ "modules_per_string": 20,
+ "strings_per_inverter": 100,
+ "panel_count": 80000,
+ "n_arrays": 40.0,
+ "mcclear_step_hours": 0.25,
+ "pv_clr_peak_mw": 15.973820143306895,
+ "power_peak_mw": 13.86994,
+ "days": [
+  {
+   "day": "2019-03-17",
+   "n_rows": 96,
+   "n_daylight": 42,
+   "kpv_median": 0.7710917620407092,
+   "kpv_mean": 0.7085621124795289,
+   "kpv_min": 0.41018004645393447,
+   "kpv_max": 0.897687149090042,
+   "rmse_mw": 1.7738655147091045,
+   "mae_mw": 1.112794382320602
+  },
+  {
+   "day": "2019-03-18",
+   "n_rows": 96,
+   "n_daylight": 43,
+   "kpv_median": 0.3044797988302714,
+   "kpv_mean": 0.33990040619827155,
+   "kpv_min": 0.10848267592775318,
+   "kpv_max": 0.6359213179980333,
+   "rmse_mw": 4.682425694237685,
+   "mae_mw": 2.830498671282252
+  }
+ ]
+}

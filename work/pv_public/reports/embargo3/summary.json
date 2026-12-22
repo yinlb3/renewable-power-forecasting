@@ -1,0 +1,94 @@
+{
+ "tag": "embargo3",
+ "protocol_role": "sensitivity",
+ "status": "valid_conservative_sensitivity",
+ "embargo_days": 3,
+ "embargo_hours": 72.0,
+ "n_rows": 98263,
+ "n_stations": 10,
+ "n_folds": 83,
+ "n_target_days": 286,
+ "n_train_days_min": 32,
+ "n_train_days_max": 331,
+ "primary_metric": "nrmse_cap_pct",
+ "best_model": "lgbm_full",
+ "best_nrmse_cap_pct": 12.4503,
+ "models": [
+  {
+   "model": "lgbm_full",
+   "n": 98263,
+   "rmse_mw": 2.3966,
+   "nrmse_cap_pct": 12.4503,
+   "mae_mw": 1.5901,
+   "bias_mw": 0.0937,
+   "r2": 0.8138
+  },
+  {
+   "model": "lgbm_phys",
+   "n": 98263,
+   "rmse_mw": 2.5917,
+   "nrmse_cap_pct": 13.3675,
+   "mae_mw": 1.7525,
+   "bias_mw": 0.143,
+   "r2": 0.7823
+  },
+  {
+   "model": "linear_sw_cosz",
+   "n": 98263,
+   "rmse_mw": 2.7399,
+   "nrmse_cap_pct": 14.066,
+   "mae_mw": 1.8913,
+   "bias_mw": 0.1765,
+   "r2": 0.7567
+  },
+  {
+   "model": "lgbm_swdown",
+   "n": 98263,
+   "rmse_mw": 2.7485,
+   "nrmse_cap_pct": 14.2486,
+   "mae_mw": 1.9534,
+   "bias_mw": 0.4134,
+   "r2": 0.7551
+  },
+  {
+   "model": "linear_swdown",
+   "n": 98263,
+   "rmse_mw": 2.7736,
+   "nrmse_cap_pct": 14.377,
+   "mae_mw": 2.0075,
+   "bias_mw": 0.5961,
+   "r2": 0.7506
+  },
+  {
+   "model": "nwp_direct",
+   "n": 98263,
+   "rmse_mw": 3.5661,
+   "nrmse_cap_pct": 18.8513,
+   "mae_mw": 2.5892,
+   "bias_mw": 0.8547,
+   "r2": 0.5878
+  },
+  {
+   "model": "climatology",
+   "n": 98263,
+   "rmse_mw": 3.6102,
+   "nrmse_cap_pct": 19.052,
+   "mae_mw": 2.7532,
+   "bias_mw": -0.4098,
+   "r2": 0.5775
+  }
+ ],
+ "withdrawn_models": {
+  "models": [
+   "persistence",
+   "linear_sw_persist",
+   "linear_sw_cosz_persist",
+   "lgbm_persist",
+   "lgbm_resid"
+  ],
+  "reason": "Use t-24 h measured power which is not observed for most daytime targets at the D-1 08:00 BJT business use time; never cite as valid results."
+ },
+ "ci_note": "Point metrics above are from the existing run summary; 95% bootstrap CI values are reported in docs/pv_forecast_cn.md and in bootstrap_nrmse.csv after running pvod_forecast.py.",
+ "sample_filter_note": "Daytime rows use cosz > cos(85 deg); the historical sample frame also requires non-null t-24 h lag solely for frame consistency and never as a model input for valid models.",
+ "limitation": "Conservative sensitivity protocol with a 72 h (3-day) training buffer before month start (83 folds). NWP initialization lead (28-51.75 h from block alignment; official window +28 to +54 h) is reconstructed from Supplementary Note 2 of the 2026 follow-up paper, not an official per-row issue timestamp. Exploratory, not pre-registered."
+}

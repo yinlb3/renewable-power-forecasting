@@ -1,0 +1,3 @@
+date_time,nwp_globalirrad,nwp_directirrad,nwp_temperature,nwp_humidity,nwp_windspeed,nwp_winddirection,nwp_pressure,lmd_totalirrad,lmd_diffuseirrad,lmd_temperature,lmd_pressure,lmd_winddirection,lmd_windspeed,power,station
+2019-01-01 01:15:00,223.905,188.32,-9.69,32.66,1.69,182.85,1038.63,171.0,106.0,-7.75,1040.650025,165.0,0.25,0.7154295,station00
+2019-01-01 01:15:00,232.25,196.09,-7.41,28.86,1.65,309.62,1035.99,149.0,94.0,-7.6,1039.0,309.0,1.3,0.639844,station00

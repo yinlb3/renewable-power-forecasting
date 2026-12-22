@@ -1,0 +1,24 @@
+# Declared Python environment requirements (agents must not auto-install).
+# Python version requirement: >=3.13,<3.14 (development baseline: 3.13.18).
+# Runtime policy: CPU-only (never enable CUDA), at most 8 CPU threads.
+
+# Core scientific stack (tested: numpy 2.5.5, pandas 3.1.2, scipy 1.18.1)
+numpy>=2.5
+pandas>=3.1
+scipy>=1.18
+pyarrow>=26.0
+PyYAML>=6.0
+
+# Machine learning models (tested: lightgbm 4.6.0, xgboost 3.4.2,
+# scikit-learn 1.10.0; torch runs CPU-only here)
+lightgbm>=4.6
+xgboost>=3.4
+scikit-learn>=1.10
+torch>=2.5
+
+# Plotting and paper reading
+# Tested: matplotlib 3.11.2. pypdf is needed only for PDF input in
+# paper_reader.py (plain .txt input works without it). Author-demo pvlib
+# 0.8.1 and pysolar are used from local vendor sources, not installed.
+matplotlib>=3.11
+pypdf>=3.0

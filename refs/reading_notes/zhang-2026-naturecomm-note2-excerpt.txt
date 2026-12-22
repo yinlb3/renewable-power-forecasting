@@ -1,0 +1,34 @@
+Source: Nature Communications 2026, DOI 10.1038/s41467-026-73817-3,
+Supplementary Information, Supplementary Note 2 "Source of weather
+forecast data" (PDF https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-026-73817-3/MediaObjects/41467_2026_73817_MOESM1_ESM.pdf).
+Read 2026-12-22. The excerpt below was recovered from a partially
+downloaded PDF content stream and spaces were normalised; typos from
+the PDF extraction were fixed manually. Check the PDF for the final
+quote.
+
+The NWP data used in this study originate from the Weather Research and
+Forecasting (WRF) model, specifically the Advanced Research WRF (ARW)
+version 3.9.1 modeling system described in Yao et al. [1]. The regional
+WRF model runs once per day in an operational configuration, and is
+initialized using 3-hourly, 0.125 degree global forecasts from the
+European Centre for Medium-Range Weather Forecasting (ECMWF) ...
+For each daily run, the NWP variables are extracted over a lead-time
+window from +28 h to +54 h after model initialization and are provided
+at a 15-minute temporal resolution to match the sampling interval of
+the PV power measurements. ...
+
+Supplementary Table 2: Configuration of the NWP forecasts in the PVOD
+dataset [1].
+Regional NWP model: WRF-ARW, version 3.9.1
+Driving global model: ECMWF global NWP forecasts (3-hourly, 0.125 deg)
+Operational schedule: One WRF integration per day
+Initialization and forcing: Initialized by ECMWF global forecasts
+disseminated at 12 UTC
+Horizontal resolution: 4 km grid spacing
+Vertical levels: 45 terrain-following levels, model top at 70 hPa
+Forecast horizon used: +28 h to +54 h from model initialization
+Length of used horizon: 24 h
+Temporal resolution: 15-min output interval
+
+Consequently, for any time point t in the dataset, the NWP features
+originate from a forecast issued 28 to 54 hours earlier.

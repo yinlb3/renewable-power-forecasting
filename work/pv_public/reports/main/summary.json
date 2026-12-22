@@ -1,0 +1,87 @@
+{
+ "tag": "main",
+ "protocol_role": "withdrawn_diagnostic",
+ "status": "withdrawn_leakage_diagnostic",
+ "do_not_cite_as_result": true,
+ "embargo_days": 0,
+ "embargo_hours": 0.0,
+ "n_rows": 104500,
+ "n_stations": 10,
+ "n_folds": 87,
+ "n_target_days": 317,
+ "n_train_days_min": 30,
+ "n_train_days_max": 334,
+ "note": "Legacy 0-day embargo run retained only as a leakage diagnostic. It happens to have 87 station-month folds like business_day_ahead, but training uses 0 h embargo (labels postdating issue are included) and the full table also contains withdrawn t-24 h persist models. Never cite these numbers as valid results; use business_day_ahead instead.",
+ "valid_feature_models_diagnostic_only": [
+  {
+   "model": "lgbm_full",
+   "n": 104500,
+   "rmse_mw": 2.4968,
+   "nrmse_cap_pct": 12.9468,
+   "mae_mw": 1.6582,
+   "bias_mw": 0.1042,
+   "r2": 0.7967
+  },
+  {
+   "model": "lgbm_phys",
+   "n": 104500,
+   "rmse_mw": 2.6035,
+   "nrmse_cap_pct": 13.4131,
+   "mae_mw": 1.7647,
+   "bias_mw": 0.1228,
+   "r2": 0.7789
+  },
+  {
+   "model": "linear_sw_cosz",
+   "n": 104500,
+   "rmse_mw": 2.7487,
+   "nrmse_cap_pct": 14.0886,
+   "mae_mw": 1.9047,
+   "bias_mw": 0.1387,
+   "r2": 0.7536
+  },
+  {
+   "model": "lgbm_swdown",
+   "n": 104500,
+   "rmse_mw": 2.8171,
+   "nrmse_cap_pct": 14.5565,
+   "mae_mw": 2.0052,
+   "bias_mw": 0.3722,
+   "r2": 0.7411
+  },
+  {
+   "model": "linear_swdown",
+   "n": 104500,
+   "rmse_mw": 2.8516,
+   "nrmse_cap_pct": 14.7223,
+   "mae_mw": 2.0615,
+   "bias_mw": 0.5404,
+   "r2": 0.7348
+  },
+  {
+   "model": "climatology",
+   "n": 104500,
+   "rmse_mw": 3.5944,
+   "nrmse_cap_pct": 18.9001,
+   "mae_mw": 2.7351,
+   "bias_mw": -0.3939,
+   "r2": 0.5786
+  },
+  {
+   "model": "nwp_direct",
+   "n": 104500,
+   "rmse_mw": 3.6625,
+   "nrmse_cap_pct": 19.2499,
+   "mae_mw": 2.6373,
+   "bias_mw": 0.7065,
+   "r2": 0.5625
+  }
+ ],
+ "withdrawn_models_removed_from_listing": [
+  "persistence",
+  "linear_sw_persist",
+  "linear_sw_cosz_persist",
+  "lgbm_persist",
+  "lgbm_resid"
+ ]
+}

@@ -1,0 +1,15 @@
+# Zero-dependency repository checks on GitHub Actions (no pip installs).
+name: repo-checks
+
+'on':
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Run stdlib repository and syntax checks
+        run: python3 -X utf8 work/pv_public/scripts/repo_check.py

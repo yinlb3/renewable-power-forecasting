@@ -1,0 +1,1027 @@
+[
+ {
+  "pdf": "papers\\Asghar R et al - 2024 - Artificial_Neural_Networks_for_Photovoltaic_Power_Forecasting_A_Review_of_Five_Promising_Models.pdf",
+  "txt": "text\\Asghar R et al - 2024 - Artificial_Neural_Networks_for_Photovoltaic_Power_Forecasting_A_Review_of_Five_Promising_Models.txt",
+  "pages": 25,
+  "chars": 127111,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "RAFIQ ASGHAR"
+   },
+   {
+    "page": 1,
+    "line": "AND ASSIA MAHROUCH"
+   },
+   {
+    "page": 1,
+    "line": "VOLUME 12, 2024"
+   },
+   {
+    "page": 2,
+    "line": "90462 VOLUME 12, 2024"
+   },
+   {
+    "page": 3,
+    "line": "VOLUME 12, 2024 90463"
+   },
+   {
+    "page": 4,
+    "line": "90464 VOLUME 12, 2024"
+   },
+   {
+    "page": 5,
+    "line": "VOLUME 12, 2024 90465"
+   },
+   {
+    "page": 6,
+    "line": "90466 VOLUME 12, 2024"
+   },
+   {
+    "page": 7,
+    "line": "VOLUME 12, 2024 90467"
+   },
+   {
+    "page": 8,
+    "line": "90468 VOLUME 12, 2024"
+   },
+   {
+    "page": 9,
+    "line": "FORECASTING"
+   },
+   {
+    "page": 9,
+    "line": "VOLUME 12, 2024 90469"
+   },
+   {
+    "page": 10,
+    "line": "90470 VOLUME 12, 2024"
+   },
+   {
+    "page": 11,
+    "line": "VOLUME 12, 2024 90471"
+   },
+   {
+    "page": 12,
+    "line": "90472 VOLUME 12, 2024"
+   },
+   {
+    "page": 13,
+    "line": "VOLUME 12, 2024 90473"
+   },
+   {
+    "page": 14,
+    "line": "90474 VOLUME 12, 2024"
+   },
+   {
+    "page": 15,
+    "line": "VOLUME 12, 2024 90475"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 40,
+   "day-ahead": 7,
+   "day ahead": 0,
+   "rmse": 34,
+   "mae": 23,
+   "nrmse": 0,
+   "github": 1,
+   "code availability": 0,
+   "train": 26,
+   "validation": 2,
+   "test": 10,
+   "split": 0,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Khouili O et al - 2025 - Evaluating_the_impact_of_deep_learning_approaches_on_solar_and_photovoltaic_power_forecasting_A_systematic_review.pdf",
+  "txt": "text\\Khouili O et al - 2025 - Evaluating_the_impact_of_deep_learning_approaches_on_solar_and_photovoltaic_power_forecasting_A_systematic_review.txt",
+  "pages": 18,
+  "chars": 124344,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "A R T I C L E  I N F O"
+   },
+   {
+    "page": 1,
+    "line": "A B S T R A C T"
+   },
+   {
+    "page": 4,
+    "line": "ACM, IEEE,"
+   },
+   {
+    "page": 8,
+    "line": "CNN-LSTM, CNN-GRU, LSTM-CNN, GRU-CNN"
+   },
+   {
+    "page": 13,
+    "line": "P1, P2, P8, P10,"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 51,
+   "day-ahead": 10,
+   "day ahead": 1,
+   "rmse": 14,
+   "mae": 6,
+   "nrmse": 1,
+   "github": 0,
+   "code availability": 0,
+   "train": 18,
+   "validation": 11,
+   "test": 7,
+   "split": 1,
+   "wrf": 0,
+   "nwp": 2
+  }
+ },
+ {
+  "pdf": "papers\\Lim B et al - 2021 - Temporal_Fusion_Transformers_for_Interpretable_Multi-horizon_Time_Series_Forecasting.pdf",
+  "txt": "text\\Lim B et al - 2021 - Temporal_Fusion_Transformers_for_Interpretable_Multi-horizon_Time_Series_Forecasting.txt",
+  "pages": 27,
+  "chars": 63715,
+  "heading_candidates": [
+   {
+    "page": 26,
+    "line": "APPENDIX"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "day ahead": 0,
+   "rmse": 0,
+   "mae": 0,
+   "nrmse": 0,
+   "github": 2,
+   "code availability": 0,
+   "train": 30,
+   "validation": 6,
+   "test": 15,
+   "split": 2,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Liu M et al - 2025 - Day-ahead_photovoltaic_power_forecasting_based_on_corrected_numeric_weather_prediction_and_domain_generalization.pdf",
+  "txt": "text\\Liu M et al - 2025 - Day-ahead_photovoltaic_power_forecasting_based_on_corrected_numeric_weather_prediction_and_domain_generalization.txt",
+  "pages": 15,
+  "chars": 62786,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "A R T I C L E I N F O A B S T R A C T"
+   },
+   {
+    "page": 10,
+    "line": "LSTM"
+   },
+   {
+    "page": 10,
+    "line": "LSTM"
+   },
+   {
+    "page": 10,
+    "line": "C-LSTM"
+   },
+   {
+    "page": 10,
+    "line": "C-LSTM"
+   },
+   {
+    "page": 10,
+    "line": "LSTM"
+   },
+   {
+    "page": 10,
+    "line": "LSTM"
+   },
+   {
+    "page": 10,
+    "line": "C-LSTM"
+   },
+   {
+    "page": 10,
+    "line": "C-LSTM"
+   },
+   {
+    "page": 10,
+    "line": "LSTM"
+   },
+   {
+    "page": 10,
+    "line": "LSTM"
+   },
+   {
+    "page": 10,
+    "line": "C-LSTM"
+   },
+   {
+    "page": 10,
+    "line": "C-LSTM"
+   }
+  ],
+  "counts": {
+   "pvod": 3,
+   "photovoltaic": 20,
+   "day-ahead": 10,
+   "day ahead": 0,
+   "rmse": 10,
+   "mae": 10,
+   "nrmse": 0,
+   "github": 0,
+   "code availability": 0,
+   "train": 44,
+   "validation": 15,
+   "test": 16,
+   "split": 11,
+   "wrf": 2,
+   "nwp": 94
+  }
+ },
+ {
+  "pdf": "papers\\Liu Y et al - 2024 - iTransformer_Inverted_Transformers_Are_Effective_for_Time_Series_Forecasting.pdf",
+  "txt": "text\\Liu Y et al - 2024 - iTransformer_Inverted_Transformers_Are_Effective_for_Time_Series_Forecasting.txt",
+  "pages": 25,
+  "chars": 91393,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "ITRANSFORMER : I NVERTED TRANSFORMERS ARE"
+   },
+   {
+    "page": 1,
+    "line": "EFFECTIVE FOR TIME SERIES FORECASTING"
+   },
+   {
+    "page": 1,
+    "line": "ABSTRACT"
+   },
+   {
+    "page": 1,
+    "line": "1 I NTRODUCTION"
+   },
+   {
+    "page": 3,
+    "line": "2 R ELATED WORK"
+   },
+   {
+    "page": 3,
+    "line": "3 ITRANSFORMER"
+   },
+   {
+    "page": 3,
+    "line": "3.1 S TRUCTURE OVERVIEW"
+   },
+   {
+    "page": 4,
+    "line": "3.2 I NVERTED TRANSFORMER COMPONENTS"
+   },
+   {
+    "page": 5,
+    "line": "4 E XPERIMENTS"
+   },
+   {
+    "page": 6,
+    "line": "4.1 F ORECASTING RESULTS"
+   },
+   {
+    "page": 6,
+    "line": "4.2 ITRANSFORMERS GENERALITY"
+   },
+   {
+    "page": 8,
+    "line": "L7UDQVIRUPHU L)ORZIRUPHU L,QIRUPHU 7UDQVIRUPHU )ORZIRUPHU ,QIRUPHU"
+   },
+   {
+    "page": 8,
+    "line": "4.3 M ODEL ANALYSIS"
+   },
+   {
+    "page": 8,
+    "line": "MSE MAE MSE MAE MSE MAE MSE MAE"
+   },
+   {
+    "page": 9,
+    "line": "5 C ONCLUSION AND FUTURE WORK"
+   },
+   {
+    "page": 10,
+    "line": "6 E THICS STATEMENT"
+   },
+   {
+    "page": 10,
+    "line": "7 R EPRODUCIBILITY STATEMENT"
+   },
+   {
+    "page": 10,
+    "line": "ACKNOWLEDGMENTS"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "day ahead": 0,
+   "rmse": 0,
+   "mae": 75,
+   "nrmse": 0,
+   "github": 1,
+   "code availability": 0,
+   "train": 38,
+   "validation": 3,
+   "test": 5,
+   "split": 2,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.pdf",
+  "txt": "text\\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.txt",
+  "pages": 24,
+  "chars": 89163,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "A T IME SERIES IS WORTH 64 W ORDS :"
+   },
+   {
+    "page": 1,
+    "line": "LONG -TERM FORECASTING WITH TRANSFORMERS"
+   },
+   {
+    "page": 1,
+    "line": "ABSTRACT"
+   },
+   {
+    "page": 1,
+    "line": "1 I NTRODUCTION"
+   },
+   {
+    "page": 3,
+    "line": "2 R ELATED WORK"
+   },
+   {
+    "page": 3,
+    "line": "3 P ROPOSED METHOD"
+   },
+   {
+    "page": 3,
+    "line": "3.1 M ODEL STRUCTURE"
+   },
+   {
+    "page": 5,
+    "line": "3.2 R EPRESENTATION LEARNING"
+   },
+   {
+    "page": 6,
+    "line": "4 E XPERIMENTS"
+   },
+   {
+    "page": 6,
+    "line": "4.1 L ONG -TERM TIME SERIES FORECASTING"
+   },
+   {
+    "page": 6,
+    "line": "4.2 R EPRESENTATION LEARNING"
+   },
+   {
+    "page": 8,
+    "line": "4.3 A BLATION STUDY"
+   },
+   {
+    "page": 9,
+    "line": "5 C ONCLUSION AND FUTURE WORK"
+   },
+   {
+    "page": 10,
+    "line": "REFERENCES"
+   },
+   {
+    "page": 13,
+    "line": "A A PPENDIX"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "day ahead": 0,
+   "rmse": 0,
+   "mae": 85,
+   "nrmse": 0,
+   "github": 2,
+   "code availability": 0,
+   "train": 58,
+   "validation": 1,
+   "test": 8,
+   "split": 2,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Ouyang Z et al - 2025 - Day-ahead_photovoltaic_power_forecasting_with_multi-source_temporal-feature_convolutional_networks.pdf",
+  "txt": "text\\Ouyang Z et al - 2025 - Day-ahead_photovoltaic_power_forecasting_with_multi-source_temporal-feature_convolutional_networks.txt",
+  "pages": 17,
+  "chars": 50492,
+  "heading_candidates": [],
+  "counts": {
+   "pvod": 3,
+   "photovoltaic": 24,
+   "day-ahead": 5,
+   "day ahead": 0,
+   "rmse": 34,
+   "mae": 9,
+   "nrmse": 15,
+   "github": 1,
+   "code availability": 0,
+   "train": 22,
+   "validation": 5,
+   "test": 10,
+   "split": 5,
+   "wrf": 1,
+   "nwp": 54
+  }
+ },
+ {
+  "pdf": "papers\\Tao K et al - 2024 - Operational_day-ahead_photovoltaic_power_forecasting_based_on_transformer_variant.pdf",
+  "txt": "text\\Tao K et al - 2024 - Operational_day-ahead_photovoltaic_power_forecasting_based_on_transformer_variant.txt",
+  "pages": 16,
+  "chars": 89045,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "HIGHLIGHTS"
+   },
+   {
+    "page": 1,
+    "line": "ARTICLE INFO"
+   },
+   {
+    "page": 1,
+    "line": "ABSTRACT"
+   },
+   {
+    "page": 9,
+    "line": "MICN RMSE"
+   }
+  ],
+  "counts": {
+   "pvod": 5,
+   "photovoltaic": 28,
+   "day-ahead": 24,
+   "day ahead": 0,
+   "rmse": 39,
+   "mae": 36,
+   "nrmse": 0,
+   "github": 1,
+   "code availability": 0,
+   "train": 18,
+   "validation": 4,
+   "test": 36,
+   "split": 2,
+   "wrf": 2,
+   "nwp": 71
+  }
+ },
+ {
+  "pdf": "papers\\Vaswani A et al - 2017 - Attention_Is_All_You_Need.pdf",
+  "txt": "text\\Vaswani A et al - 2017 - Attention_Is_All_You_Need.txt",
+  "pages": 15,
+  "chars": 39891,
+  "heading_candidates": [
+   {
+    "page": 2,
+    "line": "1 Introduction"
+   },
+   {
+    "page": 2,
+    "line": "2 Background"
+   },
+   {
+    "page": 2,
+    "line": "3 Model Architecture"
+   },
+   {
+    "page": 3,
+    "line": "3.1 Encoder and Decoder Stacks"
+   },
+   {
+    "page": 3,
+    "line": "3.2 Attention"
+   },
+   {
+    "page": 4,
+    "line": "3.2.1 Scaled Dot-Product Attention"
+   },
+   {
+    "page": 4,
+    "line": "3.2.2 Multi-Head Attention"
+   },
+   {
+    "page": 5,
+    "line": "3.2.3 Applications of Attention in our Model"
+   },
+   {
+    "page": 5,
+    "line": "3.3 Position-wise Feed-Forward Networks"
+   },
+   {
+    "page": 5,
+    "line": "3.4 Embeddings and Softmax"
+   },
+   {
+    "page": 6,
+    "line": "3.5 Positional Encoding"
+   },
+   {
+    "page": 6,
+    "line": "4 Why Self-Attention"
+   },
+   {
+    "page": 7,
+    "line": "5 Training"
+   },
+   {
+    "page": 7,
+    "line": "5.1 Training Data and Batching"
+   },
+   {
+    "page": 7,
+    "line": "5.2 Hardware and Schedule"
+   },
+   {
+    "page": 7,
+    "line": "5.3 Optimizer"
+   },
+   {
+    "page": 7,
+    "line": "5.4 Regularization"
+   },
+   {
+    "page": 8,
+    "line": "EN-DE EN-FR EN-DE EN-FR"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "day ahead": 0,
+   "rmse": 0,
+   "mae": 0,
+   "nrmse": 0,
+   "github": 1,
+   "code availability": 0,
+   "train": 43,
+   "validation": 0,
+   "test": 4,
+   "split": 1,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Wang S et al - 2024 - TimeMixer_Decomposable_Multiscale_Mixing_for_Time_Series_Forecasting.pdf",
+  "txt": "text\\Wang S et al - 2024 - TimeMixer_Decomposable_Multiscale_Mixing_for_Time_Series_Forecasting.txt",
+  "pages": 28,
+  "chars": 93676,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "TIME MIXER : D ECOMPOSABLE MULTISCALE MIXING"
+   },
+   {
+    "page": 1,
+    "line": "FOR TIME SERIES FORECASTING"
+   },
+   {
+    "page": 1,
+    "line": "ABSTRACT"
+   },
+   {
+    "page": 1,
+    "line": "1 I NTRODUCTION"
+   },
+   {
+    "page": 2,
+    "line": "2 R ELATED WORK"
+   },
+   {
+    "page": 2,
+    "line": "2.1 T EMPORAL MODELING IN DEEP TIME SERIES FORECASTING"
+   },
+   {
+    "page": 3,
+    "line": "2.2 M IXING NETWORKS"
+   },
+   {
+    "page": 3,
+    "line": "3 T IME MIXER"
+   },
+   {
+    "page": 3,
+    "line": "3.1 M ULTISCALE MIXING ARCHITECTURE"
+   },
+   {
+    "page": 4,
+    "line": "3.2 P AST DECOMPOSABLE MIXING"
+   },
+   {
+    "page": 5,
+    "line": "3.3 F UTURE MULTIPREDICTOR MIXING"
+   },
+   {
+    "page": 5,
+    "line": "4 E XPERIMENTS"
+   },
+   {
+    "page": 6,
+    "line": "4.1 M AIN RESULTS"
+   },
+   {
+    "page": 7,
+    "line": "PEMS03"
+   },
+   {
+    "page": 7,
+    "line": "PEMS04"
+   },
+   {
+    "page": 7,
+    "line": "PEMS07"
+   },
+   {
+    "page": 7,
+    "line": "PEMS08"
+   },
+   {
+    "page": 7,
+    "line": "4.2 M ODEL ANALYSIS"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "day ahead": 0,
+   "rmse": 25,
+   "mae": 85,
+   "nrmse": 0,
+   "github": 2,
+   "code availability": 0,
+   "train": 7,
+   "validation": 1,
+   "test": 8,
+   "split": 0,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Wu H et al - 2023 - TimesNet_Temporal_2D-Variation_Modeling_for_General_Time_Series_Analysis.pdf",
+  "txt": "text\\Wu H et al - 2023 - TimesNet_Temporal_2D-Variation_Modeling_for_General_Time_Series_Analysis.txt",
+  "pages": 23,
+  "chars": 120032,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "TIMES NET: T EMPORAL 2D-VARIATION MODELING"
+   },
+   {
+    "page": 1,
+    "line": "FOR GENERAL TIME SERIES ANALYSIS"
+   },
+   {
+    "page": 1,
+    "line": "ABSTRACT"
+   },
+   {
+    "page": 1,
+    "line": "1 I NTRODUCTION"
+   },
+   {
+    "page": 3,
+    "line": "2 R ELATED WORK"
+   },
+   {
+    "page": 3,
+    "line": "3 T IMES NET"
+   },
+   {
+    "page": 3,
+    "line": "3.1 T RANSFORM 1D- VARIATIONS INTO 2D- VARIATIONS"
+   },
+   {
+    "page": 3,
+    "line": "FFT(X1D)"
+   },
+   {
+    "page": 4,
+    "line": "3.2 T IMES BLOCK"
+   },
+   {
+    "page": 6,
+    "line": "4 E XPERIMENTS"
+   },
+   {
+    "page": 6,
+    "line": "4.1 M AIN RESULTS"
+   },
+   {
+    "page": 6,
+    "line": "4.2 S HORT- AND LONG -TERM FORECASTING"
+   },
+   {
+    "page": 7,
+    "line": "4.3 I MPUTATION"
+   },
+   {
+    "page": 7,
+    "line": "4.4 C LASSIFICATION"
+   },
+   {
+    "page": 8,
+    "line": "4.5 A NOMALY DETECTION"
+   },
+   {
+    "page": 9,
+    "line": "4.6 M ODEL ANALYSIS"
+   },
+   {
+    "page": 9,
+    "line": "1.5 Electricity"
+   },
+   {
+    "page": 9,
+    "line": "5 C ONCLUSION AND FUTURE WORK"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "day ahead": 0,
+   "rmse": 0,
+   "mae": 58,
+   "nrmse": 0,
+   "github": 2,
+   "code availability": 0,
+   "train": 12,
+   "validation": 1,
+   "test": 3,
+   "split": 1,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Yang J et al - 2024 - Day-Ahead_PV_Power_Forecasting_Model_Based_on_Fine-Grained_Temporal_Attention_and_Cloud-Coverage_Spatial_Attention.pdf",
+  "txt": "text\\Yang J et al - 2024 - Day-Ahead_PV_Power_Forecasting_Model_Based_on_Fine-Grained_Temporal_Attention_and_Cloud-Coverage_Spatial_Attention.txt",
+  "pages": 12,
+  "chars": 56712,
+  "heading_candidates": [
+   {
+    "page": 2,
+    "line": "OUTPUT"
+   },
+   {
+    "page": 5,
+    "line": "TABLE I"
+   },
+   {
+    "page": 5,
+    "line": "VARIABLE DEFINITION"
+   },
+   {
+    "page": 7,
+    "line": "TABLE II"
+   },
+   {
+    "page": 7,
+    "line": "COMPARISON OF BASELINE MODELS AND STLAN PREDICTION RESULTS"
+   },
+   {
+    "page": 7,
+    "line": "TABLE III"
+   },
+   {
+    "page": 7,
+    "line": "COMPARISON OF K-MEANS BASED MODELS AND STLAN PREDICTION"
+   },
+   {
+    "page": 7,
+    "line": "RESULTS"
+   },
+   {
+    "page": 8,
+    "line": "TABLE IV"
+   },
+   {
+    "page": 8,
+    "line": "PERFORMANCE ANAL YSIS OFLONG SEQUENCE PREDICTION"
+   },
+   {
+    "page": 9,
+    "line": "TABLE V"
+   },
+   {
+    "page": 9,
+    "line": "PERFORMANCE ANAL YSIS OFWEA THERTYPE"
+   },
+   {
+    "page": 9,
+    "line": "TABLE VI"
+   },
+   {
+    "page": 9,
+    "line": "PERFORMANCE ANAL YSIS OFSPATIAL-TEMPORAL CORRELA TIONLEARNING"
+   },
+   {
+    "page": 10,
+    "line": "TABLE VII"
+   },
+   {
+    "page": 10,
+    "line": "PERFORMANCE ANAL YSIS OFDIFFERENT PARAMETERS"
+   },
+   {
+    "page": 10,
+    "line": "TABLE VIII"
+   },
+   {
+    "page": 10,
+    "line": "PERFORMANCE ANAL YSIS OFDIFFERENT MODEL INPUTS"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 14,
+   "day-ahead": 9,
+   "day ahead": 5,
+   "rmse": 5,
+   "mae": 7,
+   "nrmse": 0,
+   "github": 0,
+   "code availability": 0,
+   "train": 7,
+   "validation": 0,
+   "test": 9,
+   "split": 0,
+   "wrf": 0,
+   "nwp": 24
+  }
+ },
+ {
+  "pdf": "papers\\Yao T et al - 2021 - A_photovoltaic_power_output_dataset_Multi-source_photovoltaic_power_output_dataset_with_Python_toolkit.pdf",
+  "txt": "text\\Yao T et al - 2021 - A_photovoltaic_power_output_dataset_Multi-source_photovoltaic_power_output_dataset_with_Python_toolkit.txt",
+  "pages": 9,
+  "chars": 59817,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "A R T I C L E I N F O"
+   },
+   {
+    "page": 1,
+    "line": "A B S T R A C T"
+   }
+  ],
+  "counts": {
+   "pvod": 40,
+   "photovoltaic": 17,
+   "day-ahead": 1,
+   "day ahead": 0,
+   "rmse": 0,
+   "mae": 0,
+   "nrmse": 0,
+   "github": 5,
+   "code availability": 0,
+   "train": 12,
+   "validation": 2,
+   "test": 11,
+   "split": 3,
+   "wrf": 3,
+   "nwp": 55
+  }
+ },
+ {
+  "pdf": "papers\\Zeng A et al - 2023 - Are_Transformers_Effective_for_Time_Series_Forecasting.pdf",
+  "txt": "text\\Zeng A et al - 2023 - Are_Transformers_Effective_for_Time_Series_Forecasting.txt",
+  "pages": 15,
+  "chars": 64065,
+  "heading_candidates": [],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "day ahead": 0,
+   "rmse": 0,
+   "mae": 19,
+   "nrmse": 0,
+   "github": 3,
+   "code availability": 0,
+   "train": 20,
+   "validation": 0,
+   "test": 9,
+   "split": 0,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Zhang Y et al - 2026 - Rethinking_the_use_of_deep_learning_methods_for_photovoltaic_power_forecasting.pdf",
+  "txt": "text\\Zhang Y et al - 2026 - Rethinking_the_use_of_deep_learning_methods_for_photovoltaic_power_forecasting.txt",
+  "pages": 20,
+  "chars": 95442,
+  "heading_candidates": [
+   {
+    "page": 5,
+    "line": "0 NWP global irradiance Forecast ENWPg"
+   },
+   {
+    "page": 5,
+    "line": "1 NWP direct irradiance Forecast ENWPb"
+   },
+   {
+    "page": 5,
+    "line": "2 NWP temperature Forecast ENWPtem"
+   },
+   {
+    "page": 5,
+    "line": "3 NWP humidity Forecast ENWPhum"
+   },
+   {
+    "page": 5,
+    "line": "4 NWP wind speed Forecast ENWPws"
+   },
+   {
+    "page": 5,
+    "line": "5 NWP wind direction Forecast ENWPwd"
+   },
+   {
+    "page": 5,
+    "line": "6 LMD total irradiance Observation ELMDt"
+   },
+   {
+    "page": 5,
+    "line": "7 LMD diffuse irradiance Observation ELMDd"
+   },
+   {
+    "page": 5,
+    "line": "8 LMD temperature Observation ELMDtem"
+   },
+   {
+    "page": 5,
+    "line": "9 LMD pressure Observation ELMDpre"
+   },
+   {
+    "page": 5,
+    "line": "10 LMD wind direction Observation ELMDwd"
+   },
+   {
+    "page": 5,
+    "line": "11 LMD wind speed Observation ELMDws"
+   },
+   {
+    "page": 5,
+    "line": "12 Historical PV power Observation Y"
+   },
+   {
+    "page": 5,
+    "line": "13 Himawari-8 satellite irradiance Observation EH8g"
+   },
+   {
+    "page": 5,
+    "line": "14 AI weather model irradiance Forecast EAIg"
+   }
+  ],
+  "counts": {
+   "pvod": 3,
+   "photovoltaic": 19,
+   "day-ahead": 5,
+   "day ahead": 2,
+   "rmse": 1,
+   "mae": 19,
+   "nrmse": 1,
+   "github": 3,
+   "code availability": 1,
+   "train": 20,
+   "validation": 4,
+   "test": 12,
+   "split": 2,
+   "wrf": 1,
+   "nwp": 60
+  }
+ }
+]

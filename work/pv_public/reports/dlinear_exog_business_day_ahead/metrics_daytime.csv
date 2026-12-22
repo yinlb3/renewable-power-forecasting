@@ -1,0 +1,2 @@
+model,align_mode,n,rmse_mw,nrmse_cap_pct,mae_mw,bias_mw,r2
+dlinear_exog,inner_join_to_business_day_ahead_base,104467,3.24987016249012,16.74088981522338,2.2800735888297665,-0.08325592668981657,0.6555154821355165

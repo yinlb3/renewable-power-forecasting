@@ -1,0 +1,103 @@
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+venv/
+.env/
+.venv/
+
+# IDE, OS and tool session files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+.ipynb_checkpoints/
+.kimi/
+.claude/
+
+# Local configuration overrides and local handoff notes
+config/config.*.yaml
+config/*.local.yaml
+/CONTEXT.md
+.local_backup/
+.git_legacy_backup/
+
+# Local archives and unpublished manuscripts (never commit private data)
+paper/
+manuscript/
+docs/plan*.md
+docs/*_draft.md
+HISTORY*/
+/.vendor_git_meta/
+
+# Office documents and PDFs (paper PDFs stay local, never in Git)
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+*.pdf
+*.wps
+
+# Private data protection and local raw/processed data directories
+data/
+cache/
+output/
+results/
+figures/
+figs/
+ops/
+qc_log.csv
+logs/
+*.log
+
+# Model checkpoints, arrays, archives and large binary artifacts
+*.pth
+*.pt
+*.ckpt
+*.joblib
+*.pkl
+*.npy
+*.npz
+*.h5
+*.parquet
+*.zip
+*.rar
+*.whl
+*.part
+
+# Third-party source snapshots stay local only (not redistributed)
+work/pv_public/vendor/
+refs/PVODataset_repo/
+work/pv_public/methods/zju_pv_power/
+work/pv_public/methods/ltsf_linear_repo/
+
+# Extracted full text of papers stays local (copyright); notes/index stay in Git
+refs/text/
+refs/supplementary/*.pdf
+
+# CSV rule: ignore CSV by default (raw station data, prediction dumps),
+# then whitelist small summary tables and fixed external input tables.
+*.csv
+!examples/**/*.csv
+!refs/catalog/*.csv
+!work/pv_public/methods/method_register.csv
+!work/pv_public/reports/*.csv
+!work/pv_public/reports/*/*.csv
+!work/pv_public/author_rep/reports/*.csv
+
+# Never whitelist per-sample prediction CSVs, only metric summaries
+work/pv_public/reports/**/predictions*.csv
+
+# Temporary files
+temp/
+tmp/
+*.bak
+_*.py
+!__*__.py

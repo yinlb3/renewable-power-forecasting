@@ -1,0 +1,7 @@
+model,reference,n_folds,n_wins_vs_linear_sw_cosz,mean_delta_pp,median_delta_pp
+lgbm_full,linear_sw_cosz,87,62,-1.1587950865690235,-0.7766864544739454
+lgbm_phys,linear_sw_cosz,87,53,-0.6284430830448223,-0.26794122082079674
+lgbm_swdown,linear_sw_cosz,87,32,0.4828813326583702,0.41340410359108937
+linear_swdown,linear_sw_cosz,87,22,0.6606347006793618,0.49659953594345474
+nwp_direct,linear_sw_cosz,87,18,4.984432893671454,3.1940189599614133
+climatology,linear_sw_cosz,87,4,4.895742527481659,4.452684203731657

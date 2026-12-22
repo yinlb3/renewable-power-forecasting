@@ -1,0 +1,71 @@
+{
+ "tag": "pilot",
+ "protocol_role": "pilot_smoke_only",
+ "status": "smoke_only_not_a_result",
+ "do_not_cite_as_result": true,
+ "embargo_days": 0,
+ "embargo_hours": 0.0,
+ "n_rows": 4407,
+ "n_stations": 1,
+ "n_folds": 4,
+ "n_target_days": 121,
+ "n_train_days_min": 45,
+ "n_train_days_max": 135,
+ "note": "4-fold single-station pilot smoke check only (0 h embargo); not part of any protocol result and never cited in comparisons.",
+ "valid_feature_models_diagnostic_only": [
+  {
+   "model": "lgbm_phys",
+   "n": 4407,
+   "rmse_mw": 0.5055,
+   "nrmse_cap_pct": 7.659,
+   "mae_mw": 0.3541,
+   "bias_mw": 0.1139,
+   "r2": 0.7759
+  },
+  {
+   "model": "lgbm_full",
+   "n": 4407,
+   "rmse_mw": 0.5242,
+   "nrmse_cap_pct": 7.943,
+   "mae_mw": 0.3767,
+   "bias_mw": 0.1603,
+   "r2": 0.759
+  },
+  {
+   "model": "linear_swdown",
+   "n": 4407,
+   "rmse_mw": 0.59,
+   "nrmse_cap_pct": 8.9395,
+   "mae_mw": 0.457,
+   "bias_mw": 0.2799,
+   "r2": 0.6947
+  },
+  {
+   "model": "lgbm_swdown",
+   "n": 4407,
+   "rmse_mw": 0.5998,
+   "nrmse_cap_pct": 9.0871,
+   "mae_mw": 0.4711,
+   "bias_mw": 0.2562,
+   "r2": 0.6845
+  },
+  {
+   "model": "nwp_direct",
+   "n": 4407,
+   "rmse_mw": 0.8152,
+   "nrmse_cap_pct": 12.3518,
+   "mae_mw": 0.6577,
+   "bias_mw": 0.599,
+   "r2": 0.4171
+  },
+  {
+   "model": "climatology",
+   "n": 4407,
+   "rmse_mw": 0.9399,
+   "nrmse_cap_pct": 14.241,
+   "mae_mw": 0.7781,
+   "bias_mw": 0.599,
+   "r2": 0.2251
+  }
+ ]
+}

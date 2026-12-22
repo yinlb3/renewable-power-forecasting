@@ -1,0 +1,26 @@
+{
+ "author_demo_reproduced": true,
+ "raw_rows_total": 271968,
+ "author_qc_rows_total": 36072,
+ "corrected_qc_e0n_fixed_z33": 111603,
+ "corrected_qc_e0n_actual_zenith": 110432,
+ "metadata_station07_capacity_kw": 20000.0,
+ "metadata_station07_tilt": "South 31°",
+ "metadata_station07_modules": 80000,
+ "implied_array_count_20x100": 40.0,
+ "baseline_pv_clr_peak_mw": 16.117748011544094,
+ "after_corrected_reconstruction_peak_mw": 15.973820143306895,
+ "before_and_after_day_kpv_median": {
+  "baseline": [
+   0.9395617507228442,
+   0.3425540605776821
+  ],
+  "corrected": [
+   0.7710917620407092,
+   0.3044797988302714
+  ]
+ },
+ "McClear_first_date": "2019-03-05 00:00:00+00:00",
+ "McClear_last_date": "2019-03-20 23:45:00+00:00",
+ "note": "The corrected reconstruction uses metadata-consistent tilt, units and inverter count; it is our reconstruction, not an author claim. All values are traced to the CSV files here."
+}

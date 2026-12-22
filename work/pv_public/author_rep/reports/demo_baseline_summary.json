@@ -1,0 +1,46 @@
+{
+ "source": "PVOD authors Demo_Kpv.py / demo_K_pv.ipynb",
+ "station_id": 7,
+ "start_bjt": "2019-03-17 00:00",
+ "end_bjt": "2019-03-19 00:00",
+ "n_values_ac": 192,
+ "n_power_values": 193,
+ "n_kpv_nonzero": 83,
+ "n_kpv_zero": 109,
+ "pv_clr_peak_mw": 16.117748011544094,
+ "power_peak_mw": 13.86994,
+ "kpv_peak": 1.0275555972947525,
+ "kpv_baseline_definition": "power / (mc.ac/1e6 * 135), 0 if ac_i <= 1",
+ "days": [
+  {
+   "day": "2019-03-17",
+   "n_rows": 96,
+   "n_daylight_ac_gt_1mw": 41,
+   "kpv_mean": 0.858893807354857,
+   "kpv_median": 0.9395617507228442,
+   "kpv_min": 0.4741054176264755,
+   "kpv_max": 1.0275555972947525,
+   "power_mean_mw": 3.5925706770833337,
+   "power_max_mw": 13.86994,
+   "pv_clr_mean_mw": 4.023691979362206,
+   "pv_clr_max_mw": 14.595294432899548,
+   "rmse_mw": 0.9561148040423386,
+   "mae_mw": 0.45779684429802253
+  },
+  {
+   "day": "2019-03-18",
+   "n_rows": 96,
+   "n_daylight_ac_gt_1mw": 42,
+   "kpv_mean": 0.3482263329392099,
+   "kpv_median": 0.3425540605776821,
+   "kpv_min": 0.10564875124416113,
+   "kpv_max": 0.5901908067372251,
+   "power_mean_mw": 1.558473,
+   "power_max_mw": 8.853453,
+   "pv_clr_mean_mw": 4.446661431692743,
+   "pv_clr_max_mw": 16.117748011544094,
+   "rmse_mw": 4.948449994164573,
+   "mae_mw": 2.9092821816927414
+  }
+ ]
+}

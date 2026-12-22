@@ -1,0 +1,19 @@
+{
+ "start_bjt": "2019-03-06 00:00",
+ "end_bjt": "2019-03-07 00:00",
+ "note": "same original settings (scale135, default T/W, tilt from orientation_strategy=36.644) but correct dates; read_weather() was not used because it is hard-coded to 192 slots",
+ "pv_clr_peak_mw": 16.920859108981247,
+ "power_peak_mw": 14.3389,
+ "days": [
+  {
+   "day": "2019-03-06",
+   "n_daylight": 42,
+   "kpv_mean": 0.8157728195148573,
+   "kpv_median": 0.8349683007769944,
+   "kpv_min": 0.6294890275941053,
+   "kpv_max": 0.8575355456649897,
+   "rmse_mw": 1.2932576003204004,
+   "mae_mw": 0.8097477959553022
+  }
+ ]
+}
