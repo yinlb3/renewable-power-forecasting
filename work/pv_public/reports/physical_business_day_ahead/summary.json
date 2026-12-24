@@ -1,0 +1,29 @@
+{
+ "method": "physical",
+ "role": "adapted_physical_baseline",
+ "paper": "Mayer & Gróf (2021), Extensive comparison of physical models for photovoltaic power forecasting, Applied Energy 283:116239, doi:10.1016/j.apenergy.2020.116239",
+ "implementation": "Adapted physical chain on PVOD v5 business_day_ahead rows: NWP DNI+GHi closure, Liu-Jordan isotropic POA, physical IAM, NOCT cell temperature, linear PV module model and constant inverter efficiency.",
+ "parameters": {
+  "surface_azimuth_deg": 180.0,
+  "albedo": 0.2,
+  "noct_c": 45.0,
+  "gamma_pdc": -0.004,
+  "inverter_efficiency": 0.96,
+  "iam_n": 1.526,
+  "iam_k": 4.0,
+  "iam_l": 0.002,
+  "clip_to_cap": true
+ },
+ "n_rows": 105083,
+ "n_folds": 87,
+ "n_stations": 10,
+ "n_target_days": 317,
+ "deviation_notes": [
+  "Not a full Mayer & Gróf reproduction: their 32,400-chain comparison and BRL separation model are not rerun here. PVOD NWP supplies both GHI and DNI, so DHI is closure-derived and no separation model is applied.",
+  "No beam-shading calculation: PVOD metadata do not contain the row geometry needed for the paper beam-shading model.",
+  "Physical IAM uses the pvlib Marion-2017 physical form with n=1.526, K=4, L=0.002, applied to the beam component only; diffuse components receive no IAM correction.",
+  "NOCT=45 C, gamma_pdc=-0.004 / C and inverter efficiency 0.96 are fixed assumptions; PVOD has no module datasheet values for these parameters.",
+  "No calibration/training is done on PVOD power; predictions use only the target-day NWP fields and station metadata.",
+  "Predictions are clipped to [0, cap_mw]."
+ ]
+}

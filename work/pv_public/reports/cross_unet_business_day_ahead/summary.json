@@ -1,0 +1,71 @@
+{
+  "model": "cross_unet",
+  "role": "field_method_with_history_inputs",
+  "note": "Uses historical power + LMD + NWP inputs in addition to target-day NWP; report in a separate supplementary table, do not mix into the NWP-only primary ranking.",
+  "protocol": "business_day_ahead",
+  "n": 105083,
+  "n_folds": 87,
+  "n_days": 317,
+  "nrmse_cap_pct": 14.129316943897516,
+  "ci95_low": 13.613181528673413,
+  "ci95_high": 14.63358989494894,
+  "rmse_mw": 2.7254302575780653,
+  "mae_mw": 1.8146503038007138,
+  "bias_mw": 0.010078317561992471,
+  "r2": 0.7571050527043156,
+  "budget": {
+    "max_epochs": 100,
+    "patience": 10,
+    "lr": 0.0001,
+    "batch_size": 128,
+    "d_model": 256,
+    "d_ff": 512,
+    "e_layers": 3,
+    "d_layers": 4,
+    "n_heads": 4,
+    "factor": 10,
+    "seg_len": 24,
+    "seq_len": 96,
+    "pred_len": 96,
+    "dropout": 0.05,
+    "fc_dropout": 0.0,
+    "head_dropout": 0.0,
+    "enc_in": 13,
+    "train_stride": 1,
+    "seed": 20261222
+  },
+  "budget_discount_applied": false,
+  "early_stopping": "inner chronological val split, labels disjoint",
+  "business_window": "history [D-1 08:00, D-1 08:00 + 24h) ending at cutoff t0, target [t0+16h, t0+40h) = day D 00:00-24:00 BJT",
+  "input_adaptation": "seq_w_nwp_hist = history NWP (6ch), seq_x_hist = history x_enc (7ch) so corr channels align with cat(w_enc, x_enc)",
+  "test_slot_filling": {
+    "total_hist_slots_filled": 22893,
+    "total_nwp_slots_filled": 6,
+    "total_test_windows": 2436,
+    "method": "ffill within pre-cutoff history / past NWP, then train-scaler mean"
+  },
+  "timing_sec": {
+    "sum_fold_train_and_eval": 13788.5,
+    "mean_fold_sec": 158.49,
+    "mean_epochs_run": 18.82,
+    "mean_best_epoch": 8.82
+  },
+  "contrasts": [
+    {
+      "contrast": "cross_unet minus lgbm_full",
+      "diff_pp": 1.1931824336466514,
+      "ci_low_pp": 0.8483909737982929,
+      "ci_high_pp": 1.5347143381362232,
+      "prob_better": 0.0
+    },
+    {
+      "contrast": "cross_unet minus linear_sw_cosz",
+      "diff_pp": -0.031152077609639985,
+      "ci_low_pp": -0.45932409682942654,
+      "ci_high_pp": 0.4110018537928503,
+      "prob_better": 0.5645
+    }
+  ],
+  "gpu_name": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+  "wall_clock_sec_total_session": 2912.6
+}

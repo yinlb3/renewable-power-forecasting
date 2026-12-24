@@ -51,12 +51,24 @@ apply.
   seven values are in `work/pv_public/reports/business_day_ahead/summary.json`
   and `docs/pv_forecast_cn.md`.
 - **Old frame (104,500 rows) is historical only.** `embargo3` (83 folds,
-  98,263 rows, 286 days), generic method controls and exploratory tweaks
-  were not rerun in the 105,083-row frame; never mix them with the current
-  primary table. `reports/main/` and `reports/sensitivity/` are withdrawn
-  leakage diagnostics (old `main` had a 0 h buffer); never cite them.
-- No field-paper baseline has been reproduced yet; selecting and reproducing
-  one is the first priority. Generic ML/time-series models (XGBoost, RF,
+  98,263 rows, 286 days), DLinear and exploratory tweaks (p48, gates) were
+  not rerun in the 105,083-row frame; never mix them with the current
+  primary table. The new 72 h sensitivity `embargo3_n105083` (83 folds,
+  98,846 rows, 286 days; same-subset `lgbm_full` 12.59% vs 12.48%) and
+  `pvod_lead.py` were rerun on 2026-12-24 in `reports/embargo3_n105083/`
+  and `reports/lead_analysis/`. XGBoost, Random Forest (3 seeds, mean-pred
+  14.07% / 13.77%) and OLS14 (17.73%) were rerun on 105,083 rows as method
+  controls only in `reports/method_controls_105083/` (never call them
+  field baselines). Cross-Unet business-window adaptation (with history
+  inputs, separate table only) is 14.13% (13.61-14.63) in
+  `reports/cross_unet_business_day_ahead/`. `reports/main/` and
+  `reports/sensitivity/` are withdrawn leakage diagnostics; never cite.
+- Unified-protocol domain baselines (2026-12-23): AnEn 14.34% (95% CI
+  13.88-14.83); Larson 2016 single-station NWP-GHI OLS adaptation 14.24%
+  (13.81-14.68, theta_z in degrees; TCDC and 100 km variants not adapted);
+  an adapted physical chain 19.05% (18.50-19.58, formula-checked and kept
+  unchanged). AnEn and Larson are unified-protocol field-paper adaptations
+  with stated deviations. Generic ML/time-series models (XGBoost, RF,
   DLinear, PatchTST, ...) are method controls only. `persist48`, training-day
   gates and similar custom changes are post-hoc exploratory only.
 - Business timing: target day `D` uses the WRF run initialized at `D-2`
@@ -66,8 +78,11 @@ apply.
   +28 to +54 h). Feature legality is judged at `D-1` 08:00 BJT:
   `t-24h` power is not yet observed for most daytime targets (withdrawn);
   `t-48h` power is legal but exploratory only.
-- Tech stack: Python `>=3.13,<3.14`; `requirements.txt`; CPU only, at most
-  8 threads, never CUDA; never install/change packages or environments.
+- Tech stack: Python `>=3.13,<3.14`; `requirements.txt`; never
+  install/change packages or environments. Compute updated per user
+  instruction on 2026-12-23: full CPU parallelism (`n_jobs=-1`) and GPU
+  training (NVIDIA RTX 3070 Ti 8 GB, torch CUDA available) are allowed for
+  deep learning; do not shrink epochs/training budget for weak CPU.
   `work/pv_public/vendor/` holds local patched pvlib/pysolar/pytz for the
   author case only (Git-ignored, never redistributed).
 - The PVOD 2021 author case is a "toy example"; exact reproduction and the
@@ -104,7 +119,8 @@ python -X utf8 work/pv_public/methods/paper_reader.py outline <txt-or-pdf>
 - Use an activated environment; never hardcode interpreter paths.
 - Long runs: progress every 10 folds or 5-10%, small smoke slice first.
 - After script/doc edits run `repo_check.py` and `--help` on edited CLIs.
-- `pvod_lead.py` and `embargo3` were not rerun on the current frame.
+- `pvod_lead.py` and `embargo3_n105083` were rerun on 2026-12-24; only the
+  legacy 98,263-row `embargo3` tag is old-frame historical.
 
 ## 5. Editing and Git
 
@@ -139,4 +155,4 @@ python -X utf8 work/pv_public/methods/paper_reader.py outline <txt-or-pdf>
   models from the primary script; reran primary on 105,083 rows; excluded
   third-party snapshots; consolidated documentation.
 
-Last Updated: 2026-12-23
+Last Updated: 2026-12-24

@@ -97,6 +97,265 @@
   }
  },
  {
+  "pdf": "papers\\Bergmeir C et al - 2018 - A_note_on_the_validity_of_cross-validation_for_evaluating_autoregressive_time_series_prediction.pdf",
+  "txt": "text\\Bergmeir C et al - 2018 - A_note_on_the_validity_of_cross-validation_for_evaluating_autoregressive_time_series_prediction.txt",
+  "pages": 14,
+  "chars": 37774,
+  "heading_candidates": [
+   {
+    "page": 8,
+    "line": "MAPAE MPAE MAPAE MPAE"
+   },
+   {
+    "page": 8,
+    "line": "DGP:AR(3)"
+   },
+   {
+    "page": 8,
+    "line": "DGP:MA(1)"
+   },
+   {
+    "page": 8,
+    "line": "DGP:AR(12)"
+   },
+   {
+    "page": 9,
+    "line": "MAPAE MPAE MAPAE MPAE"
+   },
+   {
+    "page": 10,
+    "line": "MAPAE MPAE MAPAE MPAE"
+   },
+   {
+    "page": 10,
+    "line": "DGP:AR(3)"
+   },
+   {
+    "page": 10,
+    "line": "DGP:MA(1)"
+   },
+   {
+    "page": 10,
+    "line": "DGP:AR(12)"
+   },
+   {
+    "page": 11,
+    "line": "MAPAE MPAE MAPAE MPAE"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "day ahead": 0,
+   "rmse": 12,
+   "mae": 10,
+   "nrmse": 0,
+   "github": 0,
+   "code availability": 0,
+   "train": 11,
+   "validation": 31,
+   "test": 35,
+   "split": 0,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Bergstra J et al - 2012 - Random_Search_for_Hyper-Parameter_Optimization.pdf",
+  "txt": "text\\Bergstra J et al - 2012 - Random_Search_for_Hyper-Parameter_Optimization.txt",
+  "pages": 25,
+  "chars": 72790,
+  "heading_candidates": [
+   {
+    "page": 2,
+    "line": "BERGSTRA AND BENGIO"
+   },
+   {
+    "page": 3,
+    "line": "RANDOM SEARCH FOR HYPER-PARAMETER OPTIMIZATION"
+   },
+   {
+    "page": 4,
+    "line": "BERGSTRA AND BENGIO"
+   },
+   {
+    "page": 5,
+    "line": "RANDOM SEARCH FOR HYPER-PARAMETER OPTIMIZATION"
+   },
+   {
+    "page": 5,
+    "line": "2.1 Estimating Generalization"
+   },
+   {
+    "page": 6,
+    "line": "BERGSTRA AND BENGIO"
+   },
+   {
+    "page": 7,
+    "line": "RANDOM SEARCH FOR HYPER-PARAMETER OPTIMIZATION"
+   },
+   {
+    "page": 8,
+    "line": "BERGSTRA AND BENGIO"
+   },
+   {
+    "page": 8,
+    "line": "2.3 Data Sets"
+   },
+   {
+    "page": 9,
+    "line": "RANDOM SEARCH FOR HYPER-PARAMETER OPTIMIZATION"
+   },
+   {
+    "page": 10,
+    "line": "BERGSTRA AND BENGIO"
+   },
+   {
+    "page": 10,
+    "line": "2.4 Case Study: Neural Networks"
+   },
+   {
+    "page": 11,
+    "line": "RANDOM SEARCH FOR HYPER-PARAMETER OPTIMIZATION"
+   },
+   {
+    "page": 12,
+    "line": "BERGSTRA AND BENGIO"
+   },
+   {
+    "page": 13,
+    "line": "RANDOM SEARCH FOR HYPER-PARAMETER OPTIMIZATION"
+   },
+   {
+    "page": 14,
+    "line": "BERGSTRA AND BENGIO"
+   },
+   {
+    "page": 15,
+    "line": "RANDOM SEARCH FOR HYPER-PARAMETER OPTIMIZATION"
+   },
+   {
+    "page": 16,
+    "line": "BERGSTRA AND BENGIO"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "day ahead": 0,
+   "rmse": 0,
+   "mae": 0,
+   "nrmse": 0,
+   "github": 1,
+   "code availability": 0,
+   "train": 38,
+   "validation": 34,
+   "test": 49,
+   "split": 2,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Dolara A et al - 2015 - Comparison_of_different_physical_models_for_PV_power_output_prediction.pdf",
+  "txt": "text\\Dolara A et al - 2015 - Comparison_of_different_physical_models_for_PV_power_output_prediction.txt",
+  "pages": 17,
+  "chars": 66303,
+  "heading_candidates": [
+   {
+    "page": 2,
+    "line": "GTOT"
+   },
+   {
+    "page": 2,
+    "line": "GDIFF"
+   },
+   {
+    "page": 2,
+    "line": "GREFL"
+   },
+   {
+    "page": 2,
+    "line": "GDNI"
+   },
+   {
+    "page": 2,
+    "line": "IMPP"
+   },
+   {
+    "page": 2,
+    "line": "VMPP"
+   },
+   {
+    "page": 4,
+    "line": "GTOT"
+   },
+   {
+    "page": 6,
+    "line": "GNOCT"
+   },
+   {
+    "page": 10,
+    "line": "VOC (V)"
+   },
+   {
+    "page": 10,
+    "line": "ISC (A)"
+   },
+   {
+    "page": 10,
+    "line": "VMPP (V)"
+   },
+   {
+    "page": 10,
+    "line": "IMPP (A)"
+   },
+   {
+    "page": 10,
+    "line": "PMPP (W)"
+   },
+   {
+    "page": 10,
+    "line": "2 In datasheet, the decay is given for the expected lifetime of the PV"
+   },
+   {
+    "page": 11,
+    "line": "NOCT"
+   },
+   {
+    "page": 11,
+    "line": "SANDIA"
+   },
+   {
+    "page": 12,
+    "line": "NOCT"
+   },
+   {
+    "page": 12,
+    "line": "SANDIA"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 31,
+   "day-ahead": 0,
+   "day ahead": 0,
+   "rmse": 3,
+   "mae": 38,
+   "nrmse": 3,
+   "github": 0,
+   "code availability": 0,
+   "train": 4,
+   "validation": 1,
+   "test": 15,
+   "split": 0,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
   "pdf": "papers\\Khouili O et al - 2025 - Evaluating_the_impact_of_deep_learning_approaches_on_solar_and_photovoltaic_power_forecasting_A_systematic_review.pdf",
   "txt": "text\\Khouili O et al - 2025 - Evaluating_the_impact_of_deep_learning_approaches_on_solar_and_photovoltaic_power_forecasting_A_systematic_review.txt",
   "pages": 18,
@@ -139,6 +398,59 @@
    "split": 1,
    "wrf": 0,
    "nwp": 2
+  }
+ },
+ {
+  "pdf": "papers\\Larson D et al - 2016 - Day-ahead_forecasting_of_solar_power_output_from_photovoltaic_plants_in_the_American_Southwest.pdf",
+  "txt": "text\\Larson D et al - 2016 - Day-ahead_forecasting_of_solar_power_output_from_photovoltaic_plants_in_the_American_Southwest.txt",
+  "pages": 10,
+  "chars": 47213,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "30 November 2015"
+   },
+   {
+    "page": 2,
+    "line": "273 PV plants spread over two regions (Kanto and Chubu), with an"
+   },
+   {
+    "page": 8,
+    "line": "1 Our proposed methodology can reduce the error in PV power"
+   },
+   {
+    "page": 8,
+    "line": "2 Our methodology can be applied without any prior knowledge"
+   },
+   {
+    "page": 8,
+    "line": "3 The interannual forecast performance variability depends more"
+   },
+   {
+    "page": 8,
+    "line": "4 Evaluation of severe over-prediction errors should be consid-"
+   },
+   {
+    "page": 9,
+    "line": "5 Spatial smoothing of over-prediction errors is possible through"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 15,
+   "day-ahead": 26,
+   "day ahead": 0,
+   "rmse": 36,
+   "mae": 6,
+   "nrmse": 10,
+   "github": 0,
+   "code availability": 0,
+   "train": 23,
+   "validation": 2,
+   "test": 31,
+   "split": 2,
+   "wrf": 6,
+   "nwp": 26
   }
  },
  {
@@ -345,6 +657,200 @@
   }
  },
  {
+  "pdf": "papers\\Luo P et al - 2025 - PMWC_A_hybrid_framework_based_causal_inference_and_multi-scale_feature_fusion_for_day-ahead_PV_power_forecasting.pdf",
+  "txt": "text\\Luo P et al - 2025 - PMWC_A_hybrid_framework_based_causal_inference_and_multi-scale_feature_fusion_for_day-ahead_PV_power_forecasting.txt",
+  "pages": 14,
+  "chars": 68158,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "A R T I C L E  I N F O"
+   },
+   {
+    "page": 1,
+    "line": "A B S T R A C T"
+   },
+   {
+    "page": 2,
+    "line": "SOTA"
+   },
+   {
+    "page": 2,
+    "line": "ARIMA"
+   },
+   {
+    "page": 2,
+    "line": "SARIMA"
+   },
+   {
+    "page": 2,
+    "line": "LASSO"
+   },
+   {
+    "page": 2,
+    "line": "PCMCI"
+   },
+   {
+    "page": 2,
+    "line": "PCFW"
+   },
+   {
+    "page": 2,
+    "line": "LSTM"
+   },
+   {
+    "page": 2,
+    "line": "PVOD"
+   },
+   {
+    "page": 2,
+    "line": "RMSE"
+   },
+   {
+    "page": 6,
+    "line": "309.7 W/m2) with heavier skewness and kurtosis, suggesting more"
+   },
+   {
+    "page": 8,
+    "line": "RMSE"
+   },
+   {
+    "page": 8,
+    "line": "N-BEATS"
+   },
+   {
+    "page": 8,
+    "line": "CNN-LSTM"
+   },
+   {
+    "page": 8,
+    "line": "N-BEATS"
+   },
+   {
+    "page": 8,
+    "line": "CNN-LSTM"
+   },
+   {
+    "page": 10,
+    "line": "RMSE"
+   }
+  ],
+  "counts": {
+   "pvod": 6,
+   "photovoltaic": 23,
+   "day-ahead": 25,
+   "day ahead": 1,
+   "rmse": 34,
+   "mae": 21,
+   "nrmse": 0,
+   "github": 0,
+   "code availability": 0,
+   "train": 15,
+   "validation": 4,
+   "test": 9,
+   "split": 1,
+   "wrf": 0,
+   "nwp": 39
+  }
+ },
+ {
+  "pdf": "papers\\Mayer M et al - 2021 - Extensive_comparison_of_physical_models_for_photovoltaic_power_forecasting.pdf",
+  "txt": "text\\Mayer M et al - 2021 - Extensive_comparison_of_physical_models_for_photovoltaic_power_forecasting.txt",
+  "pages": 18,
+  "chars": 118632,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "HIGHLIGHTS GRAPHICAL ABSTRACT"
+   },
+   {
+    "page": 1,
+    "line": "PPVPDC"
+   },
+   {
+    "page": 1,
+    "line": "ARTICLE INFO"
+   },
+   {
+    "page": 1,
+    "line": "ABSTRACT"
+   },
+   {
+    "page": 4,
+    "line": "2 SKARTVEIT Skartveit and"
+   },
+   {
+    "page": 4,
+    "line": "3 DISC Maxwell"
+   },
+   {
+    "page": 4,
+    "line": "7 ENGERER Engerer"
+   },
+   {
+    "page": 4,
+    "line": "JORDAN"
+   },
+   {
+    "page": 4,
+    "line": "2 STEVEN Steven and"
+   },
+   {
+    "page": 4,
+    "line": "2 Following the way as it is"
+   },
+   {
+    "page": 4,
+    "line": "3 HAY Hay and Davies"
+   },
+   {
+    "page": 4,
+    "line": "4 WILLMOT Willmot (1982)"
+   },
+   {
+    "page": 4,
+    "line": "5 SKARTVEIT Skartveit and"
+   },
+   {
+    "page": 4,
+    "line": "6 GUEYMARD Gueymard"
+   },
+   {
+    "page": 4,
+    "line": "7 MUNEER Muneer (1990)"
+   },
+   {
+    "page": 4,
+    "line": "2 Sky-diffuse irradiance parameters"
+   },
+   {
+    "page": 4,
+    "line": "8 KLUCHER Klucher (1979)"
+   },
+   {
+    "page": 4,
+    "line": "3 Used with the parametrization"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 54,
+   "day-ahead": 27,
+   "day ahead": 1,
+   "rmse": 73,
+   "mae": 51,
+   "nrmse": 27,
+   "github": 2,
+   "code availability": 0,
+   "train": 1,
+   "validation": 11,
+   "test": 6,
+   "split": 0,
+   "wrf": 0,
+   "nwp": 35
+  }
+ },
+ {
   "pdf": "papers\\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.pdf",
   "txt": "text\\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.txt",
   "pages": 24,
@@ -454,6 +960,218 @@
   }
  },
  {
+  "pdf": "papers\\Perera M et al - 2024 - Day-ahead_regional_solar_power_forecasting_with_hierarchical_temporal_convolutional_neural_networks_using_historical_power_generation_and_weather_data.pdf",
+  "txt": "text\\Perera M et al - 2024 - Day-ahead_regional_solar_power_forecasting_with_hierarchical_temporal_convolutional_neural_networks_using_historical_power_generation_and_weather_data.txt",
+  "pages": 18,
+  "chars": 95412,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "A R T I C L E I N F O"
+   },
+   {
+    "page": 1,
+    "line": "A B S T R A C T"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 26,
+   "day-ahead": 11,
+   "day ahead": 3,
+   "rmse": 31,
+   "mae": 0,
+   "nrmse": 31,
+   "github": 0,
+   "code availability": 0,
+   "train": 49,
+   "validation": 4,
+   "test": 10,
+   "split": 0,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Persson C et al - 2017 - Multi-site_solar_power_forecasting_using_gradient_boosted_regression_trees.pdf",
+  "txt": "text\\Persson C et al - 2017 - Multi-site_solar_power_forecasting_using_gradient_boosted_regression_trees.txt",
+  "pages": 14,
+  "chars": 57385,
+  "heading_candidates": [
+   {
+    "page": 8,
+    "line": "GBRT 1"
+   },
+   {
+    "page": 8,
+    "line": "GBRT 2"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 6,
+   "day-ahead": 0,
+   "day ahead": 1,
+   "rmse": 41,
+   "mae": 6,
+   "nrmse": 37,
+   "github": 0,
+   "code availability": 0,
+   "train": 35,
+   "validation": 25,
+   "test": 67,
+   "split": 3,
+   "wrf": 0,
+   "nwp": 26
+  }
+ },
+ {
+  "pdf": "papers\\Sima Q et al - 2025 - Multi-scale_fused_Graph_Convolutional_Network_for_multi-site_photovoltaic_power_forecasting.pdf",
+  "txt": "text\\Sima Q et al - 2025 - Multi-scale_fused_Graph_Convolutional_Network_for_multi-site_photovoltaic_power_forecasting.txt",
+  "pages": 20,
+  "chars": 98615,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "A R T I C L E  I N F O"
+   },
+   {
+    "page": 1,
+    "line": "A B S T R A C T"
+   },
+   {
+    "page": 9,
+    "line": "POVD"
+   },
+   {
+    "page": 9,
+    "line": "EODP"
+   },
+   {
+    "page": 9,
+    "line": "POVD"
+   },
+   {
+    "page": 9,
+    "line": "EODP"
+   }
+  ],
+  "counts": {
+   "pvod": 12,
+   "photovoltaic": 36,
+   "day-ahead": 2,
+   "day ahead": 1,
+   "rmse": 0,
+   "mae": 37,
+   "nrmse": 0,
+   "github": 2,
+   "code availability": 0,
+   "train": 31,
+   "validation": 3,
+   "test": 4,
+   "split": 0,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Snoek J et al - 2012 - Practical_Bayesian_Optimization_of_Machine_Learning_Algorithms.pdf",
+  "txt": "text\\Snoek J et al - 2012 - Practical_Bayesian_Optimization_of_Machine_Learning_Algorithms.txt",
+  "pages": 12,
+  "chars": 36966,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "PRACTICAL BAYESIAN OPTIMIZATION OF MACHINE LEARNING"
+   },
+   {
+    "page": 1,
+    "line": "ALGORITHMS"
+   },
+   {
+    "page": 2,
+    "line": "SNOEK, LAROCHELLE AND ADAMS"
+   },
+   {
+    "page": 3,
+    "line": "PRACTICAL BAYESIAN OPTIMIZATION OF ML ALGORITHMS"
+   },
+   {
+    "page": 4,
+    "line": "SNOEK, LAROCHELLE AND ADAMS"
+   },
+   {
+    "page": 5,
+    "line": "PRACTICAL BAYESIAN OPTIMIZATION OF ML ALGORITHMS"
+   },
+   {
+    "page": 6,
+    "line": "SNOEK, LAROCHELLE AND ADAMS"
+   },
+   {
+    "page": 7,
+    "line": "PRACTICAL BAYESIAN OPTIMIZATION OF ML ALGORITHMS"
+   },
+   {
+    "page": 7,
+    "line": "GP EI MCMC"
+   },
+   {
+    "page": 7,
+    "line": "GP EI MCMC"
+   },
+   {
+    "page": 8,
+    "line": "SNOEK, LAROCHELLE AND ADAMS"
+   },
+   {
+    "page": 8,
+    "line": "GP EI MCMC"
+   },
+   {
+    "page": 8,
+    "line": "GP EI MCMC"
+   },
+   {
+    "page": 9,
+    "line": "PRACTICAL BAYESIAN OPTIMIZATION OF ML ALGORITHMS"
+   },
+   {
+    "page": 9,
+    "line": "GP EI MCMC"
+   },
+   {
+    "page": 9,
+    "line": "GP EI MCMC"
+   },
+   {
+    "page": 10,
+    "line": "SNOEK, LAROCHELLE AND ADAMS"
+   },
+   {
+    "page": 10,
+    "line": "GP EI MCMC"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "day ahead": 0,
+   "rmse": 0,
+   "mae": 0,
+   "nrmse": 0,
+   "github": 1,
+   "code availability": 0,
+   "train": 10,
+   "validation": 6,
+   "test": 4,
+   "split": 2,
+   "wrf": 0,
+   "nwp": 0
+  }
+ },
+ {
   "pdf": "papers\\Tao K et al - 2024 - Operational_day-ahead_photovoltaic_power_forecasting_based_on_transformer_variant.pdf",
   "txt": "text\\Tao K et al - 2024 - Operational_day-ahead_photovoltaic_power_forecasting_based_on_transformer_variant.txt",
   "pages": 16,
@@ -492,6 +1210,103 @@
    "split": 2,
    "wrf": 2,
    "nwp": 71
+  }
+ },
+ {
+  "pdf": "papers\\Tortora M et al - 2026 - MATNet_multi-level_fusion_transformer-based_model_for_day-ahead_PV_generation_forecasting.pdf",
+  "txt": "text\\Tortora M et al - 2026 - MATNet_multi-level_fusion_transformer-based_model_for_day-ahead_PV_generation_forecasting.txt",
+  "pages": 19,
+  "chars": 94605,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "OPEN ACCESS"
+   },
+   {
+    "page": 1,
+    "line": "EDITED BY"
+   },
+   {
+    "page": 1,
+    "line": "REVIEWED BY"
+   },
+   {
+    "page": 1,
+    "line": "CITATION"
+   },
+   {
+    "page": 1,
+    "line": "COPYRIGHT"
+   },
+   {
+    "page": 1,
+    "line": "KEYWORDS"
+   },
+   {
+    "page": 1,
+    "line": "1 Introduction"
+   },
+   {
+    "page": 3,
+    "line": "2 Related work"
+   },
+   {
+    "page": 3,
+    "line": "3 Materials"
+   },
+   {
+    "page": 3,
+    "line": "3.1 Ausgrid"
+   },
+   {
+    "page": 4,
+    "line": "FIGURE 1"
+   },
+   {
+    "page": 5,
+    "line": "FIGURE 2"
+   },
+   {
+    "page": 5,
+    "line": "3.2 Weather conditions"
+   },
+   {
+    "page": 6,
+    "line": "4 Methods"
+   },
+   {
+    "page": 6,
+    "line": "4.1 Embedding module"
+   },
+   {
+    "page": 6,
+    "line": "4.2 Positional encoding"
+   },
+   {
+    "page": 7,
+    "line": "FIGURE 3"
+   },
+   {
+    "page": 7,
+    "line": "4.3 Self-attention"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 13,
+   "day-ahead": 13,
+   "day ahead": 0,
+   "rmse": 16,
+   "mae": 13,
+   "nrmse": 0,
+   "github": 4,
+   "code availability": 0,
+   "train": 24,
+   "validation": 7,
+   "test": 17,
+   "split": 3,
+   "wrf": 0,
+   "nwp": 8
   }
  },
  {
@@ -786,6 +1601,84 @@
   }
  },
  {
+  "pdf": "papers\\Yang D et al - 2020 - Verification_of_deterministic_solar_forecasts.pdf",
+  "txt": "text\\Yang D et al - 2020 - Verification_of_deterministic_solar_forecasts.txt",
+  "pages": 18,
+  "chars": 122056,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "ARTICLE INFO"
+   },
+   {
+    "page": 1,
+    "line": "ABSTRACT"
+   },
+   {
+    "page": 10,
+    "line": "DRA PSU"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 9,
+   "day-ahead": 7,
+   "day ahead": 0,
+   "rmse": 106,
+   "mae": 27,
+   "nrmse": 16,
+   "github": 0,
+   "code availability": 0,
+   "train": 2,
+   "validation": 5,
+   "test": 13,
+   "split": 0,
+   "wrf": 0,
+   "nwp": 11
+  }
+ },
+ {
+  "pdf": "papers\\Yang F et al - 2025 - A_novel_clustering-ensemble_learning_model_for_day-ahead_photovoltaic_power_forecasting.pdf",
+  "txt": "text\\Yang F et al - 2025 - A_novel_clustering-ensemble_learning_model_for_day-ahead_photovoltaic_power_forecasting.txt",
+  "pages": 15,
+  "chars": 84233,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "A R T I C L E  I N F O"
+   },
+   {
+    "page": 1,
+    "line": "A B S T R A C T"
+   },
+   {
+    "page": 9,
+    "line": "ECKM"
+   },
+   {
+    "page": 9,
+    "line": "ECKM"
+   }
+  ],
+  "counts": {
+   "pvod": 2,
+   "photovoltaic": 23,
+   "day-ahead": 40,
+   "day ahead": 0,
+   "rmse": 11,
+   "mae": 11,
+   "nrmse": 0,
+   "github": 1,
+   "code availability": 0,
+   "train": 21,
+   "validation": 3,
+   "test": 3,
+   "split": 0,
+   "wrf": 1,
+   "nwp": 35
+  }
+ },
+ {
   "pdf": "papers\\Yang J et al - 2024 - Day-Ahead_PV_Power_Forecasting_Model_Based_on_Fine-Grained_Temporal_Attention_and_Cloud-Coverage_Spatial_Attention.pdf",
   "txt": "text\\Yang J et al - 2024 - Day-Ahead_PV_Power_Forecasting_Model_Based_on_Fine-Grained_Temporal_Attention_and_Cloud-Coverage_Spatial_Attention.txt",
   "pages": 12,
@@ -916,6 +1809,55 @@
   }
  },
  {
+  "pdf": "papers\\Yuan L et al - 2025 - Multistep_photovoltaic_power_forecasting_based_on_multi-timescale_fluctuation_aggregation_attention_mechanism_and_contrastive_learning.pdf",
+  "txt": "text\\Yuan L et al - 2025 - Multistep_photovoltaic_power_forecasting_based_on_multi-timescale_fluctuation_aggregation_attention_mechanism_and_contrastive_learning.txt",
+  "pages": 17,
+  "chars": 65580,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "ARTICLE INFO"
+   },
+   {
+    "page": 1,
+    "line": "ABSTRACT"
+   },
+   {
+    "page": 8,
+    "line": "2 LSTM"
+   },
+   {
+    "page": 8,
+    "line": "MSE MAE R2 MSE MAE R2 MSE MAE R2 MSE MAE R2 MSE MAE R2"
+   },
+   {
+    "page": 8,
+    "line": "MSE MAE R2 MSE MAE R2 MSE MAE R2 MSE MAE R2 MSE MAE R2"
+   },
+   {
+    "page": 12,
+    "line": "MSE MAE RMSE MAPE MSE MAE RMSE MAPE"
+   }
+  ],
+  "counts": {
+   "pvod": 1,
+   "photovoltaic": 26,
+   "day-ahead": 3,
+   "day ahead": 0,
+   "rmse": 5,
+   "mae": 22,
+   "nrmse": 0,
+   "github": 0,
+   "code availability": 0,
+   "train": 10,
+   "validation": 1,
+   "test": 1,
+   "split": 0,
+   "wrf": 2,
+   "nwp": 11
+  }
+ },
+ {
   "pdf": "papers\\Zeng A et al - 2023 - Are_Transformers_Effective_for_Time_Series_Forecasting.pdf",
   "txt": "text\\Zeng A et al - 2023 - Are_Transformers_Effective_for_Time_Series_Forecasting.txt",
   "pages": 15,
@@ -937,6 +1879,120 @@
    "split": 0,
    "wrf": 0,
    "nwp": 0
+  }
+ },
+ {
+  "pdf": "papers\\Zhang J et al - 2015 - Baseline_and_target_values_for_regional_and_point_PV_power_forecasts_Toward_improved_solar_forecasting.pdf",
+  "txt": "text\\Zhang J et al - 2015 - Baseline_and_target_values_for_regional_and_point_PV_power_forecasts_Toward_improved_solar_forecasting.txt",
+  "pages": 16,
+  "chars": 62951,
+  "heading_candidates": [
+   {
+    "page": 10,
+    "line": "15 MA and 1HA forecasts present large correlation"
+   },
+   {
+    "page": 12,
+    "line": "47 MW PV installed behind the meter, which represents"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 11,
+   "day-ahead": 24,
+   "day ahead": 2,
+   "rmse": 25,
+   "mae": 9,
+   "nrmse": 15,
+   "github": 0,
+   "code availability": 0,
+   "train": 0,
+   "validation": 3,
+   "test": 11,
+   "split": 0,
+   "wrf": 1,
+   "nwp": 9
+  }
+ },
+ {
+  "pdf": "papers\\Zhang X et al - 2019 - A_Solar_Time_Based_Analog_Ensemble_Method_for_Regional_Solar_Power_Forecasting.pdf",
+  "txt": "text\\Zhang X et al - 2019 - A_Solar_Time_Based_Analog_Ensemble_Method_for_Regional_Solar_Power_Forecasting.txt",
+  "pages": 12,
+  "chars": 56941,
+  "heading_candidates": [
+   {
+    "page": 1,
+    "line": "NOMENCLA TURE"
+   },
+   {
+    "page": 4,
+    "line": "TABLE I"
+   },
+   {
+    "page": 4,
+    "line": "FREE DATA SOURCE LIST"
+   },
+   {
+    "page": 7,
+    "line": "TABLE II"
+   },
+   {
+    "page": 7,
+    "line": "FORECAST PERFORMANCE OF HDC (SEMA)"
+   },
+   {
+    "page": 7,
+    "line": "TABLE III"
+   },
+   {
+    "page": 7,
+    "line": "FORECAST PERFORMANCE OF EDAC (SEMA)"
+   },
+   {
+    "page": 8,
+    "line": "TABLE IV"
+   },
+   {
+    "page": 8,
+    "line": "FORECAST PERFORMANCE AFTER BLENDING"
+   },
+   {
+    "page": 9,
+    "line": "TABLE V"
+   },
+   {
+    "page": 9,
+    "line": "BASELINES AND COMPARISON RESULTS"
+   },
+   {
+    "page": 10,
+    "line": "TABLE VI"
+   },
+   {
+    "page": 10,
+    "line": "COMPUTA TIONALCOST ANAL YSIS(SECONDS)"
+   },
+   {
+    "page": 11,
+    "line": "REFERENCES"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 16,
+   "day-ahead": 5,
+   "day ahead": 5,
+   "rmse": 14,
+   "mae": 17,
+   "nrmse": 14,
+   "github": 0,
+   "code availability": 0,
+   "train": 13,
+   "validation": 1,
+   "test": 9,
+   "split": 0,
+   "wrf": 1,
+   "nwp": 25
   }
  },
  {

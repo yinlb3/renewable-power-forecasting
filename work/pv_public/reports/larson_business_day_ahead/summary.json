@@ -1,0 +1,45 @@
+{
+ "method": "larson_ls",
+ "role": "field_baseline",
+ "paper": "Larson et al. (2016), Day-ahead forecasting of solar power output from photovoltaic plants in the American Southwest, Renewable Energy 91:11-20, doi:10.1016/j.renene.2016.01.039",
+ "implementation": "OLS [1, nwp_globalirrad, theta_z_deg] per station-month fold on business_day_ahead; no tuning, deterministic",
+ "protocol": "business_day_ahead",
+ "parameters": {
+  "features": [
+   "nwp_globalirrad",
+   "theta_z_deg"
+  ],
+  "intercept": true,
+  "theta_z_unit": "degrees",
+  "clip_to_cap": true
+ },
+ "limit_folds": 0,
+ "n_rows": 105083,
+ "n_folds": 87,
+ "n_stations": 10,
+ "n_target_days": 317,
+ "elapsed_total_sec": 2.26,
+ "deviation_notes": [
+  "Only the naive single-node NWP-GHI OLS variant is implemented; TCDC cloud-cover conversion (Eq. 2) and 100 km spatial averaging require NWP TCDC and gridded fields absent in PVOD.",
+  "Original hourly-averaged targets and odd/even-month split are replaced by 15-min business_day_ahead folds and train_cut.",
+  "Original skill uses t-24h persistence, which is illegal at D-1 08:00 BJT for most daytime targets; skill is not reported.",
+  "Predictions are clipped to [0, cap_mw] to match the seven reference models and AnEn; paper reports no such clipping.",
+  "Original paper Eq.13 nRMSE uses mean(y); here main metric is capacity-normalized nrmse_cap_pct."
+ ],
+ "metrics_overall_point": {
+  "lgbm_full": 12.931226570845258,
+  "lgbm_phys": 13.491207528025416,
+  "linear_sw_cosz": 14.148819150355497,
+  "larson_ls": 14.242495997985447,
+  "lgbm_swdown": 14.588149680949563,
+  "linear_swdown": 14.75741191819334,
+  "climatology": 18.91876300907723,
+  "nwp_direct": 19.27388883319073
+ },
+ "verification": {
+  "recomputed_nrmse_from_parquet": 14.242495997985447,
+  "matches_metrics_csv": true,
+  "n_rows_read_back": 105083,
+  "n_folds_read_back": 87
+ }
+}

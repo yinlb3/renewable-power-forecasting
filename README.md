@@ -44,19 +44,24 @@ no `persist` feature):
 | climatology | 18.92 (18.39–19.43) |
 | nwp_direct | 19.27 (18.77–19.74) |
 
-Source: `work/pv_public/reports/business_day_ahead/summary.json`. The
-`embargo3` sensitivity and the generic method controls/exploratory results
-were computed on the previous 104,500-row frame and have not been rerun on
-the current frame; they are historical references only. See
-[docs/pv_forecast_cn.md](docs/pv_forecast_cn.md) (Chinese) for details.
-No field-paper baseline has been reproduced yet; selecting and reproducing
-one is the first priority.
+Source: `work/pv_public/reports/business_day_ahead/summary.json`. The old
+104,500-row `embargo3` (98,263 rows) and DLinear/`p48` explorations remain
+historical; XGBoost, RF (3 seeds) and OLS14 were rerun as method controls in
+`reports/method_controls_105083/`, and the new 72 h sensitivity
+`embargo3_n105083` (83 folds, 98,846 rows) plus lead analysis were completed
+on 2026-12-24. See [docs/pv_forecast_cn.md](docs/pv_forecast_cn.md)
+(Chinese) for details.
+Unified-protocol domain baselines (2026-12-23): AnEn 14.34%
+(95% CI 13.88-14.83); Larson 2016 single-station NWP-GHI OLS adaptation
+14.24% (13.81-14.68); an adapted physical chain 19.05% (18.50-19.58).
+See [docs/pv_forecast_cn.md](docs/pv_forecast_cn.md) section 3.
 
 ## Environment and usage
 
 - Python `>=3.13,<3.14`; declared packages and version floors are in
-  [requirements.txt](requirements.txt). CPU only, at most 8 threads; package
-  installation is left to the user in the chosen environment.
+  [requirements.txt](requirements.txt). Full CPU parallelism and GPU
+  training (for deep learning) are allowed; package installation is left
+  to the user in the chosen environment.
 - Data: download `PVODdatasets_v1.0.zip` (V5, 7,983,824 bytes, SHA-256
   `0f726b42235bf99a2c118a3cb7544722150489b01af3a2853a7c9778b538883e`) from
   ScienceDB (DOI `10.11922/sciencedb.01094`) in a browser. Raw/processed
@@ -70,8 +75,9 @@ python -X utf8 work/pv_public/scripts/pvod_plot.py --report-dir work/pv_public/r
 python -X utf8 work/pv_public/scripts/repo_check.py
 ```
 
-- `pvod_lead.py` was not rerun in this pass; the `embargo3` sensitivity was
-  not rerun on the current sample frame.
+- `pvod_lead.py` and the 72 h sensitivity `embargo3_n105083` were rerun on
+  the current sample frame; only the legacy 98,263-row `embargo3` tag is
+  old-frame historical.
 - Author-case reproduction and audit:
   [work/pv_public/author_rep/README.md](work/pv_public/author_rep/README.md).
   Its legacy `pvlib`/pysolar sources under `work/pv_public/vendor/` stay
@@ -104,6 +110,6 @@ Local-only, `.gitignore`d directories: `work/pv_public/data/`,
 ## Author
 
 - **Author**: yinlb (yinlb3@foxmail.com)
-- Updated: 2026-12-23
+- Updated: 2026-12-24
 
 <h3><a href="README_cn.md">中文</a> | <strong>English</strong></h3>

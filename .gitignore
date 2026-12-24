@@ -82,6 +82,9 @@ work/pv_public/methods/ltsf_linear_repo/
 refs/text/
 refs/supplementary/*.pdf
 
+# Local Cross-Unet peer-review/full-text translations and bilingual DB stay local
+/cross_unet_review_pack/
+
 # CSV rule: ignore CSV by default (raw station data, prediction dumps),
 # then whitelist small summary tables and fixed external input tables.
 *.csv

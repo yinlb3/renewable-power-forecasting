@@ -1,0 +1,54 @@
+{
+  "comparison": "primary_16h_vs_embargo72h_same_subset",
+  "date": "2026-12-24",
+  "primary_tag": "business_day_ahead",
+  "sensitivity_tag": "embargo3_n105083",
+  "metric": "nrmse_cap_pct",
+  "common_subset": {
+    "n_rows": 98846,
+    "n_folds": 83,
+    "n_target_days": 286,
+    "overlap_with_embargo72h_pct": 100.0
+  },
+  "models": {
+    "lgbm_full": {
+      "primary_16h_same_subset": 12.5888,
+      "embargo_72h": 12.4809,
+      "diff_pp": -0.108
+    },
+    "lgbm_phys": {
+      "primary_16h_same_subset": 13.2881,
+      "embargo_72h": 13.3875,
+      "diff_pp": 0.0994
+    },
+    "linear_sw_cosz": {
+      "primary_16h_same_subset": 14.0004,
+      "embargo_72h": 14.0827,
+      "diff_pp": 0.0824
+    },
+    "linear_swdown": {
+      "primary_16h_same_subset": 14.3297,
+      "embargo_72h": 14.3855,
+      "diff_pp": 0.0558
+    },
+    "nwp_direct": {
+      "primary_16h_same_subset": 18.8797,
+      "embargo_72h": 18.8797,
+      "diff_pp": 0.0
+    },
+    "climatology": {
+      "primary_16h_same_subset": 18.951,
+      "embargo_72h": 19.0221,
+      "diff_pp": 0.0711
+    }
+  },
+  "lgbm_full_paired_diff_bootstrap": {
+    "diff_definition": "embargo_72h minus primary_16h on the common subset (pp)",
+    "resamples": 2000,
+    "block": "calendar day across stations",
+    "seed": 20261222,
+    "mean_diff_pp": -0.1087,
+    "ci95_pp": [-0.2111, -0.0111],
+    "provenance": "CI recorded by the 2026-12-24 pipeline bootstrap; all point metrics above independently recomputed from the two local prediction parquet files on 2026-12-24 and matched to 4 decimals."
+  }
+}

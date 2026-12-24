@@ -36,9 +36,33 @@ protocol:
   # Withdrawn leakage-diagnostic tags protected from accidental overwrite.
   deprecated_tags: ['main', 'sensitivity']
   # Tags inspected by pvod_lead.py when their output files exist locally.
-  lead_analysis_tags: ['business_day_ahead', 'embargo3']
+  lead_analysis_tags: ['business_day_ahead', 'embargo3_n105083']
   n_bootstrap: 2000
   bootstrap_seed: 20261222
+
+# AnEn field-paper baseline: Zhang et al. (2019) Table III, EDAC/NAM
+# column, used unchanged for the single-NWP PVOD adaptation.
+anen:
+  tau_delta_deg: 13.5
+  a_irradiance: 200.0
+  a_temperature: 1.0
+  n_analogs: 5
+  closest_weight: 0.3
+  clip_to_cap: true
+
+# Adapted physical-chain baseline.  The fixed assumptions are those we
+# can support from the PVOD metadata; see the method summary for which
+# Mayer & Gróf (2021) steps are not reproduced.
+physical_chain:
+  surface_azimuth_deg: 180.0
+  albedo: 0.2
+  noct_c: 45.0
+  gamma_pdc: -0.004
+  inverter_efficiency: 0.96
+  iam_n: 1.526
+  iam_k: 4.0
+  iam_l: 0.002
+  clip_to_cap: true
 
 lgbm:
   learning_rate: 0.03

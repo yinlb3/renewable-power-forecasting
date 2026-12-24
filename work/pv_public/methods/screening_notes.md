@@ -10,7 +10,10 @@
    领域会议论文中提出的方法才是 domain baseline；通用 ML 与通用时序模型
    （XGBoost、Random Forest、DLinear、PatchTST、TimesNet 等）一律只作
    **方法对照（method control）**，不得计入领域基线名额。
-2. **现状**：尚未复现任何领域论文基线。此前流程按通用模型引用数排
+2. **现状（2026-12-23 更新）**：AnEn 已完成 PVOD 统一协议适配
+   （14.34%，95% CI 13.88–14.83）；物理模型链只有简化适配版
+   （19.05%，非原论文完整复现）；Larson 2016 全文已归档待实现。详见
+   本文件末尾“执行结果与复核记录”。此前流程按通用模型引用数排
    `first_wave`（PatchTST/TimesNet/TimeMixer）并把 PVOD 领域应用论文排在
    「不挤掉当前工作」之后，导致通用模型挤占了领域基线位置。该执行顺序
    **现已废止**。
@@ -24,8 +27,10 @@
    - 已读全文并确认用 PVOD 的领域论文（Ouyang 2025 **MSTFCN**、Tao 2024
      **PTFNet**、Liu 2025 **CDG**）标为 `field_baseline_candidate`；
      Yang 2024 因公开数据站数冲突保留 `hold_data_conflict`；Cross-Unet
-     属领域论文方法但非高引、S-2 映射冲突且算力受限，标为
-     `field_candidate_hold`。
+     属领域论文方法，但因输入含历史功率/LMD 与全量 CPU 训练算力受限
+     标为 `field_candidate_hold`（原记“S-2 映射冲突未解”已于
+     2026-12-23 查清：论文正文明确原站号为 0/4/7/8，S-2=station04，
+     系官方仓库 CSV 文件名标签错位）。
 4. **领域基线候选补充清单（非深度经典方法 + 深度领域方法）统一维护在**
    `docs/pv_forecasting_reviews_2024_2026_cn.md` 文末
    「补充：领域论文基线专项候选」一节，本文件不再重复粘贴同一份清单，
@@ -94,10 +99,13 @@ PVOD 入口。**这三者都是通用时序模型，不是光伏领域论文基�
   切分最清楚但模型结构最复杂、复现成本最高，测试期集中在末期单季节。
 - **Ouyang 2025（MSTFCN）-> `field_baseline_candidate`**：p10 用 PVOD
   station01/08，输入过去 24 h LMD + 未来 24 h NWP -> 未来 24 h 功率
-  （另有 FMD 增强），7:1:2 未写是否按时间；无公开代码。MSTFCN 为纯卷积
-  时序结构、中等复杂度，是未实现领域候选中**建议优先动手**的一篇；历史
-  LMD 24 h 窗口在 D−1 08:00 BJT 使用时全部已观测（D−1 00:00–08:00 或
-  D−2 部分），只需核对原文具体窗口起点并做泄漏检查。
+  （另有 FMD 增强），7:1:2 在 p.4 明确写为 `chronologically divided
+  into non-overlapping`（按时间顺序、互不重叠，未列具体日期截点）；
+  无公开代码。MSTFCN 为纯卷积时序结构、中等复杂度，是未实现领域候选中
+  **建议优先动手**的一篇；注意历史 LMD 24 h 窗口不能紧挨 `D` 日目标
+  起点顺推（否则覆盖 `D−1` 08:00 后未观测时段），须显式截取在 `D−1`
+  08:00 BJT 前（如 `[D−2 08:15, D−1 08:00]`）并做泄漏检查；原文 nRMSE
+  分母为均值而非容量。
 
 ### 已执行结果记录（2026-12-22）
 
@@ -129,3 +137,104 @@ PVOD 入口。**这三者都是通用时序模型，不是光伏领域论文基�
 - ZjuMachine PV-power: <https://github.com/ZjuMachine/PV-power>
 - SoDa CAMS McClear 服务（作者案例晴空数据来源）:
   <http://www.soda-pro.com/web-services/radiation/cams-mcclear>
+
+## 2026-12-23 执行计划：非深度领域基线实验与复核循环
+
+已定范围：先完成 B 组三篇非深度领域基线——AnEn（Zhang 2019）、
+Mayer & Gróf（2021）物理模型链、Larson（2016）NWP 最小二乘。
+有源码的 SOTA（Cross-Unet、MATNet、HTCNN 等）排在基线之后，另册处理。
+三篇基线均在现有 PVOD v5 数据和 `business_day_ahead` 87 折 /
+105,083 条白天样本上做统一协议适配；不追原论文数据或原设置列。
+
+执行顺序与验收：
+
+1. 逐篇完成方法与 PVOD 的映射记录、独立脚本与配置、3–5 折烟测、
+   全 87 折运行。输出写到
+   `work/pv_public/reports/<method>_business_day_ahead/`；逐样本预测
+   parquet 只留本地，汇总 CSV/JSON 入库。现有 7 个模型只作参考，
+   不称为最终模型，不改它们的主结果。
+2. 每轮复核代码与结果：逐行代码检查、指标由保存预测复算、样本覆盖与
+   折一致性、业务时点与训练截止断言、与原文公式和固定参数核对。
+   疑点必须先查原文/资料再改，不能凭印象；无法取得全文或无法验证的
+   部分记为 blocked，不冒充复现。
+3. 复核发现问题即修改，再次复核；循环至复核无问题或确认受阻，
+   最多 10 轮。全程无人值守，不中途交互；结束统一汇报。
+
+## 2026-12-23 执行结果与复核记录
+
+- 第 1 轮（AnEn）：逐项核对 Zhang et al. 2019 的 EDAC 公式
+  Eq.1/3/4/5、Table III 的 EDAC/NAM 参数（tau_delta=13.5,
+  a1=200, a2=1, N=5, b1=0.3）与 PVOD 字段。发现与现有 7 个
+  参考模型不一致：它们把预测裁剪到 [0, cap_mw]，而 AnEn 原实现
+  未裁剪，有 1,127 条预测超容量。已将 AnEn 预测按同一物理上界
+  裁剪；nRMSE 由 14.376% 改为 14.343%，并在 summary 中记为
+  统一协议的适配。备份旧输出于 `.local_backup/2026-12-23_anen_before_clip_review/`。
+- 第 2 轮（AnEn）：从保存的预测 parquet 独立复算 nRMSE=14.343%；
+  keys、y、cap 与主表 105,083 行逐一相同；87 折与主折表一致；
+  `edac_fallback` 共 165 条、分布 8 折。确认无公式/时间逻辑/
+  样本覆盖问题。原文 DHI 经 NWP GHI、DNI、cosz 闭合推导；论文
+  的单站 EDAC 与 Table III 单 NWP 参数作为适配。
+- 第 3 轮（物理链）：Mayer & Gróf 2021 的出版社全文返回 403，
+  OpenAlex/Semantic Scholar 都只给出 ScienceDirect CC-BY 链接；
+  另一份作者学位论文库有反自动访问页，未绕过。无法核对 32,400
+  组合的具体公式，故只实现透明的简化适配物理链，不把它算作
+  原论文复现；输出 role=`adapted_physical_baseline`、
+  decision=`field_baseline_adapted_partial`。
+- 第 4 轮（物理链）：独立复算 nRMSE=19.054%、105,083 行；
+  预测 finite、无超容量、无负值；与 nwp_direct 相关系数 0.966。
+  固定假设：DHI 闭合、Liu-Jordan 等向转置、Marion-2017 physical
+  IAM（只作用于直射）、NOCT=45 C、gamma_pdc=-0.004/C、
+  逆变器 0.96、无遮挡。上述均写入报告 summary.json，不调参。
+- 第 5 轮（Larson 2016）：OpenAlex 与 Semantic Scholar 均无 OA
+  副本；摘要只提“NWP 最小二乘”与三个变体，未给出变量集和
+  公式；不凭摘要编实现，登记 blocked_full_text，无结果。
+- 收尾：方法登记更新到 20 行（3 条新增 baseline）；新增
+  `anen_baseline.py`（AnEn）与 `physical_chain.py`（简化物理链）
+  及配置；结果目录和文档已登记。复核未再发现数值/覆盖/时点错误；
+  Mayer & Gróf 全文与 Larson 全文的不可达是已证实的外部受阻项。
+
+## 2026-12-23 文献归档与后续筛选结论（补充）
+
+- 用户在根目录下载 12 个 PDF：11 篇新归档到 `refs/papers/`，按
+  `第一作者姓 首字母 et al - 年 - 标题.pdf` 命名；1 篇 Yang J et al.
+  2024（STLAN）是已有 IEEE 正式版的重复下载（仅 Xplore 下载时间水印
+  不同），活动目录保留既有正式版，重复件移入本地备份。
+- 根目录 `PVODdatasets_v1.0.zip`（与 `work/pv_public/data/raw/` 副本
+  sha256 相同）与 `refs.rar` 已移入本地备份；根目录不再有 PDF/zip/rar。
+  `refs/index.json` 与本地 `refs/text/` 已由 paper_reader index 重建
+  （26 个 PDF）；**尚未写 `refs/reading_notes/` 摘抄**。
+- 原文获取状态更新：Mayer & Gróf 2021、Larson 2016 全文现已归档；
+  Larson 从 `blocked_full_text` 改为 `full_text_archived_pending`；
+  物理链仍保留 `field_baseline_adapted_partial`（不是 32,400 链
+  完整复现），待按原文复核。已归档的基线/方法原文清单见
+  `refs/README.md`。
+- 讨论后的候选选择（源码优先，不按 PVOD 原文锁定；2026-12-23 已按
+  全文摘抄复核更正事实性描述，详细证据见 `refs/reading_notes/` 对应
+  笔记）：
+  - 第一顺位 **Cross-Unet**：Nature Communications 2026、官方完整
+    源码（注：`use_cross_unet.py`/`data_loader.py` 等文件头为 NVIDIA
+    专有许可，只本地用不入库）、原文用 PVOD 原站 **0/4/7/8**（正文
+    明确 `originally labeled 0, 4, 7, and 8`，S-1..S-4=`station00/
+    04/07/08`）。S-2 映射已查清为官方仓库 CSV 命名错位，不再作为
+    阻塞限制；但输入含历史功率+LMD 需另列非 NWP-only 表，且纯 CPU
+    训练须先过 1 折 1 epoch smoke 机时闸门。
+  - 第二顺位 **MATNet**：有官方源码（`arco-group/MATNet`）、日前
+    多步；原文主数据为 Ausgrid（26 户聚合），且全文核实其未来天气
+    支路 `fw` 用的是**未来真实气象记录构造的代理而非真实存档 NWP**
+    （3.2 节自曝）；外部集 Hebei 即 PVOD `station00` 但其 zero-shot
+    RMSE 0.0763 属完美天气代理+1 h 含夜间口径，不能直接预期我方
+    真实 NWP 结果，只能作改通道适配候选。
+  - **HTCNN**：Applied Energy 2024；**更正：经全文核查无官方代码
+    链接，且 Data availability 声明作者无权限分享数据**（此前“有
+    官方源码”系误记）；做西澳区域屋顶光伏汇总、天气输入为不含
+    GHI 的 Dark Sky 7 特征、历史含 lag-1d 功率，不混单站主表，且不
+    建议优先为其另立区域案例（是否彻底移出待用户定）。
+  - PMWC、PTFNet、CDG、MSTFCN、MSF-GCN、聚类集成、MFA-attention
+    均放备选；STLAN 因站点数据冲突暂缓。
+- 后续主实验完成后的敏感性计划：先按各论文切分复验（时间顺序
+  7:1:2；随机 7:1:2 仅泄漏诊断；CDG 的时间切分；80/10/10；
+  逐日重训 vs 月内固定截点），再在训练集内做嵌套/时间顺序超参
+  搜索（随机搜索、必要时贝叶斯优化），同调参预算、多种子；不能
+  用测试集调参，主表结果不因事后调参而替换。
+- 这次归档仍缺的论文原文：PMWC（10.1016/j.renene.2025.124753）、
+  Bergstra & Bengio 2012（随机搜索）、Snoek et al. 2012（贝叶斯优化）。

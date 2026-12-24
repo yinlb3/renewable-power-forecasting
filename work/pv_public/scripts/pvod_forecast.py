@@ -400,7 +400,7 @@ def _protocol_role(tag: str, deprecated_tags: list[str]) -> str:
     """Return the declared role label for a run tag."""
     if tag == 'business_day_ahead':
         return 'primary'
-    if tag == 'embargo3':
+    if tag.startswith('embargo3'):
         return 'sensitivity'
     if tag in deprecated_tags:
         return 'withdrawn_diagnostic'

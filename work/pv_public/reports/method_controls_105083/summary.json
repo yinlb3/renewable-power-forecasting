@@ -1,0 +1,23 @@
+{
+ "role": "method_control",
+ "protocol": "business_day_ahead",
+ "frame_rows_expected": 105083,
+ "limit_folds": 0,
+ "seeds": [
+  20261222,
+  20261223,
+  20261224
+ ],
+ "nrmse_cap_pct": {
+  "random_forest_full": 13.773348844124095,
+  "xgboost_full": 14.071773477928296,
+  "linear_full14": 17.731675259162735
+ },
+ "hyperparameters": {
+  "xgb": "unchanged from tree_benchmark._xgb (n_est=500, lr=0.05, depth=6, subsample=0.8, n_jobs=8)",
+  "rf": "unchanged model hyperparams from tree_benchmark._rf (n_est=200, min_samples_leaf=2, n_jobs=8 parallel)",
+  "ols14": "pvc._ols_predict with pvc.FULL_FEATS and clip",
+  "reported_point_for_xgb_rf": "mean prediction across seeds (per-seed metrics also listed)"
+ },
+ "elapsed_total_sec": 503.66
+}

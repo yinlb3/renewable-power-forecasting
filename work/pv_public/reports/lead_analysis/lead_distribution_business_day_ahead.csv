@@ -1,0 +1,5 @@
+lead_bucket,n_rows,n_days,n_stations,tag
+28-36h,11509,298,10,business_day_ahead
+36-40h,38957,317,10,business_day_ahead
+40-44h,38976,317,10,business_day_ahead
+44-52h,15641,317,10,business_day_ahead

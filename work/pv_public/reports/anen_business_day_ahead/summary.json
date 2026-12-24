@@ -1,0 +1,30 @@
+{
+ "method": "anen",
+ "role": "field_baseline",
+ "paper": "Zhang et al. (2019), A Solar Time Based Analog Ensemble Method for Regional Solar Power Forecasting, IEEE TSTE 10(1):268-279, doi:10.1109/TSTE.2018.2832634",
+ "implementation": "single-station EDAC, PVOD v5, business_day_ahead 87 folds; fixed Table III EDAC/NAM parameters; no blending",
+ "protocol": "business_day_ahead",
+ "parameters": {
+  "tau_delta_deg": 13.5,
+  "a_irradiance": 200.0,
+  "a_temperature": 1.0,
+  "n_analogs": 5,
+  "closest_weight": 0.3,
+  "clip_to_cap": true
+ },
+ "n_rows": 105083,
+ "n_folds": 87,
+ "n_stations": 10,
+ "n_target_days": 317,
+ "deviation_notes": [
+  "PVOD 15-min rows instead of original hourly resolution.",
+  "Single-station EDAC only; no regional clustering and no multi-NWP blending.",
+  "Original paper compares three NWP sources; PVOD supplies one WRF source, so the single-NWP EDAC/NAM column of Table III is used unchanged.",
+  "The paper reports the single-site illustration with HDC; this adaptation fixes EDAC because the paper says EDAC may be more suitable for a single site.",
+  "DHI derived from NWP GHI, DNI and cosz because PVOD does not provide a NWP DHI field.",
+  "Original study period and rolling daily update are not used; the frozen 87-fold business_day_ahead protocol is used.",
+  "Rows with no eligible EDAC candidate fall back to the same solar-hour training pool without the declination limit; counts are reported per fold.",
+  "When fewer than five eligible candidates exist, all available candidates are used with the same closest weight and equal weights for the rest.",
+  "Predictions are clipped to [0, cap_mw] to match the constraint used by all seven reference models; the paper does not state this clipping."
+ ]
+}

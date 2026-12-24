@@ -35,14 +35,19 @@
 | nwp_direct | 19.27 (18.77–19.74) |
 
 结果源：`work/pv_public/reports/business_day_ahead/summary.json`。旧 104,500
-条样本框上的 `embargo3` 敏感性、通用方法对照与探索数字未在新框重跑，
-只作历史对照，详见 [docs/pv_forecast_cn.md](docs/pv_forecast_cn.md)。
-领域论文基线尚未复现；当前第一优先级是选定并复现领域论文基线。
+条样本框上的 `embargo3` 敏感性与 DLinear、`p48` 等探索数字未在新框重跑，
+只作历史对照；XGB、RF（3 seeds）与 OLS14 已在 105,083 新框作为方法对照重跑
+（见 `reports/method_controls_105083/`），详见
+[docs/pv_forecast_cn.md](docs/pv_forecast_cn.md)。
+统一协议领域基线状态（2026-12-23）：AnEn 14.34%（95% CI
+13.88–14.83）；Larson 2016 单站 NWP-GHI 最小二乘适配 14.24%
+（13.81–14.68）；适配版物理链 19.05%（18.50–19.58）。详见
+[docs/pv_forecast_cn.md](docs/pv_forecast_cn.md) 第 3 节。
 
 ## 环境与运行
 
 - Python `>=3.13,<3.14`；依赖与版本下限见 [requirements.txt](requirements.txt)。
-  仅用 CPU、最多 8 线程；安装包由用户自行在选定环境完成。
+  允许 CPU 全并行与深度学习 GPU 训练；安装包由用户自行在选定环境完成。
 - 数据：从 ScienceDB（DOI `10.11922/sciencedb.01094`）网页下载 V5 的
   `PVODdatasets_v1.0.zip`（7,983,824 bytes，sha256
   `0f726b42235bf99a2c118a3cb7544722150489b01af3a2853a7c9778b538883e`）。
@@ -56,7 +61,8 @@ python -X utf8 work/pv_public/scripts/pvod_plot.py --report-dir work/pv_public/r
 python -X utf8 work/pv_public/scripts/repo_check.py
 ```
 
-- `pvod_lead.py` 本次未重新生成；`embargo3` 敏感性未在新样本框重跑。
+- `pvod_lead.py` 与新 72 h 敏感性 `embargo3_n105083`（83 折、98,846 行）
+  已于 2026-12-24 在新样本框完成；仅旧 98,263 行 `embargo3` 留作历史对照。
 - 作者案例复现与审计：见 [work/pv_public/author_rep/README.md](work/pv_public/author_rep/README.md)；
   其旧版 `pvlib`/pysolar 本地源码在 `work/pv_public/vendor/`，不入 Git。
 - 文献阅读工具与候选筛选：见 [work/pv_public/README.md](work/pv_public/README.md)。
@@ -83,6 +89,6 @@ python -X utf8 work/pv_public/scripts/repo_check.py
 ## 作者与更新
 
 - Author: yinlb (yinlb3@foxmail.com)
-- 更新：2026-12-23
+- 更新：2026-12-24
 
 <h3><a href="README.md">English</a> | <strong>中文</strong></h3>

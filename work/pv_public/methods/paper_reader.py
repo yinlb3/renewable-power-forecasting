@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-22
-# Modified: 2026-12-22
+# Modified: 2026-12-23
 # @author yinlb
 """Layer-by-layer reading of local candidate texts or PDFs, minimal output.
 
-Usage (Python 3.13 environment; .txt input needs stdlib only, PDF needs pypdf):
+Usage (Python 3.13; .txt needs stdlib only, PDF needs pypdf or pymupdf):
   python work/pv_public/methods/paper_reader.py index refs/papers
   python work/pv_public/methods/paper_reader.py outline <txt-or-pdf>
   python work/pv_public/methods/paper_reader.py find <txt-or-pdf> <regex>
@@ -38,22 +38,33 @@ TERMS = [
 
 
 def extract_pdf(pdf: Path) -> str:
-    """Return page-delimited text; suppress missing-font log noise."""
-    # Deferred import: pypdf is only needed for PDF input, keeping text-only
-    # reading and --help usable in environments without pypdf installed.
+    """Return page-delimited text using installed pypdf or pymupdf."""
+    # Deferred optional imports: text-only commands stay stdlib-only, and
+    # PDF extraction works with either pypdf or preinstalled pymupdf.
     try:
         from pypdf import PdfReader
+    except ModuleNotFoundError:
+        PdfReader = None
+    if PdfReader is not None:
+        with contextlib.redirect_stderr(io.StringIO()):
+            reader = PdfReader(str(pdf))
+            pages = []
+            for number, page in enumerate(reader.pages, 1):
+                text = page.extract_text() or ''
+                pages.append(f'\n===== PAGE {number} =====\n{text}')
+        return ''.join(pages)
+    try:
+        import pymupdf
     except ModuleNotFoundError as exc:
         raise ImportError(
-            'PDF input requires pypdf (declared in requirements.txt). '
-            'Use the extracted .txt file or install declared dependencies '
-            'into your Python environment before reading PDF files.'
+            'PDF input requires pypdf (requirements.txt) or pymupdf '
+            'installed in the active Python environment. Use the cached '
+            '.txt file or select an environment that has one of them.'
         ) from exc
-    with contextlib.redirect_stderr(io.StringIO()):
-        reader = PdfReader(str(pdf))
-        pages = []
-        for number, page in enumerate(reader.pages, 1):
-            text = page.extract_text() or ''
+    pages = []
+    with pymupdf.open(str(pdf)) as doc:
+        for number, page in enumerate(doc, 1):
+            text = page.get_text() or ''
             pages.append(f'\n===== PAGE {number} =====\n{text}')
     return ''.join(pages)
 
