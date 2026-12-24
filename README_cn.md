@@ -12,9 +12,10 @@
 - 当前采用 **PVOD v5** 公开光伏数据。**PVOD 只是现阶段的研究数据，
   不是仓库的永久数据范围**；后续可扩展到其他公开数据集（PVDAQ、SOLETE、
   DKASC 等，需另配当年实际起报的 NWP），并增加风电或超短期案例。
-- 已定但尚未迁移的目录设计：`core/` 放自写公共评估函数（`metrics`、
-  `bootstrap`、`folds`），`cases/<case_name>/` 放自包含案例。首次提交前
-  保留现有 `work/pv_public/` 结构，暂不迁移、不写 `core/`。
+- 代码布局已迁移（2026-12-24）：`core/` 放自写公共评估函数（`metrics`、
+  `bootstrap`、`folds`），`cases/pv_pvod_day_ahead/` 放 PVOD 日前案例脚本
+  与 `config.yaml`；旧 `work/pv_public/scripts/` 保留兼容包装层，数据、
+  汇总报告和日志仍放在 `work/pv_public/`。后续新案例再建独立 `cases/`。
 - 只使用公开数据；本地私有数据及其派生表绝不提交或上传。
 - 代码 MIT；PVOD 数据 CC BY 4.0（Yao et al., *Solar Energy* 230 (2021)
   122–130）。第三方源码快照、McClear 输入、论文 PDF/全文与数据文件不入 Git。
@@ -54,10 +55,10 @@
   原始/处理数据与预测 parquet 只留本地。
 
 ```bash
-python -X utf8 work/pv_public/scripts/prepare_data.py --zip <zip路径>
-python -X utf8 work/pv_public/scripts/pvod_forecast.py --tag business_day_ahead --embargo-hours 16
-python -X utf8 work/pv_public/scripts/pvod_lead.py
-python -X utf8 work/pv_public/scripts/pvod_plot.py --report-dir work/pv_public/reports/business_day_ahead --valid-only
+python -X utf8 cases/pv_pvod_day_ahead/prepare_data.py --zip <zip路径>
+python -X utf8 cases/pv_pvod_day_ahead/pvod_forecast.py --tag business_day_ahead --embargo-hours 16
+python -X utf8 cases/pv_pvod_day_ahead/pvod_lead.py
+python -X utf8 cases/pv_pvod_day_ahead/pvod_plot.py --report-dir work/pv_public/reports/business_day_ahead --valid-only
 python -X utf8 work/pv_public/scripts/repo_check.py
 ```
 
@@ -75,7 +76,9 @@ python -X utf8 work/pv_public/scripts/repo_check.py
 |---|---|
 | `docs/pv_forecast_cn.md` | 唯一主报告：设计、协议、结果、限制 |
 | `docs/pv_forecasting_reviews_2024_2026_cn.md` | 领域文献与候选基线 |
-| `work/pv_public/scripts/` | 数据准备、预测、lead、作图、自检脚本 |
+| `core/` | 自写公共指标、bootstrap 与切折函数 |
+| `cases/pv_pvod_day_ahead/` | PVOD 日前案例脚本与 `config.yaml` |
+| `work/pv_public/scripts/` | 兼容包装层与 `repo_check.py` |
 | `work/pv_public/methods/` | 通用方法对照与文献阅读工具（结果多为旧框历史） |
 | `work/pv_public/author_rep/` | PVOD 2021 作者案例复现与审计 |
 | `work/pv_public/reports/` | 汇总指标（小型 CSV/JSON 可入库；预测 parquet 只留本地） |

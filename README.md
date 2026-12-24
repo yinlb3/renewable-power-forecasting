@@ -17,11 +17,11 @@ is only a historical name.
   repository.** Later cases may use other public datasets (PVDAQ, SOLETE,
   DKASC, etc.; observational-only datasets need contemporaneous NWP
   forecasts) and may cover wind or ultra-short-term forecasting.
-- Agreed architecture, not yet migrated: `core/` for shared self-written
-  evaluation code (`metrics`, `bootstrap`, `folds`) and
-  `cases/<case_name>/` for self-contained cases. The first-commit minimal
-  preparation keeps the current `work/pv_public/` layout; no migration or
-  `core/` implementation yet.
+- Code layout: `core/` for shared self-written evaluation code
+  (`metrics`, `bootstrap`, `folds`) and `cases/pv_pvod_day_ahead/` for the
+  PVOD day-ahead case scripts and `config.yaml`. Legacy
+  `work/pv_public/scripts/` wrappers remain for compatibility; data,
+  reports and logs stay under `work/pv_public/`.
 - Public data only; private local datasets and their derivatives must never
   be committed or uploaded.
 - Code is MIT-licensed; PVOD data remain CC BY 4.0 (Yao et al., *Solar
@@ -68,10 +68,10 @@ See [docs/pv_forecast_cn.md](docs/pv_forecast_cn.md) section 3.
   data and prediction parquet stay local.
 
 ```bash
-python -X utf8 work/pv_public/scripts/prepare_data.py --zip <path-to-zip>
-python -X utf8 work/pv_public/scripts/pvod_forecast.py --tag business_day_ahead --embargo-hours 16
-python -X utf8 work/pv_public/scripts/pvod_lead.py
-python -X utf8 work/pv_public/scripts/pvod_plot.py --report-dir work/pv_public/reports/business_day_ahead --valid-only
+python -X utf8 cases/pv_pvod_day_ahead/prepare_data.py --zip <path-to-zip>
+python -X utf8 cases/pv_pvod_day_ahead/pvod_forecast.py --tag business_day_ahead --embargo-hours 16
+python -X utf8 cases/pv_pvod_day_ahead/pvod_lead.py
+python -X utf8 cases/pv_pvod_day_ahead/pvod_plot.py --report-dir work/pv_public/reports/business_day_ahead --valid-only
 python -X utf8 work/pv_public/scripts/repo_check.py
 ```
 
@@ -95,7 +95,9 @@ python -X utf8 work/pv_public/scripts/repo_check.py
 |---|---|
 | `docs/pv_forecast_cn.md` | The single main report: design, protocol, results, limits |
 | `docs/pv_forecasting_reviews_2024_2026_cn.md` | Domain literature and baseline candidates |
-| `work/pv_public/scripts/` | Data preparation, forecast, lead, plot, self-check |
+| `core/` | Shared self-written metrics, bootstrap and fold builders |
+| `cases/pv_pvod_day_ahead/` | PVOD day-ahead case scripts and `config.yaml` |
+| `work/pv_public/scripts/` | Compatibility wrappers and `repo_check.py` |
 | `work/pv_public/methods/` | Generic method controls and paper-reading tools (mostly old-frame results) |
 | `work/pv_public/author_rep/` | PVOD 2021 author-case reproduction and audit |
 | `work/pv_public/reports/` | Summary metrics (small CSV/JSON can be tracked; prediction parquet stays local) |

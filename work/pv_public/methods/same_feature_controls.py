@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-22
-# Modified: 2026-12-22
+# Modified: 2026-12-24
 # @author yinlb
 """Add the missing same-feature linear control for lgbm_full.
 
@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_CONFIG = ROOT / 'work/pv_public/config.yaml'
+DEFAULT_CONFIG = ROOT / 'cases/pv_pvod_day_ahead/config.yaml'
 PRED = ROOT / ('work/pv_public/data/'
                'pvod_forecast_predictions_business_day_ahead.parquet')
 FOLDS = ROOT / 'work/pv_public/reports/business_day_ahead/fold_summary.csv'

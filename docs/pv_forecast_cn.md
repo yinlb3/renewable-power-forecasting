@@ -93,7 +93,7 @@
 
 ### 5.2 提前量（lead）分析
 
-- 已对 `business_day_ahead` 与 `embargo3_n105083` 重新运行 `work/pv_public/scripts/pvod_lead.py`，正常完成；输出在 `work/pv_public/reports/lead_analysis/`（含两个 tag 的 lead 分布、lead 分组指标、配对 bootstrap 对比与子集敏感性表）。
+- 已对 `business_day_ahead` 与 `embargo3_n105083` 重新运行 `pvod_lead.py`（现位于 `cases/pv_pvod_day_ahead/`），正常完成；输出在 `work/pv_public/reports/lead_analysis/`（含两个 tag 的 lead 分布、lead 分组指标、配对 bootstrap 对比与子集敏感性表）。
 
 ## 6. 作者案例复核（2021 PVOD 原论文 toy example）
 
@@ -112,14 +112,70 @@
 **下一步主线（按优先级）**
 1. 领域基线扩展：优先评估 Persson GBRT / AnEn 变体或轻量领域深度基线（如 MSTFCN）的统一协议适配，明确记录与原文的差异；
 2. 公开数据扩展：按同一业务时点判据设计新数据集案例（观测数据配真实历史起报 NWP）；
-3. 工程结构按既定方案迁移：自写公共评估放 `core/`（metrics/bootstrap/folds），案例放 `cases/<case_name>/`；迁移前先写好第三方依赖 wheel 离线下载与自动补丁脚本（不打包 GPL/pysolar、pvlib 等第三方源码进仓库）。
+3. 代码结构已按既定方案迁移（2026-12-24）：自写公共评估在 `core/`（metrics/bootstrap/folds），PVOD 日前案例脚本与 `config.yaml` 在 `cases/pv_pvod_day_ahead/`；离线 wheel 下载与自动补丁脚本在 `scripts/vendor_wheels.py`（不打包 pvlib/pysolar 等第三方源码进仓库）；数据与报告暂仍存于 `work/pv_public/`。后续新数据集案例直接建独立 `cases/<case_name>/`。
 
 ## 8. 仓库、许可与复现入口
 
 - 新仓库：`https://github.com/yinlb3/renewable-power-forecasting`（Public；代码 MIT，PVOD 数据 CC BY 4.0，第三方源码快照与 PDF 不入库）。
-- 数据准备：`python -X utf8 work/pv_public/scripts/prepare_data.py --zip <zip路径>`
-- 主实验：`python -X utf8 work/pv_public/scripts/pvod_forecast.py --tag business_day_ahead --embargo-hours 16`
-- 72 h 敏感性：`python -X utf8 work/pv_public/scripts/pvod_forecast.py --tag embargo3_n105083 --embargo-hours 72`
-- 提前量分析：`python -X utf8 work/pv_public/scripts/pvod_lead.py --tags business_day_ahead,embargo3_n105083`
+- 数据准备：`python -X utf8 cases/pv_pvod_day_ahead/prepare_data.py --zip <zip路径>`
+- 主实验：`python -X utf8 cases/pv_pvod_day_ahead/pvod_forecast.py --tag business_day_ahead --embargo-hours 16`
+- 72 h 敏感性：`python -X utf8 cases/pv_pvod_day_ahead/pvod_forecast.py --tag embargo3_n105083 --embargo-hours 72`
+- 提前量分析：`python -X utf8 cases/pv_pvod_day_ahead/pvod_lead.py --tags business_day_ahead,embargo3_n105083`
 - 仓库自检：`python -X utf8 work/pv_public/scripts/repo_check.py`
 - 文献综述：`docs/pv_forecasting_reviews_2024_2026_cn.md`；本报告详细数字以 `work/pv_public/reports/*/summary.json` 与对应 CSV 为准。
+
+## 9. 候选外部数据集下载画像、与 PVOD 的使用差异与耗时估算（2026-12-24，仅数据准备未做实验）
+
+> 本节只做公开数据下载、字段/单位/时区/缺测画像，以及用 PVOD 已有实测耗时做数据量外推；**未在任何新数据集上训练或评估任何模型**。原始压缩包、解包表、PDF、xlsx、parquet 与权重一律放在 Git 忽略的 `data/public_datasets/` 下，绝不入库；本节引用的可追溯小表在 `work/pv_public/reports/dataset_analysis/`（`dataset_comparison_summary.csv`、`runtime_estimates.csv`、`dataset_profiles_detail.json`、`energyts_provenance_check.json`）。下载与画像脚本：`scripts/fetch_public_data.py`、`scripts/profile_datasets.py`、`scripts/dataset_compare.py`。
+
+### 9.1 下载结果与获取边界（遇 403/验证码/权限审核即停）
+
+| 数据集 | 本地已落盘情况 | 来源与许可 | 状态说明 |
+|---|---:|---|---|
+| **GEFCom2014 官方包**（含 S 光伏与 W 风电） | `gefcom2014_mmc1.zip` **126.36 MB**（CRC 校验通过） | Elsevier 官方补充材料 `NONAUTHATTACH` 免登录直链；学术竞赛基准（未标 CC，须引 Hong et al. 2016，不公开再分发） | 已下载完成；光伏为内嵌 `GEFCom2014-S_V2.zip` |
+| **FETS Dataset** | `FETS_Dataset.zip` **506.20 MB**（MD5 校验通过） | Zenodo `21295408`，CC BY 4.0 | 已下载完成；含 9 类能源序列及 `Weather_OpenMeteo` 协变量 |
+| **EnergyTS** | `EnergyEVA_Timeseries_Dataset.zip` **227.02 MB**（MD5 校验通过） | Zenodo `17099628`，CC BY 4.0 | 已下载完成；内含 `solar/{pvod,solete,csg_forecast_competition,mendeley}.parquet` |
+| **PVDAQ** | 系统总表 `systems_20250729.csv`、site 表、system 10 长表 Parquet 30 天、system 1430 宽表 31 天、**MW 级 system 14201 2022 全年单文件 CSV（16.15 MB）**等，合计约 **21.8 MB** | OEDI S3 `oedi-data-lake`（匿名公开），CC BY 4.0 | 公开桶免登录无反爬；按元数据全库 CSV 体量约 **1.22 TB**，仅按需抽样下载 |
+| **MIPV-NWP-PINN** | `data.rar` **7.68 MB**（MD5 通过，已解包）与 `readme.pdf` | Zenodo `19551487`，CC BY 4.0 | 已解包；原始大文件 `FNL_data.zip`（6.25 GB）与 `wrf.rar`（3.65 GB）未拉 |
+| **DKASC** | 仅下载 Zenodo 第三方日聚合镜像 4 个 CSV（共 **0.66 MB**） | 上游官方版权保留（非 CC），镜像标 CC BY | 官方自定义导出表单强制**姓名/邮箱/Google reCAPTCHA**，且条款限制未授权超 **5,000 cells** 分发；未下载官方原始大文件，原始数据不外发 |
+| **PIMBN**（Zenodo `25391000`） | 已下载 8.10 MB 包（MD5 通过） | CC BY 4.0 / 代码 MIT | 包里只有代码、`results/` 小表与 `.pt` 权重；README 提到的 `data_interim.zip`（设计矩阵与功率目标）和 `data_raw.zip` **未上传到公开记录**，经 API 核查 `related_identifiers` 为空 |
+| **SOLETE** | 未下载 | Figshare / DTU（v4 元数据标 MIT，v3 为 CC BY 4.0） | `api.figshare.com`、`data.dtu.dk` 对脚本均返回 **HTTP 403**，按反爬规则停手交用户浏览器下载。只需下 `parquet/SOLETE_Pombo_60min_v4.parquet`（**1.20 MB**）或 `5min`（**12.37 MB**），不要下 4 GB 全包 |
+| 备选排除项 | — | — | `PVOutput & DWD ICON-EU`（Zenodo `25399821`）为 **restricted**（需机构邮箱申请 + PVOutput 商业订阅），已跳过；`SDWPF` 气象为 **ERA5 再分析**（非 NWP），排除 |
+
+### 9.2 与 PVOD 在使用上的核心区别
+
+| 维度 | PVOD v5 | 新数据集情况与使用陷阱 |
+|---|---|---|
+| **气象是否真是业务 NWP** | 7 个 `nwp_*` 为 WRF 区域预报，业务在 `D−1` 上午使用，起报规则明确（lead 28–51.75 h） | **GEFCom2014-S**：12 个 `VAR` 为 ECMWF NWP，但按目标时刻预对齐、**无 `run_time` 列**，午夜发布的时区/lead 无表内字段可核。**FETS**：三类混放——`_ecmwf_single_runs` 有真 `run_time` 与 `lead_hours`（0–239 h）但每个坐标仅约 1.5–2 个月起报窗口；`_era5_full` 是 **ERA5 再分析**；`_histfc_full` 是 Open-Meteo **短 lead 拼接历史预报**（做日前会高估技巧）。**MIPV**：作者自跑 WRF 由 **FNL 分析场**驱动初边界，偏事后模拟且表内无 `run_time`。**PVDAQ/DKASC/SOLETE** 本身**完全没有 NWP**，做 NWP-based 必须另配同期预报 |
+| **目标定义、单位与容量** | `power` 为 MW，有铭牌 `cap_mw` 与 `Array_Tilt` | **GEFCom** `POWER` 为 **0–1 容量因子**，无 MW 与容量；**FETS** 德/丹/法 `Solar` 为**全国聚合 MW**，竞赛簇为 **30min 电量 MWh**；**EnergyTS** `avg_power` 已归一化为 `power/cap`（实测 100% 吻合）；**PVDAQ** 功率单位逐站不同（W 或 kW），**`calc_scale` 缩放不能漏乘**（system 1430 的 AC 列 `calc_scale=2000`，乘后与 DC 功率中位比值 **1.019**，不乘会差 2000 倍）；**MIPV** `PVW` 列最大值约 79 但单位标注不清；**PIMBN** 目标是实测 GHI 经物理链推算的 `irradiance-derived` 功率（作者明写非实测功率） |
+| **坐标、几何与白天掩码** | 有经纬度可精确算 `cosz`、`cs_index` 并筛 `cosz>cos85°` | **GEFCom** 站点匿名无经纬度，无法精确复算 `cosz`（只能考虑用 `VAR178` TSR 或云量做昼间掩码，特征口径偏离 `lgbm_full`）；**PVDAQ** 有经纬度但大量小站只有功率+电学通道 |
+| **时间戳与时区** | `valid_bjt` 明确北京时间 UTC+8，15 min | **EnergyTS** `datetime` 是**无时区后缀的 UTC 字符串**（加 8 h 才能与 PVOD `valid_bjt` 对齐）；**PVDAQ** `systems` 时区字段混杂（`America/...`、`PST8PDT`、数字 `'7'/'8'`），宽表有的只有 `measured_on`、有的只有 `utc_measured_on`；GEFCom `TIMESTAMP` 形如 `1:00` 不补零，凌晨 `01:00` 功率可达 0.754，需核对时间标签基准 |
+| **列名、缺测与文件布局** | 清洗后单张 parquet，空值明确 | **EnergyTS 重大列名陷阱**：对 `solar/pvod.parquet` 与本地 PVOD 做数值取证（时差 +8 h 对齐），**`ghi` = `nwp_globalirrad`（100% 吻合），`dhi` 实际 = `nwp_directirrad`（法向直射 DNI，100% 吻合，并非散射 DHI！）**；且 EnergyTS 把 PVOD 的 NWP `ghi` 和 SOLETE 的实测 `ghi`（kW/m²）放在同名 `ghi` 列下，最大值差约 1000 倍（956.6 vs 1.035）。**PVDAQ** 存在三种布局/命名（Hive 按日小 CSV、按年单大 CSV、长表 Parquet；列名有 `ac_power__5074` 也有硬件 ID `ac_power_inv_28678`），含 **`-99999` 哨兵缺测值**和坏值（14201 逆变器温度中位 **−50°C**；14201 GHI 缺失 **43.26%**）。**GEFCom** 的 `benchmark{k}.csv` 是 0.01–0.99 分位数基准提交**不是实测真值**，测试真值要拼下一 Task 的 `train{k+1}.csv` |
+| **样本量与成折可行性** | 10 站、约一年、87 折 / 105,083 白天点 | **MIPV** 实测功率表只有 **2020-06-02~07-30（879 小时，缺测 5.57%）**，按 PVOD `min_train_days` 月滚动规则**几乎无折可成**。**EnergyTS** `pvod` 只是 **59 个站-月片段**（142,085 个 15min 点，覆盖 12 个月里的部分站-月），为时序基础模型零样本评测切片，非完整电站连续年序列。**PVDAQ** 公开 1,860 个独立站中**仅 10 个容量 ≥1 MW**、**1,456 个只有 2 个传感器通道**（多为住宅小系统，中位容量 7.25 kW），选站空间比想象窄。**DKASC** 本地日聚合镜像把 5min 压成日均，丢失日内曲线，且自带 `Next Power` 列（只能当标签，绝不能当输入）。**SOLETE** 仅 1 个 10 kW 微型光伏（与 MW 级差 3 个量级），单位是 `kW` 与 `kW/m²`，压力列仅 1 天有效，且 **2018–2019 时段不在 AWS GFS（实测约 2021-06 起）与 Open-Meteo 主流 NWP 存档覆盖内**，配 NWP 是最硬卡点 |
+| **外配 NWP 可用存档（如需给无 NWP 数据集配气象）** | PVOD 自带 WRF 不用外配 | **AWS `noaa-gfs-bdp-pds`（GFS 0.25°）**：免登录 S3 实测约 **2021-06 起**有货（注意旧桶 `noaa-gfs-pds` 已废弃且实测为空，NOMADS 只保留近约 10 天，NAM 已于 2026-11-03 退役）；可按 `.idx` 做 HTTP Range 只抽 `DSWRF/TMP/TCDC` 等变量（每时效几十到几百 KB），不必下整个 ~536 MB GRIB。适用 **PVDAQ 2021-06 后站点**或 **DKASC 2021 下半年后时段**；不覆盖 SOLETE 2018–2019 或 DKASC 早期年份（NCEI 历史 GFS 当前迁移期目录实测 404，MARS 需账号） |
+
+### 9.3 用已有实测耗时估算新数据集运行成本（纯推算，不实验）
+
+**PVOD 实测耗时锚点**（3070 Ti Laptop GPU + 当前 CPU，`ml` 环境）：
+- 主表 7 个模型（3 LGBM + 线性/气候态等）87 折累计 `elapsed_sec` = **44.8 s**（累计训练行 **629,183**，平均每折训练 **7,232** 行）；`embargo3_n105083` 83 折为 103.6 s。
+- 领域非深度基线：AnEn 87 折累计 **2.2 s**；Larson OLS 累计 **0.16 s**；物理链为前向计算（分钟级以内）。XGBoost/RF（3 seeds）+ OLS14 方法对照总耗时 **503.66 s**。
+- 深度模型：Cross-Unet 业务窗口适配 87 折累计单折训练评估 **13,788.5 s（3.83 h）**，均值 **158.49 s/折**（早停平均实跑 18.82 epochs；注意 `wall_clock_sec_total_session=2912.6s` 只是断点续跑最后一段会话墙钟，不能当全量总机时）。MATNet `fw`-only 实测代表 4 折（第 0/30/60/86 折）5 epochs 均值：**S96-B16（日步长、batch=16）为 1.307 s/折**（含模型初始化预热），**S24-B128（6h 步长、batch=128）为 2.055 s/折**。
+
+**按新数据集数据量与成折规模外推**（下表为中值，括号内为低–高区间；假设滑窗序列长度与早停动力学与 PVOD 锚点相近、CPU 按总训练行数线性外推；实际机时随特征数、滑窗步长、批次大小、序列长度和收敛轮数波动很大）：
+
+| 数据集规模场景（假设折数） | LGBM 7 模型 CPU（中值） | Cross-Unet 量级 GPU（早停均值约 19 ep，中值区间） | MATNet `fw` 200 epochs GPU（中值区间） |
+|---|---:|---:|---:|
+| **GEFCom2014-S**（3 站、1h，按官方 15 个月任务×3 ≈ **45 折**） | ~8 s（5–19 s） | **~2.6 h**（1.8–4.1 h） | **~45 min**（27–112 min） |
+| **FETS 竞赛 PV 簇**（单簇 30min 序列，套 cutoff 规则假设 **30 折**） | ~18 s（11–44 s） | **~2.5 h**（1.8–4.0 h） | **~30 min**（18–75 min） |
+| **PVDAQ 筛选 20 个多通道站**（假设 15min、每站约 2 年有效，约 **240 折**） | ~154 s（1.5–6.4 min） | **~10.7 h**（7.5–17.0 h） | **~4.0 h**（2.4–10.0 h） |
+| **MIPV**（单站 1h 仅 60 天，硬套规则最多约 **1 折**） | <0.1 s | **<1 min** | **~1 min**（0.6–2.5 min）——但**统计上无意义，不建议成案例** |
+| **DKASC 原始 5min 单场**（假设通过版权同意后用约 **96 折**） | ~3 min（1.8–7.5 min） | **~12.5 h**（8.8–20.0 h） | **~1.6 h**（1.0–4.0 h） |
+
+- 读表注意：表格类（LGBM/线性）在 PVOD 规模下本来就是几十秒量级，**新数据集的瓶颈几乎都在数据清洗/NWP 对齐（尤其无内嵌 NWP 的数据）和深度模型 GPU 机时**；SOLETE 若只做 1 小时分辨率（60min 仅 10,969 行）规模比 PVOD 更小，CPU 模型跑完只需数秒到数十秒，但它缺 NWP 且不是 MW 级电站。
+- 若 MATNet 改用更密的滑窗（如 1h 步长 `step=4` 而非日步长 `step=96`），单折 epoch 实测时间上升约 5–8 倍，上表 MATNet 机时需相应乘倍数放大。
+
+### 9.4 当前结论与后续选项
+
+1. 若未来要在新数据上继续 **NWP-based 日前预测**，**自带 ECMWF NWP 且最容易立协议的是 GEFCom2014-S**（已完整在本地，126 MB），但须为“无经纬度/无容量 MW/0–1 标幺目标/无 `run_time` 列/J·m⁻² 累积辐射”专门写一套独立协议，**不与 PVOD 结果混表**。
+2. 若追求“MW 级单站功率 + 明确起报时刻（可复刻 `D−2 12 UTC` 规则）”，路线是 **PVDAQ（严筛多通道研究级系统 + 2021–2022 以后时段）+ AWS `noaa-gfs-bdp-pds` GFS 按 `.idx` Range 抽取**，数据与 NWP 许可均干净，但前期单位/时区/站点筛选工程量最大。
+3. SOLETE 与 DKASC 原始 5min 若要用，需要先由用户完成浏览器下载（SOLETE）与版权许可确认（DKASC）；本轮不做任何新数据集实验。

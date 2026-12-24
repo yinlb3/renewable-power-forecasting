@@ -6,10 +6,11 @@
 根目录 `README_cn.md` 和 `docs/pv_forecast_cn.md`，这里只列本目录的
 文件与运行说明，不重复报告全文。
 
-PVOD v5 是当前阶段选用的公开研究数据，不是仓库永久范围；当前目录结构
-`work/pv_public/` 也是首次提交前的临时布局，尚未迁移到已定的
-`core/` + `cases/<case_name>/` 多案例结构。仅使用公开数据；本地私有
-数据与派生物不入库。
+PVOD v5 是当前阶段选用的公开研究数据，不是仓库永久范围。案例脚本与
+`config.yaml` 已迁入 `cases/pv_pvod_day_ahead/`，公共指标/bootstrap/切折
+函数迁入 `core/`；数据、汇总报告和日志仍保留在 `work/pv_public/`，
+`work/pv_public/scripts/` 保留兼容包装层。仅使用公开数据；本地私有数据
+与派生物不入库。
 
 ## 当前口径
 
@@ -29,10 +30,10 @@ PVOD v5 是当前阶段选用的公开研究数据，不是仓库永久范围；
 ## 常用命令（仓库根目录）
 
 ```bash
-python -X utf8 work/pv_public/scripts/prepare_data.py --zip <zip路径>
-python -X utf8 work/pv_public/scripts/pvod_forecast.py --tag business_day_ahead --embargo-hours 16
-python -X utf8 work/pv_public/scripts/pvod_lead.py
-python -X utf8 work/pv_public/scripts/pvod_plot.py --report-dir work/pv_public/reports/business_day_ahead --valid-only
+python -X utf8 cases/pv_pvod_day_ahead/prepare_data.py --zip <zip路径>
+python -X utf8 cases/pv_pvod_day_ahead/pvod_forecast.py --tag business_day_ahead --embargo-hours 16
+python -X utf8 cases/pv_pvod_day_ahead/pvod_lead.py
+python -X utf8 cases/pv_pvod_day_ahead/pvod_plot.py --report-dir work/pv_public/reports/business_day_ahead --valid-only
 python -X utf8 work/pv_public/scripts/repo_check.py
 python -X utf8 work/pv_public/author_rep/run_cases.py
 ```
@@ -44,13 +45,9 @@ python -X utf8 work/pv_public/author_rep/run_cases.py
 
 ## 文件
 
-- `config.yaml`：路径与协议阈值（显式键）。
-- `scripts/audit_pvod.py`：原始站 CSV 解析、去重、时区转换、特征与体检。
-- `scripts/prepare_data.py`：校验下载的 V5 zip、安全解压、调用体检。
-- `scripts/pvod_forecast.py`：站-月滚动预测；只训练/评估/输出 7 个合法模型。
-- `scripts/pvod_lead.py`：还原 lead、分层、子集与超容量敏感性。
-- `scripts/pvod_plot.py`：nRMSE 柱状图（默认主协议目录）。
-- `scripts/pvod_sensitivity.py`：旧 `main` 泄漏诊断脚本，仅历史存档用。
+- 案例配置与主脚本已移至 `cases/pv_pvod_day_ahead/`（`config.yaml`、
+  `audit_pvod.py`、`prepare_data.py`、`pvod_forecast.py`、`pvod_lead.py`、
+  `pvod_plot.py`）；本目录 `scripts/` 下同名文件为兼容包装层，旧命令仍可用。
 - `scripts/repo_check.py`：纯标准库语法、JSON 与入库卫生自检（CI 同款）。
 - `methods/`：通用方法对照、候选登记、非深度领域基线与论文阅读工具；
   `anen_baseline.py`（AnEn 统一协议适配）、`larson_baseline.py`

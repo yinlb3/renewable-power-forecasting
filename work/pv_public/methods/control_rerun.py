@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-23
-# Modified: 2026-12-23
+# Modified: 2026-12-24
 # @author yinlb
 """Rerun XGBoost/RF (3 seeds) and OLS14 on the 105,083-row frame.
 
@@ -28,7 +28,7 @@ from sklearn.ensemble import RandomForestRegressor
 import progress_bar
 
 ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_CONFIG = ROOT / 'work/pv_public/config.yaml'
+DEFAULT_CONFIG = ROOT / 'cases/pv_pvod_day_ahead/config.yaml'
 DEFAULT_OUT = ROOT / 'work/pv_public/reports/method_controls_105083'
 PARTIAL_LOG_DIR = ROOT / 'work/pv_public/logs/control_rerun_partial'
 XGB_COL = 'xgboost_full'

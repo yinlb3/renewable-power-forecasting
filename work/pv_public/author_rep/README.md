@@ -25,9 +25,19 @@
 
 ## 运行
 
-前提：`work/pv_public/scripts/prepare_data.py` 已生成原始 CSV 与处理表；
+前提：`cases/pv_pvod_day_ahead/prepare_data.py` 已生成原始 CSV 与处理表；
 三份 McClear 文件已在本地；本地 `vendor/` 已备好（pvlib 0.8.1、pysolar
-0.9、pytz 2026.6，兼容补丁见下）。然后：
+0.9、pytz 2026.6，兼容补丁见下）。新机器离线重建 vendor 时，先把原 wheel
+放进 `vendor/wheels/`，再运行：
+
+```bash
+python -X utf8 scripts/vendor_wheels.py patch --wheels-dir work/pv_public/vendor/wheels --out work/pv_public/vendor
+```
+
+该脚本只写入缺失文件、绝不覆盖已有文件、不安装任何包；联网下载 wheel 用
+其子命令 `download`（只执行 `pip download --no-deps`）。切勿把
+`pvlib/_version.py` 或 `pvlib/_deprecation.py` 当作 `_*.py` 临时文件删除。
+然后：
 
 ```bash
 python -X utf8 work/pv_public/author_rep/run_cases.py

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-23
-# Modified: 2026-12-23
+# Modified: 2026-12-24
 # @author yinlb
 """Larson et al. (2016) NWP least-squares baseline on business_day_ahead.
 
@@ -29,7 +29,7 @@ import pandas as pd
 import progress_bar
 
 ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_CONFIG = ROOT / 'work/pv_public/config.yaml'
+DEFAULT_CONFIG = ROOT / 'cases/pv_pvod_day_ahead/config.yaml'
 DEFAULT_OUT = ROOT / 'work/pv_public/reports/larson_business_day_ahead'
 SMOKE_OUT = ROOT / 'work/pv_public/logs/smoke_larson'
 MODEL = 'larson_ls'

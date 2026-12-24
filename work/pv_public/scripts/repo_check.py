@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-22
-# Modified: 2026-12-23
+# Modified: 2026-12-24
 # @author yinlb
 """Zero-dependency repository hygiene and syntax checks (stdlib only).
 
@@ -50,7 +50,9 @@ def _git_tracked_files() -> list[str]:
 
 def _own_python_files(tracked: list[str]) -> list[Path]:
     """Select project-owned Python files, excluding vendored snapshots."""
-    skip_parts = {'vendor', 'zju_pv_power', 'ltsf_linear_repo'}
+    skip_parts = {
+        'vendor', 'zju_pv_power', 'ltsf_linear_repo', 'MATNet_src',
+    }
     files = []
     for rel in tracked:
         if not rel.endswith('.py'):
@@ -60,7 +62,9 @@ def _own_python_files(tracked: list[str]) -> list[Path]:
             continue
         if rel.startswith(('refs/',)) and 'PVODataset_repo' in rel:
             continue
-        if rel.startswith('work/pv_public/'):
+        if rel.startswith((
+            'work/pv_public/', 'core/', 'cases/', 'scripts/'
+        )):
             files.append(ROOT / path)
     return sorted(files)
 

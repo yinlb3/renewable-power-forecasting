@@ -20,12 +20,13 @@ apply.
   datasets (PVDAQ, SOLETE, DKASC, ...); observational-only data need
   contemporaneous NWP forecasts. Use public data only; private local data
   and derivatives must never be committed or uploaded.
-- Agreed but not yet migrated layout: `core/` for self-written shared
-  evaluation (`metrics`, `bootstrap`, `folds`) and `cases/<case_name>/` for
-  self-contained cases (planned example `cases/pv_pvod_day_ahead/`; future
-  `cases/pv_pvod_ultra_short_term/`, `cases/wind_<dataset>/`). The first
-  commit keeps the existing `work/pv_public/` layout; do not migrate or
-  write `core/` without a user request.
+- Migrated code layout (2026-12-24): `core/` holds self-written shared
+  evaluation (`metrics`, `bootstrap`, `folds`); `cases/pv_pvod_day_ahead/`
+  holds PVOD day-ahead scripts and its canonical `config.yaml`. Legacy
+  `work/pv_public/scripts/` wrappers remain for compatibility; data,
+  reports and logs stay under `work/pv_public/`. Future cases go in
+  `cases/<case_name>/` (e.g. `cases/pv_pvod_ultra_short_term/`,
+  `cases/wind_<dataset>/`) only on user request.
 - Code license: MIT. PVOD data: CC BY 4.0 (Yao et al., Solar Energy 2021).
   Third-party source snapshots, McClear CSVs, publisher PDFs/full text,
   data and prediction files stay local; they are not bundled in Git.
@@ -94,24 +95,40 @@ apply.
 - `docs/pv_forecast_cn.md`: the single main report (design, protocol,
   results, limits).
 - `docs/pv_forecasting_reviews_2024_2026_cn.md`: domain literature.
-- `work/pv_public/scripts/`: data preparation, forecast, lead, plot, check.
+- `work/pv_public/scripts/`: compatibility wrappers and `repo_check.py`.
+- `core/`: shared self-written `metrics`, `bootstrap`, `folds`.
+- `cases/pv_pvod_day_ahead/`: PVOD day-ahead case scripts and `config.yaml`.
 - `work/pv_public/methods/`: method-control and paper-reading tools.
 - `work/pv_public/author_rep/`: author-case reproduction and audit.
+- `scripts/vendor_wheels.py`: offline wheel download/patch helper for the
+  author-case vendor directory (never installs packages into envs).
 - `work/pv_public/reports/`: small summary CSV/JSON (tracked); predictions
   and data stay local.
 - `refs/`: metadata/notes/figures tracked; PDFs, full text and third-party
   snapshots ignored. Local-only ignored trees: `work/pv_public/vendor/`,
   `refs/PVODataset_repo/`, `work/pv_public/methods/zju_pv_power/`,
-  `work/pv_public/methods/ltsf_linear_repo/`.
+  `work/pv_public/methods/ltsf_linear_repo/`,
+  `work/pv_public/methods/MATNet_src/`, `data/public_datasets/`.
+- `cases/pv_pvod_day_ahead/matnet_baseline.py`: MATNet `fw`-only real-NWP
+  adaptation using official MIT `MATNet` class (pure torch loop, no
+  `pytorch_lightning`). Smoke/benchmark verified with `branch_equiv_diff=0.0`;
+  full 87-fold run not started yet (awaiting user budget confirmation).
+- External datasets (profiling only, NO experiments run on them): raw files
+  in ignored `data/public_datasets/`; summary tables in
+  `work/pv_public/reports/dataset_analysis/` and main report section 9.
+- Third-party dataset compliance: DKASC custom export form has reCAPTCHA and
+  a 5,000-cell redistribution cap; SOLETE Figshare returned HTTP 403 to
+  scripts (user browser download needed). Never bypass captcha/403 or commit
+  raw external data/archives/PDFs.
 
 ## 4. Commands
 
 ```bash
 python -X utf8 work/pv_public/scripts/repo_check.py
-python -X utf8 work/pv_public/scripts/prepare_data.py --zip <zip-path>
-python -X utf8 work/pv_public/scripts/pvod_forecast.py --tag business_day_ahead --embargo-hours 16
-python -X utf8 work/pv_public/scripts/pvod_lead.py
-python -X utf8 work/pv_public/scripts/pvod_plot.py --report-dir work/pv_public/reports/business_day_ahead --valid-only
+python -X utf8 cases/pv_pvod_day_ahead/prepare_data.py --zip <zip-path>
+python -X utf8 cases/pv_pvod_day_ahead/pvod_forecast.py --tag business_day_ahead --embargo-hours 16
+python -X utf8 cases/pv_pvod_day_ahead/pvod_lead.py
+python -X utf8 cases/pv_pvod_day_ahead/pvod_plot.py --report-dir work/pv_public/reports/business_day_ahead --valid-only
 python -X utf8 work/pv_public/author_rep/run_cases.py
 python -X utf8 work/pv_public/methods/paper_reader.py outline <txt-or-pdf>
 ```
@@ -129,9 +146,9 @@ python -X utf8 work/pv_public/methods/paper_reader.py outline <txt-or-pdf>
   filename stem <=20 chars, UTF-8 no BOM, 80-col limit, file header
   `# -*- coding: utf-8 -*-`, `# Founded:`, `# Modified:`, `# @author yinlb`.
   Helpers other than `main()` start with `_`; no `sys.path` insertion;
-  thresholds/paths live in `work/pv_public/config.yaml` (explicit keys, no
-  silent `.get`). Keep float64 metric formulas and seed 20261222 unless the
-  user agrees to a change affecting metrics by >0.1% relative.
+  thresholds/paths live in `cases/pv_pvod_day_ahead/config.yaml` (explicit
+  keys, no silent `.get`). Keep float64 metric formulas and seed 20261222
+  unless the user agrees to a change affecting metrics by >0.1% relative.
 - Do not commit or push unless the user explicitly asks. No `git add -A`.
   Conventional Commits: lowercase type, English imperative subject <=72
   chars; give a Chinese translation when drafting a message.

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-22
-# Modified: 2026-12-22
+# Modified: 2026-12-24
 # @author yinlb
 """XGBoost and Random Forest on the PVOD business day-ahead folds.
 
@@ -24,7 +24,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_CONFIG = ROOT / 'work/pv_public/config.yaml'
+DEFAULT_CONFIG = ROOT / 'cases/pv_pvod_day_ahead/config.yaml'
 METHOD_DIR = Path(__file__).resolve().parent
 DOWNSTREAM = ROOT / 'work/pv_public/reports/business_day_ahead'
 PRED = (ROOT / 'work/pv_public/data/'

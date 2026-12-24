@@ -91,7 +91,7 @@
   `index.json` 不含正文句子，可随文献元数据一起提交，提交前核对
   `git status` 确认没有把 PDF 或 txt 加进去。
 - PVOD 数据下载来源、版本、sha256 与许可：统一见
-  `docs/pv_forecast_cn.md` 第 1 节和 `work/pv_public/config.yaml` 中的
+  `docs/pv_forecast_cn.md` 第 1 节和 `cases/pv_pvod_day_ahead/config.yaml` 中的
   `data_source` 配置，不在本目录放数据压缩包。
 - **读后立刻写摘抄**到 `refs/reading_notes/`（每篇一个文件，命名
   `<firstauthor-year>-<slug>.md`）：记录页码或章节、图表号、原句短引或

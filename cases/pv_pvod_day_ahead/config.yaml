@@ -64,6 +64,35 @@ physical_chain:
   iam_l: 0.002
   clip_to_cap: true
 
+# MATNet fw-only real-NWP adaptation (Tortora et al. 2026, official MIT code).
+# Architecture and optimizer/scheduler settings from official main.py and
+# matnet_config.json; batch_size and train_step_slots are explicit adapter
+# choices for the unified 87-fold protocol.
+matnet:
+  window_steps: 96
+  train_step_slots: 96
+  val_fraction: 0.2
+  pv_features: 1
+  hw_features: 7
+  fw_features: 7
+  d_model: 512
+  num_heads: 8
+  num_layers: 3
+  dim_feedforward: 1024
+  dropout: 0.1
+  fusion: 'SoftAttention'
+  interpolation: 'Adaptive'
+  interp_factor: 0
+  epochs: 200
+  batch_size: 16
+  eval_batch_size: 512
+  lr: 0.001
+  scheduler_factor: 0.2
+  scheduler_patience: 20
+  min_lr: 0.00005
+  scaler_eps: 0.00001
+  clip_to_cap: true
+
 lgbm:
   learning_rate: 0.03
   num_leaves: 31

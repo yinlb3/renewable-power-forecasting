@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-23
-# Modified: 2026-12-23
+# Modified: 2026-12-24
 # @author yinlb
 """AnEn field-paper baseline on the business_day_ahead protocol.
 
@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_CONFIG = ROOT / 'work/pv_public/config.yaml'
+DEFAULT_CONFIG = ROOT / 'cases/pv_pvod_day_ahead/config.yaml'
 DEFAULT_OUT = ROOT / 'work/pv_public/reports/anen_business_day_ahead'
 MODEL = 'anen'
 

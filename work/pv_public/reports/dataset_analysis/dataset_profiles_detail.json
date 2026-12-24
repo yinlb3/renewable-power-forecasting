@@ -1,0 +1,2236 @@
+{
+  "fets": {
+    "zip_bytes": 506197541,
+    "categories": {
+      "Balancing Services": {
+        "files": 5,
+        "mb": 11.35
+      },
+      "Dispatchable Generation": {
+        "files": 5,
+        "mb": 40.33
+      },
+      "Grid Data": {
+        "files": 16,
+        "mb": 25.27
+      },
+      "Heat Data": {
+        "files": 6,
+        "mb": 6.38
+      },
+      "Load": {
+        "files": 6,
+        "mb": 36.56
+      },
+      "Market Data": {
+        "files": 9,
+        "mb": 11.9
+      },
+      "Mobility Data": {
+        "files": 8,
+        "mb": 20.4
+      },
+      "Non-Dispatchable Generation": {
+        "files": 16,
+        "mb": 128.24
+      },
+      "Residential Load": {
+        "files": 14,
+        "mb": 117.96
+      },
+      "Weather_OpenMeteo": {
+        "files": 214,
+        "mb": 148.15
+      },
+      "_root_files": {
+        "files": 2,
+        "mb": 0.06
+      }
+    },
+    "overview_shape": [
+      54,
+      15
+    ],
+    "overview_columns": [
+      "data_class",
+      "dataset_result_name",
+      "target_column",
+      "target_column_result_name",
+      "covariate_result_name",
+      "folder",
+      "published_data_file",
+      "publishable",
+      "restriction_reason",
+      "restriction_url",
+      "nc_license",
+      "nc_url",
+      "covariate_files",
+      "n_covariates",
+      "source_data_path"
+    ],
+    "overview_solar_like_rows": [
+      {
+        "data_class": "Non-Dispatchable Generation",
+        "dataset_result_name": "California CAISO",
+        "target_column": "solar_mw",
+        "target_column_result_name": "Aggregated Solar",
+        "covariate_result_name": "Weather NP15, SP15, ZP26",
+        "folder": "Non-Dispatchable Generation/California CAISO - Aggregated Solar",
+        "published_data_file": "NOT INCLUDED",
+        "publishable": false,
+        "restriction_reason": "CAISO OASIS – proprietary terms of use, redistribution not permitted",
+        "restriction_url": "http://oasis.caiso.com",
+        "nc_license": NaN,
+        "nc_url": NaN,
+        "covariate_files": NaN,
+        "n_covariates": 0,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/country_data/gridstatus/caiso/5min_all_regions.parquet"
+      },
+      {
+        "data_class": "Non-Dispatchable Generation",
+        "dataset_result_name": "DE Power",
+        "target_column": "Solar",
+        "target_column_result_name": "Solar",
+        "covariate_result_name": "DE NUTS1 Weather",
+        "folder": "Non-Dispatchable Generation/DE Power - Solar",
+        "published_data_file": "public_power.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": NaN,
+        "nc_url": NaN,
+        "covariate_files": NaN,
+        "n_covariates": 0,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/country_data/Energy_charts/de/power/public_power.parquet"
+      },
+      {
+        "data_class": "Non-Dispatchable Generation",
+        "dataset_result_name": "DK Power",
+        "target_column": "Solar",
+        "target_column_result_name": "Solar",
+        "covariate_result_name": "DK Weather",
+        "folder": "Non-Dispatchable Generation/DK Power - Solar",
+        "published_data_file": "public_power.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": NaN,
+        "nc_url": NaN,
+        "covariate_files": NaN,
+        "n_covariates": 0,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/country_data/Energy_charts/dk/power/public_power.parquet"
+      },
+      {
+        "data_class": "Non-Dispatchable Generation",
+        "dataset_result_name": "Energy Forecasting Competition PV Cluster",
+        "target_column": "Solar_MWh_credit",
+        "target_column_result_name": "Solar_MWh_credit",
+        "covariate_result_name": "UK Weather Competition",
+        "folder": "Non-Dispatchable Generation/Energy Forecasting Competition PV Cluster - Solar_MWh_credit",
+        "published_data_file": "pv.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": NaN,
+        "nc_url": NaN,
+        "covariate_files": "pv_covariates.parquet",
+        "n_covariates": 1,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/energy_forecast_trading_competion/pv.parquet"
+      },
+      {
+        "data_class": "Non-Dispatchable Generation",
+        "dataset_result_name": "Energy Forecasting Competition Wind+PV",
+        "target_column": "total_MWh_credit",
+        "target_column_result_name": "total_MWh_credit",
+        "covariate_result_name": "UK Weather Competition",
+        "folder": "Non-Dispatchable Generation/Energy Forecasting Competition Wind+PV - total_MWh_credit",
+        "published_data_file": "pv_wind_total.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": NaN,
+        "nc_url": NaN,
+        "covariate_files": "wind_covariates.parquet",
+        "n_covariates": 1,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/energy_forecast_trading_competion/pv_wind_total.parquet"
+      },
+      {
+        "data_class": "Non-Dispatchable Generation",
+        "dataset_result_name": "FR Power",
+        "target_column": "Solar",
+        "target_column_result_name": "Solar",
+        "covariate_result_name": "FR Weather",
+        "folder": "Non-Dispatchable Generation/FR Power - Solar",
+        "published_data_file": "public_power.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": NaN,
+        "nc_url": NaN,
+        "covariate_files": NaN,
+        "n_covariates": 0,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/country_data/Energy_charts/fr/power/public_power.parquet"
+      },
+      {
+        "data_class": "Non-Dispatchable Generation",
+        "dataset_result_name": "PV Hong Kong",
+        "target_column": "generation_kwh_UG Hall4",
+        "target_column_result_name": "generation_kwh_UG Hall4",
+        "covariate_result_name": "Weather HK",
+        "folder": "Non-Dispatchable Generation/PV Hong Kong - generation_kwh_UG Hall4",
+        "published_data_file": "pv_all_stations_wide.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": NaN,
+        "nc_url": NaN,
+        "covariate_files": "meteorology_all_variables.parquet",
+        "n_covariates": 1,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/pv_data/high_res_hong_kong/pv_all_stations_wide.parquet"
+      },
+      {
+        "data_class": "Residential Load",
+        "dataset_result_name": "HTW Berlin Households",
+        "target_column": "agg_10_profiles",
+        "target_column_result_name": "10 random aggregated households",
+        "covariate_result_name": "Cal DE",
+        "folder": "Residential Load/HTW Berlin Households - 10 random aggregated households",
+        "published_data_file": "aggregated_PL_profiles.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": "CC BY-NC 4.0 – non-commercial use only",
+        "nc_url": "https://solar.htw-berlin.de/elektrische-lastprofile-fuer-wohngebaeude/",
+        "covariate_files": "calendar_DE_2010_2030.parquet",
+        "n_covariates": 1,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/household_data/htw_berlin/aggregated_PL_profiles.parquet"
+      },
+      {
+        "data_class": "Residential Load",
+        "dataset_result_name": "HTW Berlin Households",
+        "target_column": "random_household_0",
+        "target_column_result_name": "random_household_0",
+        "covariate_result_name": "Cal DE",
+        "folder": "Residential Load/HTW Berlin Households - random_household_0",
+        "published_data_file": "aggregated_PL_randompick_1.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": "CC BY-NC 4.0 – non-commercial use only",
+        "nc_url": "https://solar.htw-berlin.de/elektrische-lastprofile-fuer-wohngebaeude/",
+        "covariate_files": "calendar_DE_2010_2030.parquet",
+        "n_covariates": 1,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/household_data/htw_berlin/aggregated_PL_randompick_1.parquet"
+      },
+      {
+        "data_class": "Residential Load",
+        "dataset_result_name": "HTW Berlin Households",
+        "target_column": "random_household_1",
+        "target_column_result_name": "random_household_1",
+        "covariate_result_name": "Cal DE",
+        "folder": "Residential Load/HTW Berlin Households - random_household_1",
+        "published_data_file": "aggregated_PL_randompick_1.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": "CC BY-NC 4.0 – non-commercial use only",
+        "nc_url": "https://solar.htw-berlin.de/elektrische-lastprofile-fuer-wohngebaeude/",
+        "covariate_files": "calendar_DE_2010_2030.parquet",
+        "n_covariates": 1,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/household_data/htw_berlin/aggregated_PL_randompick_1.parquet"
+      },
+      {
+        "data_class": "Residential Load",
+        "dataset_result_name": "HTW Berlin Households",
+        "target_column": "random_household_2",
+        "target_column_result_name": "random_household_2",
+        "covariate_result_name": "Cal DE",
+        "folder": "Residential Load/HTW Berlin Households - random_household_2",
+        "published_data_file": "aggregated_PL_randompick_1.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": "CC BY-NC 4.0 – non-commercial use only",
+        "nc_url": "https://solar.htw-berlin.de/elektrische-lastprofile-fuer-wohngebaeude/",
+        "covariate_files": "calendar_DE_2010_2030.parquet",
+        "n_covariates": 1,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/household_data/htw_berlin/aggregated_PL_randompick_1.parquet"
+      },
+      {
+        "data_class": "Residential Load",
+        "dataset_result_name": "Household Lower Saxony",
+        "target_column": "NO_PV_SFH10_P_TOT",
+        "target_column_result_name": "NO_PV_SFH10_P_TOT",
+        "covariate_result_name": "Cal DE",
+        "folder": "Residential Load/Household Lower Saxony - NO_PV_SFH10_P_TOT",
+        "published_data_file": "lower_saxony.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": NaN,
+        "nc_url": NaN,
+        "covariate_files": "calendar_DE_2010_2030.parquet",
+        "n_covariates": 1,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/household_data/TSFM_Household/lower_saxony.parquet"
+      },
+      {
+        "data_class": "Residential Load",
+        "dataset_result_name": "Household Lower Saxony",
+        "target_column": "NO_PV_SFH31_P_TOT",
+        "target_column_result_name": "NO_PV_SFH31_P_TOT",
+        "covariate_result_name": "Cal DE",
+        "folder": "Residential Load/Household Lower Saxony - NO_PV_SFH31_P_TOT",
+        "published_data_file": "lower_saxony.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": NaN,
+        "nc_url": NaN,
+        "covariate_files": "calendar_DE_2010_2030.parquet",
+        "n_covariates": 1,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/household_data/TSFM_Household/lower_saxony.parquet"
+      },
+      {
+        "data_class": "Residential Load",
+        "dataset_result_name": "Household Lower Saxony",
+        "target_column": "WITH_PV_SFH15_P_TOT",
+        "target_column_result_name": "WITH_PV_SFH15_P_TOT",
+        "covariate_result_name": "Cal DE",
+        "folder": "Residential Load/Household Lower Saxony - WITH_PV_SFH15_P_TOT",
+        "published_data_file": "lower_saxony.parquet",
+        "publishable": true,
+        "restriction_reason": NaN,
+        "restriction_url": NaN,
+        "nc_license": NaN,
+        "nc_url": NaN,
+        "covariate_files": "calendar_DE_2010_2030.parquet",
+        "n_covariates": 1,
+        "source_data_path": "/sf_storage/Workspace/Marco/0_data/1_cleaned_data_parquet/household_data/TSFM_Household/lower_saxony.parquet"
+      }
+    ],
+    "pv_target_dirs": [
+      "Non-Dispatchable Generation/DE Power - Solar",
+      "Non-Dispatchable Generation/DK Power - Solar",
+      "Non-Dispatchable Generation/Energy Forecasting Competition PV Cluster - Solar_MWh_credit",
+      "Non-Dispatchable Generation/Energy Forecasting Competition Wind+PV - total_MWh_credit",
+      "Non-Dispatchable Generation/FR Power - Solar",
+      "Non-Dispatchable Generation/PV Hong Kong - generation_kwh_UG Hall4"
+    ],
+    "pv_profiles": [
+      {
+        "dir": "Non-Dispatchable Generation/DE Power - Solar",
+        "target_files": [
+          {
+            "member": "Non-Dispatchable Generation/DE Power - Solar/public_power.parquet",
+            "shape": [
+              202844,
+              23
+            ],
+            "n_cols_total": 23,
+            "columns": [
+              {
+                "name": "timestamp",
+                "dtype": "datetime64[ns, UTC]",
+                "na_pct": 0.0
+              },
+              {
+                "name": "Hydro pumped storage consumption",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -8189.3,
+                "median": -769.05,
+                "max": -0.0
+              },
+              {
+                "name": "Cross border electricity trading",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -19226.9,
+                "median": -148.4,
+                "max": 17128.2
+              },
+              {
+                "name": "Nuclear",
+                "dtype": "float64",
+                "na_pct": 43.162,
+                "min": 50.6,
+                "median": 6472.1,
+                "max": 8247.8
+              },
+              {
+                "name": "Hydro Run-of-River",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 1100.4,
+                "median": 2009.7,
+                "max": 3031.5
+              },
+              {
+                "name": "Biomass",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 3100.9,
+                "median": 4412.4,
+                "max": 5353.8
+              },
+              {
+                "name": "Fossil brown coal / lignite",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 1869.4,
+                "median": 10164.349999999999,
+                "max": 17252.1
+              },
+              {
+                "name": "Fossil hard coal",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 131.5,
+                "median": 3403.5,
+                "max": 17390.8
+              },
+              {
+                "name": "Fossil oil",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 37.0,
+                "median": 364.3,
+                "max": 1356.5
+              },
+              {
+                "name": "Fossil gas",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 1054.4,
+                "median": 4815.4,
+                "max": 17798.6
+              },
+              {
+                "name": "Geothermal",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 3.6,
+                "median": 18.2,
+                "max": 29.3
+              },
+              {
+                "name": "Hydro water reservoir",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 118.9,
+                "max": 1116.3
+              },
+              {
+                "name": "Hydro pumped storage",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 511.9,
+                "max": 8387.1
+              },
+              {
+                "name": "Others",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 60.1,
+                "median": 231.6,
+                "max": 529.1
+              },
+              {
+                "name": "Waste",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 206.4,
+                "median": 1102.6,
+                "max": 1539.2
+              },
+              {
+                "name": "Wind offshore",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 2590.0,
+                "max": 7972.6
+              },
+              {
+                "name": "Wind onshore",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 41.7,
+                "median": 8917.849999999999,
+                "max": 47900.8
+              },
+              {
+                "name": "Solar",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 149.95,
+                "max": 52836.5
+              },
+              {
+                "name": "Load",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 27932.9,
+                "median": 54276.9,
+                "max": 81613.8
+              },
+              {
+                "name": "Residual load",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -9208.6,
+                "median": 33968.350000000006,
+                "max": 72499.8
+              },
+              {
+                "name": "Renewable share of load",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 11.9,
+                "median": 48.9,
+                "max": 134.8
+              },
+              {
+                "name": "Renewable share of generation",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 13.3,
+                "median": 51.3,
+                "max": 91.8
+              },
+              {
+                "name": "Fossil coal-derived gas",
+                "dtype": "float64",
+                "na_pct": 51.87,
+                "min": 120.0,
+                "median": 516.7,
+                "max": 791.7
+              }
+            ],
+            "time": {
+              "min": "2019-12-31 23:00:00+00:00",
+              "max": "2025-10-13 21:45:00+00:00",
+              "na_count": 0,
+              "n_unique": 202844,
+              "median_step": "0 days 00:15:00",
+              "duplicate_row_share_pct": 0.0
+            },
+            "local_extract": "D:\\Project\\renewable-power-forecasting\\data\\public_datasets\\fets\\extracted_pv\\Non-Dispatchable Generation\\DE Power - Solar\\public_power.parquet"
+          }
+        ],
+        "covariate_files": []
+      },
+      {
+        "dir": "Non-Dispatchable Generation/DK Power - Solar",
+        "target_files": [
+          {
+            "member": "Non-Dispatchable Generation/DK Power - Solar/public_power.parquet",
+            "shape": [
+              50711,
+              14
+            ],
+            "n_cols_total": 14,
+            "columns": [
+              {
+                "name": "timestamp",
+                "dtype": "datetime64[ns, UTC]",
+                "na_pct": 0.0
+              },
+              {
+                "name": "Cross border electricity trading",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -6104.1,
+                "median": 448.2,
+                "max": 4598.3
+              },
+              {
+                "name": "Biomass",
+                "dtype": "float64",
+                "na_pct": 0.095,
+                "min": 2.6,
+                "median": 418.4,
+                "max": 1484.8
+              },
+              {
+                "name": "Fossil hard coal",
+                "dtype": "float64",
+                "na_pct": 0.093,
+                "min": 35.6,
+                "median": 375.8,
+                "max": 4499.1
+              },
+              {
+                "name": "Fossil oil",
+                "dtype": "float64",
+                "na_pct": 0.051,
+                "min": 7.5,
+                "median": 32.0,
+                "max": 4285.8
+              },
+              {
+                "name": "Fossil gas",
+                "dtype": "float64",
+                "na_pct": 0.095,
+                "min": 36.8,
+                "median": 178.3,
+                "max": 1324.1
+              },
+              {
+                "name": "Waste",
+                "dtype": "float64",
+                "na_pct": 0.095,
+                "min": 33.2,
+                "median": 128.2,
+                "max": 270.5
+              },
+              {
+                "name": "Wind offshore",
+                "dtype": "float64",
+                "na_pct": 0.101,
+                "min": 0.0,
+                "median": 840.2,
+                "max": 2521.2
+              },
+              {
+                "name": "Wind onshore",
+                "dtype": "float64",
+                "na_pct": 0.097,
+                "min": 8.8,
+                "median": 913.5,
+                "max": 4238.8
+              },
+              {
+                "name": "Solar",
+                "dtype": "float64",
+                "na_pct": 0.101,
+                "min": 0.0,
+                "median": 13.3,
+                "max": 3498.0
+              },
+              {
+                "name": "Load",
+                "dtype": "float64",
+                "na_pct": 0.016,
+                "min": 2148.3,
+                "median": 4039.3,
+                "max": 9618.4
+              },
+              {
+                "name": "Residual load",
+                "dtype": "float64",
+                "na_pct": 0.016,
+                "min": -3623.0,
+                "median": 1777.4,
+                "max": 8871.0
+              },
+              {
+                "name": "Renewable share of load",
+                "dtype": "float64",
+                "na_pct": 0.089,
+                "min": 4.3,
+                "median": 67.6,
+                "max": 195.0
+              },
+              {
+                "name": "Renewable share of generation",
+                "dtype": "float64",
+                "na_pct": 0.087,
+                "min": 14.6,
+                "median": 79.0,
+                "max": 97.4
+              }
+            ],
+            "time": {
+              "min": "2019-12-31 23:00:00+00:00",
+              "max": "2025-10-13 21:00:00+00:00",
+              "na_count": 0,
+              "n_unique": 50711,
+              "median_step": "0 days 01:00:00",
+              "duplicate_row_share_pct": 0.0
+            },
+            "local_extract": "D:\\Project\\renewable-power-forecasting\\data\\public_datasets\\fets\\extracted_pv\\Non-Dispatchable Generation\\DK Power - Solar\\public_power.parquet"
+          }
+        ],
+        "covariate_files": []
+      },
+      {
+        "dir": "Non-Dispatchable Generation/Energy Forecasting Competition PV Cluster - Solar_MWh_credit",
+        "target_files": [
+          {
+            "member": "Non-Dispatchable Generation/Energy Forecasting Competition PV Cluster - Solar_MWh_credit/pv.parquet",
+            "shape": [
+              61505,
+              2
+            ],
+            "n_cols_total": 2,
+            "columns": [
+              {
+                "name": "timestamp",
+                "dtype": "datetime64[us, UTC]",
+                "na_pct": 0.0
+              },
+              {
+                "name": "Solar_MWh_credit",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.0894536225905,
+                "max": 983.54294
+              }
+            ],
+            "time": {
+              "min": "2020-09-20 00:30:00+00:00",
+              "max": "2024-05-19 22:30:00+00:00",
+              "na_count": 0,
+              "n_unique": 61505,
+              "median_step": "0 days 00:30:00",
+              "duplicate_row_share_pct": 0.0
+            },
+            "local_extract": "D:\\Project\\renewable-power-forecasting\\data\\public_datasets\\fets\\extracted_pv\\Non-Dispatchable Generation\\Energy Forecasting Competition PV Cluster - Solar_MWh_credit\\pv.parquet"
+          }
+        ],
+        "covariate_files": [
+          {
+            "member": "Non-Dispatchable Generation/Energy Forecasting Competition PV Cluster - Solar_MWh_credit/covariates/pv_covariates.parquet",
+            "uncompressed_mb": 7.43,
+            "shape": [
+              61505,
+              29
+            ],
+            "n_cols_total": 29,
+            "columns": [
+              {
+                "name": "timestamp",
+                "dtype": "datetime64[us, UTC]",
+                "na_pct": 0.0
+              },
+              {
+                "name": "rad_t-1_dwd",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -0.0759439468383789,
+                "median": 5.861328125,
+                "max": 728.9026184082031
+              },
+              {
+                "name": "rad_t-1_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 8.3984375,
+                "max": 757.8661499023438
+              },
+              {
+                "name": "rad_t-1_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -0.45,
+                "median": 3.53125,
+                "max": 713.6135559082031
+              },
+              {
+                "name": "rad_t_dwd",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -0.0759439468383789,
+                "median": 5.830078125,
+                "max": 728.9026184082031
+              },
+              {
+                "name": "rad_t_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 8.390625,
+                "max": 753.5151672363281
+              },
+              {
+                "name": "rad_t_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -0.45,
+                "median": 3.5,
+                "max": 713.6135559082031
+              },
+              {
+                "name": "rad_t+1_dwd",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -0.08126220703125,
+                "median": 5.8265625,
+                "max": 728.9026184082031
+              },
+              {
+                "name": "rad_t+1_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 8.347160339355469,
+                "max": 753.5151672363281
+              },
+              {
+                "name": "rad_t+1_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -0.45,
+                "median": 3.49609375,
+                "max": 713.6135559082031
+              },
+              {
+                "name": "cloudcov_t-1_dwd",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.83155084,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t-1_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 1.0,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t-1_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.5235156,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t_dwd",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.8322803,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 1.0,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.5219531,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t+1_dwd",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.8327755,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t+1_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 1.0,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t+1_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.52085936,
+                "max": 1.0
+              },
+              {
+                "name": "ws_100_t-1_dwd_1",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.27108467,
+                "median": 8.940517,
+                "max": 33.20189
+              },
+              {
+                "name": "ws_100_t-1_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.49461603,
+                "median": 9.641029,
+                "max": 35.136517
+              },
+              {
+                "name": "ws_100_t-1_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0007040778,
+                "median": 8.223227,
+                "max": 31.614763
+              },
+              {
+                "name": "ws_100_t_dwd_1",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.27108467,
+                "median": 8.938941,
+                "max": 33.20189
+              },
+              {
+                "name": "ws_100_t_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.49461603,
+                "median": 9.645133,
+                "max": 35.136517
+              },
+              {
+                "name": "ws_100_t_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0007040778,
+                "median": 8.221817,
+                "max": 31.614763
+              },
+              {
+                "name": "ws_100_t+1_dwd_1",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.27108467,
+                "median": 8.939814,
+                "max": 33.20189
+              },
+              {
+                "name": "ws_100_t+1_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.49461603,
+                "median": 9.649514,
+                "max": 35.136517
+              },
+              {
+                "name": "ws_100_t+1_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0007040778,
+                "median": 8.219919,
+                "max": 31.614763
+              },
+              {
+                "name": "hours",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 12.0,
+                "max": 23.0
+              }
+            ],
+            "time_like_columns": [
+              "timestamp"
+            ]
+          }
+        ]
+      },
+      {
+        "dir": "Non-Dispatchable Generation/Energy Forecasting Competition Wind+PV - total_MWh_credit",
+        "target_files": [
+          {
+            "member": "Non-Dispatchable Generation/Energy Forecasting Competition Wind+PV - total_MWh_credit/pv_wind_total.parquet",
+            "shape": [
+              61505,
+              2
+            ],
+            "n_cols_total": 2,
+            "columns": [
+              {
+                "name": "timestamp",
+                "dtype": "datetime64[us, UTC]",
+                "na_pct": 0.0
+              },
+              {
+                "name": "total_MWh_credit",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 412.00295,
+                "max": 1479.6468
+              }
+            ],
+            "time": {
+              "min": "2020-09-20 00:30:00+00:00",
+              "max": "2024-05-19 22:30:00+00:00",
+              "na_count": 0,
+              "n_unique": 61505,
+              "median_step": "0 days 00:30:00",
+              "duplicate_row_share_pct": 0.0
+            },
+            "local_extract": "D:\\Project\\renewable-power-forecasting\\data\\public_datasets\\fets\\extracted_pv\\Non-Dispatchable Generation\\Energy Forecasting Competition Wind+PV - total_MWh_credit\\pv_wind_total.parquet"
+          }
+        ],
+        "covariate_files": [
+          {
+            "member": "Non-Dispatchable Generation/Energy Forecasting Competition Wind+PV - total_MWh_credit/covariates/wind_covariates.parquet",
+            "uncompressed_mb": 7.43,
+            "shape": [
+              61505,
+              29
+            ],
+            "n_cols_total": 29,
+            "columns": [
+              {
+                "name": "timestamp",
+                "dtype": "datetime64[us, UTC]",
+                "na_pct": 0.0
+              },
+              {
+                "name": "ws_100_t-1_dwd_1",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.27108467,
+                "median": 8.940517,
+                "max": 33.20189
+              },
+              {
+                "name": "ws_100_t-1_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.49461603,
+                "median": 9.641029,
+                "max": 35.136517
+              },
+              {
+                "name": "ws_100_t-1_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0007040778,
+                "median": 8.223227,
+                "max": 31.614763
+              },
+              {
+                "name": "ws_100_t_dwd_1",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.27108467,
+                "median": 8.938941,
+                "max": 33.20189
+              },
+              {
+                "name": "ws_100_t_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.49461603,
+                "median": 9.645133,
+                "max": 35.136517
+              },
+              {
+                "name": "ws_100_t_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0007040778,
+                "median": 8.221817,
+                "max": 31.614763
+              },
+              {
+                "name": "ws_100_t+1_dwd_1",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.27108467,
+                "median": 8.939814,
+                "max": 33.20189
+              },
+              {
+                "name": "ws_100_t+1_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.49461603,
+                "median": 9.649514,
+                "max": 35.136517
+              },
+              {
+                "name": "ws_100_t+1_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0007040778,
+                "median": 8.219919,
+                "max": 31.614763
+              },
+              {
+                "name": "cloudcov_t-1_dwd",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.83155084,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t-1_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 1.0,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t-1_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.5235156,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t_dwd",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.8322803,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 1.0,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.5219531,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t+1_dwd",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.8327755,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t+1_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 1.0,
+                "max": 1.0
+              },
+              {
+                "name": "cloudcov_t+1_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 0.52085936,
+                "max": 1.0
+              },
+              {
+                "name": "rad_t-1_dwd",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -0.0759439468383789,
+                "median": 5.861328125,
+                "max": 728.9026184082031
+              },
+              {
+                "name": "rad_t-1_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 8.3984375,
+                "max": 757.8661499023438
+              },
+              {
+                "name": "rad_t-1_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -0.45,
+                "median": 3.53125,
+                "max": 713.6135559082031
+              },
+              {
+                "name": "rad_t_dwd",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -0.0759439468383789,
+                "median": 5.830078125,
+                "max": 728.9026184082031
+              },
+              {
+                "name": "rad_t_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 8.390625,
+                "max": 753.5151672363281
+              },
+              {
+                "name": "rad_t_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -0.45,
+                "median": 3.5,
+                "max": 713.6135559082031
+              },
+              {
+                "name": "rad_t+1_dwd",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -0.08126220703125,
+                "median": 5.8265625,
+                "max": 728.9026184082031
+              },
+              {
+                "name": "rad_t+1_dwd_max",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 8.347160339355469,
+                "max": 753.5151672363281
+              },
+              {
+                "name": "rad_t+1_dwd_min",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": -0.45,
+                "median": 3.49609375,
+                "max": 713.6135559082031
+              },
+              {
+                "name": "hours",
+                "dtype": "float64",
+                "na_pct": 0.0,
+                "min": 0.0,
+                "median": 12.0,
+                "max": 23.0
+              }
+            ],
+            "time_like_columns": [
+              "timestamp"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "energyts": {
+    "zip_bytes": 227021996,
+    "n_files_total": 11,
+    "groups": {
+      "load/aemo.parquet": {
+        "files": 1,
+        "mb": 1.58
+      },
+      "load/icsuci.parquet": {
+        "files": 1,
+        "mb": 1.05
+      },
+      "load/entsoe.parquet": {
+        "files": 1,
+        "mb": 0.52
+      },
+      "load/active_power_load.parquet": {
+        "files": 1,
+        "mb": 0.08
+      },
+      "solar/csg_forecast_competition.parquet": {
+        "files": 1,
+        "mb": 4.97
+      },
+      "solar/mendeley.parquet": {
+        "files": 1,
+        "mb": 0.16
+      },
+      "solar/pvod.parquet": {
+        "files": 1,
+        "mb": 2.43
+      },
+      "solar/solete.parquet": {
+        "files": 1,
+        "mb": 0.77
+      },
+      "wind/csg_forecast_competition.parquet": {
+        "files": 1,
+        "mb": 8.4
+      },
+      "wind/mendeley.parquet": {
+        "files": 1,
+        "mb": 0.22
+      },
+      "wind/europe_offshore_wind.parquet": {
+        "files": 1,
+        "mb": 260.36
+      }
+    },
+    "readme_or_doc_files": [],
+    "docs_excerpt": {},
+    "pv_file_members": [
+      {
+        "member": "solar/csg_forecast_competition.parquet",
+        "mb": 4.97
+      },
+      {
+        "member": "solar/mendeley.parquet",
+        "mb": 0.16
+      },
+      {
+        "member": "solar/pvod.parquet",
+        "mb": 2.43
+      },
+      {
+        "member": "solar/solete.parquet",
+        "mb": 0.77
+      }
+    ],
+    "pv_profiles": [
+      {
+        "member": "solar/csg_forecast_competition.parquet",
+        "shape": [
+          107,
+          8
+        ],
+        "n_cols_total": 8,
+        "columns": [
+          {
+            "name": "item_id",
+            "dtype": "str",
+            "na_pct": 0.0
+          },
+          {
+            "name": "datetime",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "tsi",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "dni",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "ghi",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "temperature",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "pressure",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "avg_power",
+            "dtype": "object",
+            "na_pct": 0.0
+          }
+        ],
+        "local_extract": "D:\\Project\\renewable-power-forecasting\\data\\public_datasets\\energyts\\extracted_pv\\solar\\csg_forecast_competition.parquet"
+      },
+      {
+        "member": "solar/mendeley.parquet",
+        "shape": [
+          8,
+          7
+        ],
+        "n_cols_total": 7,
+        "columns": [
+          {
+            "name": "item_id",
+            "dtype": "str",
+            "na_pct": 0.0
+          },
+          {
+            "name": "datetime",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "temperature",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "relative_humidity",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "ground_radiation_intensity",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "solar_radiation_intensity",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "avg_power",
+            "dtype": "object",
+            "na_pct": 0.0
+          }
+        ],
+        "local_extract": "D:\\Project\\renewable-power-forecasting\\data\\public_datasets\\energyts\\extracted_pv\\solar\\mendeley.parquet"
+      },
+      {
+        "member": "solar/pvod.parquet",
+        "shape": [
+          59,
+          8
+        ],
+        "n_cols_total": 8,
+        "columns": [
+          {
+            "name": "item_id",
+            "dtype": "str",
+            "na_pct": 0.0
+          },
+          {
+            "name": "datetime",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "ghi",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "dhi",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "temperature",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "relative_humidity",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "pressure_msl",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "avg_power",
+            "dtype": "object",
+            "na_pct": 0.0
+          }
+        ],
+        "local_extract": "D:\\Project\\renewable-power-forecasting\\data\\public_datasets\\energyts\\extracted_pv\\solar\\pvod.parquet"
+      },
+      {
+        "member": "solar/solete.parquet",
+        "shape": [
+          10,
+          7
+        ],
+        "n_cols_total": 7,
+        "columns": [
+          {
+            "name": "item_id",
+            "dtype": "str",
+            "na_pct": 0.0
+          },
+          {
+            "name": "datetime",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "temperature",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "relative_humidity",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "ghi",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "pressure",
+            "dtype": "object",
+            "na_pct": 0.0
+          },
+          {
+            "name": "avg_power",
+            "dtype": "object",
+            "na_pct": 0.0
+          }
+        ],
+        "local_extract": "D:\\Project\\renewable-power-forecasting\\data\\public_datasets\\energyts\\extracted_pv\\solar\\solete.parquet"
+      }
+    ]
+  },
+  "gefcom2014": {
+    "zip_bytes": 126360077,
+    "zones": {
+      "1": {
+        "min": "2012-04-01 01:00:00",
+        "max": "2014-07-01 00:00:00",
+        "na_count": 0,
+        "n_unique": 19704,
+        "median_step": "0 days 01:00:00",
+        "duplicate_row_share_pct": 0.0,
+        "n_rows": 19704,
+        "power_min": 0.0,
+        "power_mean": 0.16932072883808572,
+        "power_max": 0.916153846153846,
+        "power_na": 0
+      },
+      "2": {
+        "min": "2012-04-01 01:00:00",
+        "max": "2014-07-01 00:00:00",
+        "na_count": 0,
+        "n_unique": 19704,
+        "median_step": "0 days 01:00:00",
+        "duplicate_row_share_pct": 0.0,
+        "n_rows": 19704,
+        "power_min": 0.0,
+        "power_mean": 0.18793940501610062,
+        "power_max": 0.977753036437247,
+        "power_na": 0
+      },
+      "3": {
+        "min": "2012-04-01 01:00:00",
+        "max": "2014-07-01 00:00:00",
+        "na_count": 0,
+        "n_unique": 19704,
+        "median_step": "0 days 01:00:00",
+        "duplicate_row_share_pct": 0.0,
+        "n_rows": 19704,
+        "power_min": 0.0,
+        "power_mean": 0.1938718293239951,
+        "power_max": 1.00355,
+        "power_na": 0
+      }
+    },
+    "unique_target_rows_total": 59112,
+    "n_tasks": 15,
+    "predictors1": {
+      "shape": [
+        28440,
+        14
+      ],
+      "n_cols_total": 14,
+      "columns": [
+        {
+          "name": "ZONEID",
+          "dtype": "int64",
+          "na_pct": 0.0,
+          "min": 1.0,
+          "median": 2.0,
+          "max": 3.0
+        },
+        {
+          "name": "TIMESTAMP",
+          "dtype": "str",
+          "na_pct": 0.0
+        },
+        {
+          "name": "VAR78",
+          "dtype": "float64",
+          "na_pct": 0.0,
+          "min": 0.0,
+          "median": 0.002555847168,
+          "max": 2.068974495
+        },
+        {
+          "name": "VAR79",
+          "dtype": "float64",
+          "na_pct": 0.0,
+          "min": 0.0,
+          "median": 7.998943329e-05,
+          "max": 0.6066458225
+        },
+        {
+          "name": "VAR134",
+          "dtype": "float64",
+          "na_pct": 0.0,
+          "min": 90359.0,
+          "median": 94044.40625,
+          "max": 96308.0625
+        },
+        {
+          "name": "VAR157",
+          "dtype": "float64",
+          "na_pct": 0.0,
+          "min": 8.525363922,
+          "median": 69.83194732999999,
+          "max": 101.7909088
+        },
+        {
+          "name": "VAR164",
+          "dtype": "float64",
+          "na_pct": 0.0,
+          "min": 0.0,
+          "median": 0.2993621826,
+          "max": 1.000006676
+        },
+        {
+          "name": "VAR165",
+          "dtype": "float64",
+          "na_pct": 0.0,
+          "min": -8.908602715,
+          "median": 0.3674478531,
+          "max": 13.05671787
+        },
+        {
+          "name": "VAR166",
+          "dtype": "float64",
+          "na_pct": 0.0,
+          "min": -8.404230118,
+          "median": -0.37300968170000004,
+          "max": 10.71099758
+        },
+        {
+          "name": "VAR167",
+          "dtype": "float64",
+          "na_pct": 0.0,
+          "min": 269.5964355,
+          "median": 284.71044925,
+          "max": 310.0622559
+        },
+        {
+          "name": "VAR169",
+          "dtype": "float64",
+          "na_pct": 0.0,
+          "min": 149878.0,
+          "median": 11602896.0,
+          "max": 34426112.0
+        },
+        {
+          "name": "VAR175",
+          "dtype": "float64",
+          "na_pct": 0.0,
+          "min": 823598.1875,
+          "median": 13640392.5,
+          "max": 34175376.0
+        },
+        {
+          "name": "VAR178",
+          "dtype": "float64",
+          "na_pct": 0.0,
+          "min": 743433.5625,
+          "median": 13720748.0,
+          "max": 37578896.0
+        },
+        {
+          "name": "VAR228",
+          "dtype": "float64",
+          "na_pct": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0368957147
+        }
+      ]
+    },
+    "var169_ssrd_diff": {
+      "share_positive_pct": 49.92,
+      "share_negative_pct": 5.14,
+      "min": 149878.0,
+      "max": 34426112.0
+    }
+  },
+  "pvdaq": {
+    "systems_csv": {
+      "rows": 1862,
+      "unique_system_ids": 1860,
+      "qa_status_counts": {
+        "pass": 1564,
+        "fail": 298
+      },
+      "dc_capacity_kw_quantiles": {
+        "0.25": 5.05,
+        "0.5": 7.25,
+        "0.75": 10.14
+      },
+      "n_systems_cap_ge_1mw": 10,
+      "n_systems_2_channels": 1456,
+      "channels_median": 2.0,
+      "dataset_size_mb_sum_tb": 1.218,
+      "top_timezones": {
+        "America/Los_Angeles": 872,
+        "America/New_York": 544,
+        "America/Chicago": 240,
+        "America/Denver": 90,
+        "America/Phoenix": 27,
+        "Pacific/Honolulu": 20,
+        "America/Detroit": 20,
+        "7": 14
+      }
+    },
+    "sample_system10_long": {
+      "dc_capacity_kw": 1.12,
+      "timezone": "7",
+      "rows_long": 604800,
+      "n_days_files": 30,
+      "time": {
+        "min": "2018-06-01 00:00:00",
+        "max": "2018-06-30 23:59:00",
+        "na_count": 0,
+        "n_unique": 43200,
+        "median_step": "0 days 00:01:00",
+        "duplicate_row_share_pct": 92.86
+      },
+      "utc_measured_on_nonnull_pct": 0.0,
+      "sentinel_lt_neg10000_count": 11,
+      "ac_power_w": {
+        "unit_from_metrics": "W",
+        "min": -4.3015,
+        "median": 13.698,
+        "max": 1236.3
+      },
+      "poa_irradiance": {
+        "unit_from_metrics": "W/m^2",
+        "min": -99999.0,
+        "median": 47.789,
+        "max": 1394.1,
+        "has_negative_values": true
+      }
+    },
+    "sample_system1430_wide": {
+      "dc_capacity_kw": 720.72,
+      "time": {
+        "min": "2017-01-01 00:00:00",
+        "max": "2017-01-31 23:45:00",
+        "na_count": 0,
+        "n_unique": 2976,
+        "median_step": "0 days 00:15:00",
+        "duplicate_row_share_pct": 0.0
+      },
+      "has_utc_measured_on_column": false,
+      "columns": [
+        "measured_on",
+        "ac_power__5074",
+        "ambient_temp__5042",
+        "dc_current__5076",
+        "dc_power__5077",
+        "dc_voltage__5075",
+        "kwh_gross__5045",
+        "kwh_net__5046",
+        "module_temp__5043",
+        "poa_irradiance__5041",
+        "pr__5047",
+        "system_id"
+      ],
+      "ac_calc_scale_from_metrics": 2000.0,
+      "dc_power_minus_ac_scaled_median_ratio": 1.019322414215114,
+      "ac_raw_max": 229.06,
+      "dc_raw_max": 468912.0797868
+    },
+    "sample_system14201_2022_annual": {
+      "system_id": 14201,
+      "year": 2022,
+      "storage_layout": "single annual CSV per system (non-Hive)",
+      "csv_bytes": 16150034,
+      "dc_capacity_kw": 1340.0,
+      "timezone_from_systems_csv": "US/Eastern",
+      "latitude": 35.812367,
+      "longitude": -78.749346,
+      "metrics_parquet_available": false,
+      "columns": [
+        "utc_measured_on",
+        "ac_power_inv_28678",
+        "dc_power_inv_28678",
+        "dc_voltage_inv_28678",
+        "temperature_inverter_inv_28678",
+        "temperature_inverter_inv_28678_2",
+        "ac_power_inv_28679",
+        "dc_power_inv_28679",
+        "dc_voltage_inv_28679",
+        "temperature_inverter_inv_28679",
+        "temperature_inverter_inv_28679_2",
+        "temperature_ambient_o_5200",
+        "irradiance_ghi_o_5200",
+        "irradiance_poa_o_5200",
+        "temperature_module_o_5200",
+        "temperature_module_o_5200_2",
+        "dc_current_meter_3106",
+        "ac_energy_other_meter_3106",
+        "ac_energy_other_meter_3106_2",
+        "ac_power_meter_3106"
+      ],
+      "value_summary": {
+        "ac_power_inv_28678": {
+          "na_pct": 2.12,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 499.94
+        },
+        "dc_power_inv_28678": {
+          "na_pct": 2.12,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 533.086
+        },
+        "dc_voltage_inv_28678": {
+          "na_pct": 2.12,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 6.0,
+          "median": 345.13800000000003,
+          "max": 519.136
+        },
+        "temperature_inverter_inv_28678": {
+          "na_pct": 2.12,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": -4.001,
+          "median": 31.549000000000003,
+          "max": 49.531
+        },
+        "temperature_inverter_inv_28678_2": {
+          "na_pct": 2.12,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 0.0,
+          "median": 39.1005,
+          "max": 77.54099999999998
+        },
+        "ac_power_inv_28679": {
+          "na_pct": 2.12,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 500.438
+        },
+        "dc_power_inv_28679": {
+          "na_pct": 2.12,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 633.575
+        },
+        "dc_voltage_inv_28679": {
+          "na_pct": 2.12,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 18.9,
+          "median": 358.541,
+          "max": 525.396
+        },
+        "temperature_inverter_inv_28679": {
+          "na_pct": 2.12,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": -80.0,
+          "median": -50.136,
+          "max": 41.318
+        },
+        "temperature_inverter_inv_28679_2": {
+          "na_pct": 2.12,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 0.0,
+          "median": 35.829,
+          "max": 78.174
+        },
+        "temperature_ambient_o_5200": {
+          "na_pct": 0.0,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": -8.17,
+          "median": 18.445,
+          "max": 37.336
+        },
+        "irradiance_ghi_o_5200": {
+          "na_pct": 43.26,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 0.0,
+          "median": 5.289,
+          "max": 1341.818
+        },
+        "irradiance_poa_o_5200": {
+          "na_pct": 43.26,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 0.0,
+          "median": 5.895,
+          "max": 1494.381
+        },
+        "temperature_module_o_5200": {
+          "na_pct": 29.3,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": -9.294,
+          "median": 21.89,
+          "max": 68.48
+        },
+        "temperature_module_o_5200_2": {
+          "na_pct": 0.0,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": -13.6,
+          "median": 19.5,
+          "max": 68.95400000000001
+        },
+        "dc_current_meter_3106": {
+          "na_pct": 0.04,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 0.771,
+          "median": 5.496,
+          "max": 1261.043
+        },
+        "ac_energy_other_meter_3106": {
+          "na_pct": 0.04,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 933963.0,
+          "median": 1791232.0,
+          "max": 2792180.0
+        },
+        "ac_energy_other_meter_3106_2": {
+          "na_pct": 0.04,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": 59768.694,
+          "median": 63304.246,
+          "max": 66284.0
+        },
+        "ac_power_meter_3106": {
+          "na_pct": 0.04,
+          "bad_lt_neg1000_pct": 0.0,
+          "min": -5.402,
+          "median": -1.111,
+          "max": 1081.872
+        }
+      },
+      "utc_measured_on_time": {
+        "min": "2022-01-01 00:05:00+00:00",
+        "max": "2022-12-01 05:00:00+00:00",
+        "na_count": 0,
+        "n_unique": 96225,
+        "median_step": "0 days 00:05:00",
+        "duplicate_row_share_pct": 0.0
+      }
+    }
+  },
+  "pvod_anchor": {
+    "raw_rows": 271967,
+    "stations": 10,
+    "columns": [
+      "station",
+      "date_time_utc",
+      "nwp_globalirrad",
+      "nwp_directirrad",
+      "nwp_temperature",
+      "nwp_humidity",
+      "nwp_windspeed",
+      "nwp_winddirection",
+      "nwp_pressure",
+      "lmd_totalirrad",
+      "lmd_diffuseirrad",
+      "lmd_temperature",
+      "lmd_pressure",
+      "lmd_winddirection",
+      "lmd_windspeed",
+      "power",
+      "cap_mw",
+      "latitude",
+      "longitude",
+      "valid_bjt",
+      "y",
+      "cosz",
+      "persist",
+      "cs_index",
+      "temp_cell",
+      "hour",
+      "tod",
+      "hour_sin",
+      "hour_cos",
+      "doy_sin",
+      "doy_cos",
+      "month",
+      "day"
+    ],
+    "time_bjt": {
+      "min": "2018-07-01 00:00:00",
+      "max": "2019-06-13 23:45:00",
+      "na_count": 0,
+      "n_unique": 33408,
+      "median_step": "0 days 00:15:00",
+      "duplicate_row_share_pct": 87.72
+    },
+    "business_folds": 87,
+    "sum_train_rows": 629183,
+    "mean_train_rows_per_fold": 7231.9885057471265,
+    "mean_train_days_per_fold": 168.6551724137931,
+    "primary_summary": {
+      "tag": "business_day_ahead",
+      "protocol_role": "primary",
+      "status": "valid_lead_safe",
+      "embargo_days": 0.6666666666666666,
+      "embargo_hours": 16.0,
+      "n_rows": 105083,
+      "n_stations": 10,
+      "n_folds": 87,
+      "n_target_days": 317,
+      "n_train_days_min": 31,
+      "n_train_days_max": 335,
+      "primary_metric": "nrmse_cap_pct",
+      "best_model": "lgbm_full",
+      "best_nrmse_cap_pct": 12.931226570845258,
+      "best_nrmse_ci_low": 12.450018885980052,
+      "best_nrmse_ci_high": 13.407541171860231,
+      "models": [
+        {
+          "model": "lgbm_full",
+          "lead_safe_valid": true,
+          "n": 105083,
+          "rmse_mw": 2.4937,
+          "nrmse_cap_pct": 12.9312,
+          "mae_mw": 1.6584,
+          "bias_mw": 0.0752,
+          "r2": 0.7966,
+          "ci_low": 12.45,
+          "ci_high": 13.4075
+        },
+        {
+          "model": "lgbm_phys",
+          "lead_safe_valid": true,
+          "n": 105083,
+          "rmse_mw": 2.6196,
+          "nrmse_cap_pct": 13.4912,
+          "mae_mw": 1.7819,
+          "bias_mw": 0.1024,
+          "r2": 0.7756,
+          "ci_low": 13.0826,
+          "ci_high": 13.8982
+        },
+        {
+          "model": "linear_sw_cosz",
+          "lead_safe_valid": true,
+          "n": 105083,
+          "rmse_mw": 2.7602,
+          "nrmse_cap_pct": 14.1488,
+          "mae_mw": 1.9132,
+          "bias_mw": 0.1199,
+          "r2": 0.7509,
+          "ci_low": 13.7194,
+          "ci_high": 14.5851
+        },
+        {
+          "model": "lgbm_swdown",
+          "lead_safe_valid": true,
+          "n": 105083,
+          "rmse_mw": 2.8232,
+          "nrmse_cap_pct": 14.5881,
+          "mae_mw": 2.0113,
+          "bias_mw": 0.3495,
+          "r2": 0.7394,
+          "ci_low": 14.1593,
+          "ci_high": 15.0352
+        },
+        {
+          "model": "linear_swdown",
+          "lead_safe_valid": true,
+          "n": 105083,
+          "rmse_mw": 2.8569,
+          "nrmse_cap_pct": 14.7574,
+          "mae_mw": 2.0682,
+          "bias_mw": 0.521,
+          "r2": 0.7331,
+          "ci_low": 14.3048,
+          "ci_high": 15.2246
+        },
+        {
+          "model": "climatology",
+          "lead_safe_valid": true,
+          "n": 105083,
+          "rmse_mw": 3.597,
+          "nrmse_cap_pct": 18.9188,
+          "mae_mw": 2.7384,
+          "bias_mw": -0.3919,
+          "r2": 0.5769,
+          "ci_low": 18.3856,
+          "ci_high": 19.4282
+        },
+        {
+          "model": "nwp_direct",
+          "lead_safe_valid": true,
+          "n": 105083,
+          "rmse_mw": 3.6664,
+          "nrmse_cap_pct": 19.2739,
+          "mae_mw": 2.6403,
+          "bias_mw": 0.7175,
+          "r2": 0.5604,
+          "ci_low": 18.775,
+          "ci_high": 19.7373
+        }
+      ],
+      "sample_filter_note": "Daytime rows use cosz > cos(85 deg); rows with missing y or non-finite model features are excluded. No persistence-lag filter is applied.",
+      "limitation": "NWP initialization lead (28-51.75 h from block alignment; official window +28 to +54 h) is reconstructed from Supplementary Note 2 of the 2026 follow-up paper, not an official per-row issue timestamp. Training uses a fixed month-start cutoff for all days in the month, which is more conservative than daily refitting. Exploratory, not pre-registered."
+    },
+    "measured_times": {
+      "business_day_ahead": 44.8,
+      "anen_business_day_ahead": 2.2,
+      "larson_business_day_ahead": 0.16,
+      "method_controls_3seed_xgb_rf_ols14_total_sec": 503.66,
+      "cross_unet_timing_sec": {
+        "sum_fold_train_and_eval": 13788.5,
+        "mean_fold_sec": 158.49,
+        "mean_epochs_run": 18.82,
+        "mean_best_epoch": 8.82
+      },
+      "matnet_measured_smoke": {
+        "matnet_bench_s96_b16": {
+          "mean_elapsed_per_fold_for_5_ep_sec": 1.307,
+          "n_folds_sampled": 4,
+          "mean_windows": 90.5
+        },
+        "matnet_bench_s24_b128": {
+          "mean_elapsed_per_fold_for_5_ep_sec": 2.055,
+          "n_folds_sampled": 4,
+          "mean_windows": 357.0
+        }
+      }
+    }
+  },
+  "mipv_local_xlsx_profile_saved": true,
+  "dkasc_mirror": {
+    "Alice1A.csv": {
+      "shape": [
+        708,
+        14
+      ],
+      "columns": [
+        "Date",
+        "Humidity",
+        "Diffuse Radiation",
+        "Radiation Diffuse Tilted",
+        "Accumulated Energy",
+        "Rainfall",
+        "Wind Direction",
+        "Temp.",
+        "Energy",
+        "Radiation Global Tilted",
+        "Current",
+        "Power",
+        "Global Radiation",
+        "Next Power"
+      ],
+      "time": {
+        "min": "2021-01-02 00:00:00",
+        "max": "2022-12-30 00:00:00",
+        "na_count": 0,
+        "n_unique": 708,
+        "median_step": "1 days 00:00:00",
+        "duplicate_row_share_pct": 0.0
+      }
+    },
+    "Alice38.csv": {
+      "shape": [
+        708,
+        14
+      ],
+      "columns": [
+        "Date",
+        "Diffuse Radiation",
+        "Humidity",
+        "Radiation Diffuse Tilted",
+        "Accumulated Energy",
+        "Rainfall",
+        "Wind Direction",
+        "Temp.",
+        "Radiation Global Tilted",
+        "Energy",
+        "Global Radiation",
+        "Power",
+        "Current",
+        "Next Power"
+      ],
+      "time": {
+        "min": "2021-01-02 00:00:00",
+        "max": "2022-12-30 00:00:00",
+        "na_count": 0,
+        "n_unique": 708,
+        "median_step": "1 days 00:00:00",
+        "duplicate_row_share_pct": 0.0
+      }
+    },
+    "Yulara1.csv": {
+      "shape": [
+        725,
+        17
+      ],
+      "columns": [
+        "Date",
+        "Air Pressure",
+        "Wind Direction",
+        "Rainfall",
+        "Hail",
+        "Wind Speed",
+        "Accumulated Energy",
+        "Max Wind Speed",
+        "Pyranometer",
+        "Global Radiation",
+        "Temp.",
+        "Temperature Probe 2",
+        "Temperature Probe 1",
+        "Energy",
+        "Power",
+        "Current",
+        "Next Power"
+      ],
+      "time": {
+        "min": "2021-01-02 00:00:00",
+        "max": "2022-12-28 00:00:00",
+        "na_count": 0,
+        "n_unique": 725,
+        "median_step": "1 days 00:00:00",
+        "duplicate_row_share_pct": 0.0
+      }
+    },
+    "Yulara5.csv": {
+      "shape": [
+        728,
+        17
+      ],
+      "columns": [
+        "Date",
+        "Air Pressure",
+        "Wind Direction",
+        "Accumulated Energy",
+        "Rainfall",
+        "Hail",
+        "Wind Speed",
+        "Max Wind Speed",
+        "Temp.",
+        "Temperature Probe 1",
+        "Temperature Probe 2",
+        "Pyranometer",
+        "Global Radiation",
+        "Current",
+        "Power",
+        "Energy",
+        "Next Power"
+      ],
+      "time": {
+        "min": "2021-01-02 00:00:00",
+        "max": "2022-12-30 00:00:00",
+        "na_count": 0,
+        "n_unique": 728,
+        "median_step": "1 days 00:00:00",
+        "duplicate_row_share_pct": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "energyts_pvod_provenance_match": {
+    "n_rows_items": 59,
+    "unique_item_ids": 59,
+    "total_15min_slots": 142085,
+    "n_unique_calendar_months_covered": 12,
+    "verified_provenance_utc_plus8_to_bjt": "ghi == nwp_globalirrad; dhi == nwp_directirrad (DNI, not DHI!); avg_power == clip(power,0,cap)/cap; naive datetime is UTC",
+    "sample_matches": [
+      {
+        "segment_row_index": 1,
+        "segment_start_utc": "2018-07-01 00:00:00",
+        "n_steps": 2976,
+        "best_matches_pct": {
+          "ghi_vs_nwp_global": [
+            "station01",
+            100.0
+          ],
+          "dhi_vs_nwp_direct": [
+            "station01",
+            100.0
+          ],
+          "power_vs_cap_norm": [
+            "station01",
+            100.0
+          ]
+        }
+      },
+      {
+        "segment_row_index": 2,
+        "segment_start_utc": "2018-08-01 00:00:00",
+        "n_steps": 2976,
+        "best_matches_pct": {
+          "ghi_vs_nwp_global": [
+            "station01",
+            100.0
+          ],
+          "dhi_vs_nwp_direct": [
+            "station01",
+            100.0
+          ],
+          "power_vs_cap_norm": [
+            "station01",
+            100.0
+          ]
+        }
+      },
+      {
+        "segment_row_index": 3,
+        "segment_start_utc": "2018-11-01 00:00:00",
+        "n_steps": 2880,
+        "best_matches_pct": {
+          "ghi_vs_nwp_global": [
+            "station01",
+            100.0
+          ],
+          "dhi_vs_nwp_direct": [
+            "station01",
+            100.0
+          ],
+          "power_vs_cap_norm": [
+            "station01",
+            100.0
+          ]
+        }
+      }
+    ]
+  },
+  "energyts_subsets": {
+    "solar/pvod.parquet": {
+      "items": 59,
+      "total_15min_slots": 142085,
+      "rad_col": "ghi",
+      "rad_max": 956.6
+    },
+    "solar/solete.parquet": {
+      "items": 10,
+      "total_15min_slots": 29184,
+      "rad_col": "ghi",
+      "rad_max": 1.0346
+    },
+    "solar/csg_forecast_competition.parquet": {
+      "items": 107,
+      "total_15min_slots": 304760,
+      "rad_col": "ghi",
+      "rad_max": 1208.0
+    },
+    "solar/mendeley.parquet": {
+      "items": 8,
+      "total_15min_slots": 5824,
+      "rad_col": "ground_radiation_intensity",
+      "rad_max": 827.375
+    }
+  },
+  "local_data_sizes_mb": {
+    "dkasc_mirror": 0.66,
+    "energyts": 235.36,
+    "fets": 528.04,
+    "gefcom2014": 126.36,
+    "mipv_nwp_pinn": 58.77,
+    "pimbn": 17.42,
+    "profiles": 0.08,
+    "pvdaq": 21.75
+  }
+}

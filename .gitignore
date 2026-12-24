@@ -77,6 +77,7 @@ work/pv_public/vendor/
 refs/PVODataset_repo/
 work/pv_public/methods/zju_pv_power/
 work/pv_public/methods/ltsf_linear_repo/
+work/pv_public/methods/MATNet_src/
 
 # Extracted full text of papers stays local (copyright); notes/index stay in Git
 refs/text/
