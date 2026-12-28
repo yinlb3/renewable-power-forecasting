@@ -12,4 +12,4 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Run stdlib repository and syntax checks
-        run: python3 -X utf8 work/pv_public/scripts/repo_check.py
+        run: python3 -X utf8 scripts/repo_check.py

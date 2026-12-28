@@ -2,30 +2,33 @@
 
 # 可再生能源功率预测
 
-公开数据、发电侧的新能源功率预测研究。仓库名 `renewable-power-forecasting`；
-旧名 `cluster_wind_power` 只是历史沿用。
+公开数据、发电侧的新能源功率预测研究，由多个自包含子项目并列组成。
+仓库名 `renewable-power-forecasting`；`cluster_wind_power` 只是历史旧名。
 
-## 定位与当前范围
+所有子项目统一放在 `projects/` 下，彼此平级、各自自包含（文献与资料、报告、
+配置、实验脚本、基线、汇总结果表都在各自子项目文件夹内）。跨子项目共享的
+自写代码只放 `core/`，仓库级检查与通用文献工具只放 `scripts/`。不再按文件
+类型把同一个子项目的代码、基线、文献和报告拆散到不同顶层目录。
 
-- 当前主线是**短期/日前预测**；未来超短期作为独立案例、独立协议加入。
-  风光共用一个仓库，但各案例的协议与对比表不混用。
-- 当前采用 **PVOD v5** 公开光伏数据。**PVOD 只是现阶段的研究数据，
-  不是仓库的永久数据范围**；后续可扩展到其他公开数据集（PVDAQ、SOLETE、
-  DKASC 等，需另配当年实际起报的 NWP），并增加风电或超短期案例。
-  现阶段实验只在 PVOD v5 上进行；其余候选外部数据集仅完成数据准备与画像，
-  不在本阶段做对比实验。
-- 代码布局已迁移（2026-12-24）：`core/` 放自写公共评估函数（`metrics`、
-  `bootstrap`、`folds`），`cases/pv_pvod_day_ahead/` 放 PVOD 日前案例脚本
-  与 `config.yaml`；旧 `work/pv_public/scripts/` 保留兼容包装层，数据、
-  汇总报告和日志仍放在 `work/pv_public/`。后续新案例再建独立 `cases/`。
-- 只使用公开数据；本地私有数据及其派生表绝不提交或上传。
-- 代码 MIT；PVOD 数据 CC BY 4.0（Yao et al., *Solar Energy* 230 (2021)
-  122–130）。第三方源码快照、McClear 输入、论文 PDF/全文与数据文件不入 Git。
+## 定位与子项目清单
 
-## 当前结果
+- 风光可共用一个仓库，但绝不共用协议、不混对比表。各子项目在数据、时间尺度
+  或方法体系上不同，各自固定自己的业务时点合法性与实验协议。
+- 现阶段预测实验**只在 PVOD v5** 上按短期/日前主协议开展；PVOD v5 是当前子
+  项目的数据，不是整个仓库的永久范围。
+- 未来新子项目（超短期、风电、长期、新公开数据集独立基准）在 `projects/` 下
+  新建 `projects/<子项目名>/` 并制定独立协议（观测数据须配同期实际起报 NWP），
+  **只有用户明确要求才启动**。现阶段不对外部候选数据集做对比实验。
 
-主协议 `business_day_ahead`（训练截止月首 −16 h，87 折、105,083 条白天
-样本、317 个目标日，7 个合法模型，不用任何 `persist` 特征）：
+| 子项目路径 | 课题与当前状态 |
+|---|---|
+| `projects/pv_pvod_day_ahead/` | PVOD v5 日前光伏功率预测；主协议 `business_day_ahead` 已完成（主报告 `report_cn.md`） |
+| `projects/llm_power_forecast/` | 「基于大语言模型的新能源功率预测技术」；目前仅做文献筛选，尚未启动大模型实验 |
+
+## 当前主结果（`projects/pv_pvod_day_ahead`）
+
+主协议 `business_day_ahead`（训练截止月首 −16 h，87 折、105,083 条白天样本、
+317 个目标日，7 个合法模型，不用任何 `persist` 特征）：
 
 | 模型 | nRMSE_cap% (95% CI) |
 |---|---:|
@@ -37,93 +40,62 @@
 | climatology | 18.92 (18.39–19.43) |
 | nwp_direct | 19.27 (18.77–19.74) |
 
-结果源：`work/pv_public/reports/business_day_ahead/summary.json`。旧 104,500
-条样本框上的 `embargo3` 敏感性与 DLinear、`p48` 等探索数字未在新框重跑，
-只作历史对照；XGB、RF（3 seeds）与 OLS14 已在 105,083 新框作为方法对照重跑
-（见 `reports/method_controls_105083/`），详见
-[docs/pv_forecast_cn.md](docs/pv_forecast_cn.md)。
-统一协议领域基线状态（2026-12-23）：AnEn 14.34%（95% CI
-13.88–14.83）；Larson 2016 单站 NWP-GHI 最小二乘适配 14.24%
-（13.81–14.68）；适配版物理链 19.05%（18.50–19.58）。详见
-[docs/pv_forecast_cn.md](docs/pv_forecast_cn.md) 第 3 节与第 4.1 节。
+结果源：`projects/pv_pvod_day_ahead/reports/business_day_ahead/summary.json`。
+完整分层对照与消融见主报告
+[projects/pv_pvod_day_ahead/report_cn.md](projects/pv_pvod_day_ahead/report_cn.md)。
+几个关键非主表结论：
 
-### baseline → SOTA → 改进流水线状态（2026-12-26）
-
-三阶段流水线已在 PVOD v5 上按不变的 `business_day_ahead` 协议（87 折、
-105,083 白天样本）依次完成并收敛；**上方主表 7 个模型及主结果保持不变**：
-
-- **baseline**：`lgbm_full`（12.93%）领先领域适配基线与线性锚点；其相对
-  `linear_sw_cosz` 的优势主要来自过渡云况（`cs_index` 0.4–0.75），强云遮预报
-  （`cs_index < 0.4`）下与线性差异不显著。Persson GBRT 经全文核实属 1–6 h
-  短临任务，已移出日前基线候选。
-- **SOTA（纯 NWP 适配）**：MATNet `fw`-only 在真实 WRF NWP、固定 200 epochs
-  下总体为 **14.98%（95% CI 14.53–15.42）**
-  （`reports/matnet_nwp_business_day_ahead/`）。其中 6 折（均在 `station09`）
-  塌缩为近零恒常预测；在剔除塌缩折后的同一非塌缩子集（98,178 行）上，
-  MATNet（14.43%）与线性锚点（14.53%）打平，仍显著低于 `lgbm_full`
-  （13.25%）。Cross-Unet（14.13%）含历史输入，单独成表不混排名。
-- **改进候选（尚未晋升主表）**：在 14 个基础特征上增加 6 个物理分解/转置
-  特征与 5 个业务合法的 NWP 日内上下文特征（LGBM 超参不变），`f_phys_ctx`
-  主种子达 **12.75%（95% CI 12.29–13.20）**，相对 `lgbm_full` 配对改善
-  −0.185 pp（95% CI −0.264 ~ −0.106）；3 个随机种子（各自重训同种子基线
-  配对）改善分别为 −0.185 / −0.304 / −0.224 pp（95% CI 全部小于 0），3 种子
-  均值预测达 **12.67%**。是否晋升正式主模型须由用户明确批准。详见
-  [docs/pv_forecast_cn.md](docs/pv_forecast_cn.md) 第 4.2–4.6 节。
+- 统一协议领域基线：AnEn 14.34%（95% CI 13.88–14.83）、Larson 2016 NWP-GHI OLS
+  适配 14.24%（13.81–14.68）、适配版物理链 19.05%（18.50–19.58）。Persson GBRT
+  经全文核实属 1–6 h 短临任务，已移出日前基线候选。
+- MATNet `fw`-only 纯 NWP 适配 **14.98%（95% CI 14.53–15.42）**（`station09`
+  6 折塌缩；非塌缩同子集 14.43% 与线性 14.53% 打平）；目标 min-max 缩放补充
+  消融臂（`mat_minmax.py`）为 **14.27%（13.78–14.77）**、0 塌缩，不冒充主结果。
+- 已验证改进候选（**尚未晋升主表**）：`f_phys_ctx`（25 特征、LGBM 超参不变）
+  主种子 **12.75%**（相对 `lgbm_full` 配对改善 −0.185 pp，95% CI −0.264 ~
+  −0.106），3 seeds 均值预测 12.67%；是否晋升须用户明确批准。
 
 ## 环境与运行
 
 - Python `>=3.13,<3.14`；依赖与版本下限见 [requirements.txt](requirements.txt)。
-  允许 CPU 全并行与深度学习 GPU 训练；安装包由用户自行在选定环境完成。
-- 数据：从 ScienceDB（DOI `10.11922/sciencedb.01094`）网页下载 V5 的
-  `PVODdatasets_v1.0.zip`（7,983,824 bytes，sha256
-  `0f726b42235bf99a2c118a3cb7544722150489b01af3a2853a7c9778b538883e`）。
-  原始/处理数据与预测 parquet 只留本地。
+  允许 CPU 全并行与 GPU 训练；安装包由用户在选定环境自行完成。
+- PVOD v5 数据：浏览器从 ScienceDB（DOI `10.11922/sciencedb.01094`）下载
+  `PVODdatasets_v1.0.zip`（7,983,824 bytes，SHA-256 `0f726b42235bf99a2c118a3cb7544722150489b01af3a2853a7c9778b538883e`）。
+  原始/处理数据、预测 parquet、日志与 PDF 只留本地并被 Git 忽略。
 
 ```bash
-python -X utf8 cases/pv_pvod_day_ahead/prepare_data.py --zip <zip路径>
-python -X utf8 cases/pv_pvod_day_ahead/pvod_forecast.py --tag business_day_ahead --embargo-hours 16
-python -X utf8 cases/pv_pvod_day_ahead/pvod_lead.py
-python -X utf8 cases/pv_pvod_day_ahead/pvod_plot.py --report-dir work/pv_public/reports/business_day_ahead --valid-only
-python -X utf8 work/pv_public/scripts/repo_check.py
+python -X utf8 projects/pv_pvod_day_ahead/prepare_data.py --zip <zip路径>
+python -X utf8 projects/pv_pvod_day_ahead/pvod_forecast.py --tag business_day_ahead --embargo-hours 16
+python -X utf8 projects/pv_pvod_day_ahead/pvod_lead.py
+python -X utf8 projects/pv_pvod_day_ahead/pvod_plot.py --report-dir projects/pv_pvod_day_ahead/reports/business_day_ahead --valid-only
+python -X utf8 scripts/repo_check.py
 ```
 
-- `pvod_lead.py` 与新 72 h 敏感性 `embargo3_n105083`（83 折、98,846 行）
-  已于 2026-12-24 在新样本框完成；仅旧 98,263 行 `embargo3` 留作历史对照。
-- 三阶段新增脚本（`matnet_baseline.py`、`mat_dayloss.py` 与
-  `work/pv_public/methods/` 下的基线/SOTA/改进脚本）只写入新的 `--out-dir`
-  并拒绝覆盖已有目录；运行前需本地主协议预测 parquet（由
-  `pvod_forecast.py --tag business_day_ahead` 生成，MATNet 还需本地忽略的
-  `MATNet_src/`）。完整命令见主报告第 8 节与
-  [cases/pv_pvod_day_ahead/README.md](cases/pv_pvod_day_ahead/README.md)。
-- 作者案例复现与审计：见 [work/pv_public/author_rep/README.md](work/pv_public/author_rep/README.md)；
-  其旧版 `pvlib`/pysolar 本地源码在 `work/pv_public/vendor/`，不入 Git。
-- 文献阅读工具与候选筛选：见 [work/pv_public/README.md](work/pv_public/README.md)。
-- 文献综述：[docs/pv_forecasting_reviews_2024_2026_cn.md](docs/pv_forecasting_reviews_2024_2026_cn.md)；
-  文献索引与本地 PDF 边界：[refs/README.md](refs/README.md)。
+- 子项目内的阶段脚本只写入新的 `--out-dir` 并拒绝覆盖已有目录；MATNet 运行
+  还需本地忽略的 `projects/pv_pvod_day_ahead/local_src/MATNet_src/model_core.py`。
+- 作者案例复现与审计：见
+  [author_case/README.md](projects/pv_pvod_day_ahead/author_case/README.md)。
+- 文献笔记、综述与本地 PDF 边界：见
+  [literature/README.md](projects/pv_pvod_day_ahead/literature/README.md) 与
+  [光伏文献综述](projects/pv_pvod_day_ahead/literature/pv_forecasting_reviews_2024_2026_cn.md)。
 
-## 目录
+## 目录结构
 
 | 路径 | 内容 |
 |---|---|
-| `docs/pv_forecast_cn.md` | 唯一主报告：设计、协议、结果、限制 |
-| `docs/pv_forecasting_reviews_2024_2026_cn.md` | 领域文献与候选基线 |
-| `core/` | 自写公共指标、bootstrap 与切折函数 |
-| `cases/pv_pvod_day_ahead/` | PVOD 日前案例脚本与 `config.yaml` |
-| `work/pv_public/scripts/` | 兼容包装层与 `repo_check.py` |
-| `work/pv_public/methods/` | 方法对照、领域基线、SOTA/改进消融与文献工具 |
-| `work/pv_public/author_rep/` | PVOD 2021 作者案例复现与审计 |
-| `work/pv_public/reports/` | 汇总指标（小型 CSV/JSON 可入库；预测 parquet 只留本地） |
-| `refs/` | 文献元数据、阅读摘抄、作者参考图；PDF 与本地源码快照不入 Git |
+| `projects/` | 子项目总容器，只放平级的自包含子项目文件夹（含各自的 README/报告、配置、脚本、文献与汇总结果） |
+| `core/` | 跨子项目共享的自写 `metrics`、`bootstrap`、`folds` 与 `progress_bar` |
+| `scripts/` | 仓库级自检与通用文献工具（`repo_check.py`、`paper_reader.py`、`paper_digest.py` 及 `digest_*` 模块） |
 
-本地保留且被 `.gitignore` 忽略的目录：`work/pv_public/data/`、
-`refs/papers/`、`refs/text/`、`refs/supplementary/`、
-`refs/PVODataset_repo/`、`work/pv_public/vendor/`、
-`work/pv_public/methods/zju_pv_power/`、`work/pv_public/methods/ltsf_linear_repo/`。
-（另含 `work/pv_public/methods/MATNet_src/`。）
+`projects/pv_pvod_day_ahead/` 内仅保留本地、被 `.gitignore` 忽略的内容包括：
+`data/`（PVOD 处理表与 `public_datasets/` 外部数据归档）、`logs/`、`local_src/`
+（`vendor/`、`PVODataset_repo/`、`MATNet_src/`、`zju_pv_power/`、`ltsf_linear_repo/`）、
+`literature/papers/`、`literature/text/`、`literature/supplementary/` 以及
+`cross_unet_review_pack/`（含出版社原文与译文的本地审查包及本地辅助脚本）。
 
 ## 作者与更新
 
-- Author: yinlb (yinlb3@foxmail.com)
-- 更新：2026-12-28
+- **Author**: yinlb (yinlb3@foxmail.com)
+- 最后更新：2026-12-28
 
 <h3><a href="README.md">English</a> | <strong>中文</strong></h3>

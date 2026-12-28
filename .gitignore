@@ -30,8 +30,7 @@ config/*.local.yaml
 # Local archives and unpublished manuscripts (never commit private data)
 paper/
 manuscript/
-docs/plan*.md
-docs/*_draft.md
+*_draft.md
 HISTORY*/
 /.vendor_git_meta/
 
@@ -72,32 +71,28 @@ logs/
 *.whl
 *.part
 
-# Third-party source snapshots stay local only (not redistributed)
-work/pv_public/vendor/
-refs/PVODataset_repo/
-work/pv_public/methods/zju_pv_power/
-work/pv_public/methods/ltsf_linear_repo/
-work/pv_public/methods/MATNet_src/
+# Third-party source snapshots and local vendor trees stay local only
+projects/pv_pvod_day_ahead/local_src/
 
-# Extracted full text of papers stays local (copyright); notes/index stay in Git
-refs/text/
-refs/supplementary/*.pdf
+# Local literature PDF/text caches and publisher supplementary files
+projects/pv_pvod_day_ahead/literature/papers/
+projects/pv_pvod_day_ahead/literature/text/
+projects/pv_pvod_day_ahead/literature/supplementary/
 
-# Local Cross-Unet peer-review/full-text translations and bilingual DB stay local
-/cross_unet_review_pack/
+# Local Cross-Unet review/translation pack (copyrighted full text stays local)
+projects/pv_pvod_day_ahead/cross_unet_review_pack/
 
 # CSV rule: ignore CSV by default (raw station data, prediction dumps),
 # then whitelist small summary tables and fixed external input tables.
 *.csv
 !examples/**/*.csv
-!refs/catalog/*.csv
-!work/pv_public/methods/method_register.csv
-!work/pv_public/reports/*.csv
-!work/pv_public/reports/*/*.csv
-!work/pv_public/author_rep/reports/*.csv
+!projects/pv_pvod_day_ahead/literature/catalog/*.csv
+!projects/pv_pvod_day_ahead/method_controls/method_register.csv
+!projects/pv_pvod_day_ahead/reports/**/*.csv
+!projects/pv_pvod_day_ahead/author_case/reports/**/*.csv
 
 # Never whitelist per-sample prediction CSVs, only metric summaries
-work/pv_public/reports/**/predictions*.csv
+projects/pv_pvod_day_ahead/**/predictions*.csv
 
 # Temporary files
 temp/

@@ -1,5 +1,5 @@
 ---
-name: cluster_wind_power
+name: renewable-power-forecasting
 description: Project guide for the public-data renewable power forecasting study.
 ---
 # Project Agent Guide
@@ -13,8 +13,10 @@ apply.
   the historical local folder/remote name; do not rename the folder yourself.
 - Scope: public-data renewable power forecasting for the generation side.
   The current mainline is short-term/day-ahead; ultra-short-term will be an
-  independent case and protocol later. Wind and PV share the repository but
-  never share protocols or result tables.
+  independent subproject and protocol later. Wind and PV share the
+  repository but never share protocols or result tables. LLM-based power
+  forecasting is a planned next research direction (literature screening
+  only so far; no LLM experiments launched or authorized).
 - **PVOD v5 is the temporary dataset for the current stage, not the
   permanent scope of the repository.** Later cases may use other public
   datasets (PVDAQ, SOLETE, DKASC, ...); observational-only data need
@@ -23,16 +25,20 @@ apply.
 - **Single-dataset boundary (decided 2026-12-26)**: run prediction
   experiments **only on PVOD v5** in the current stage. Candidate external
   datasets have been profiled/prepared for reference only (no model
-  experiments run on them; main report section 9). Any future external
-  dataset benchmark must be a separate `cases/<case_name>/` with its own
-  protocol and contemporaneous archived NWP, only on user request.
-- Migrated code layout (2026-12-24): `core/` holds self-written shared
-  evaluation (`metrics`, `bootstrap`, `folds`); `cases/pv_pvod_day_ahead/`
-  holds PVOD day-ahead scripts and its canonical `config.yaml`. Legacy
-  `work/pv_public/scripts/` wrappers remain for compatibility; data,
-  reports and logs stay under `work/pv_public/`. Future cases go in
-  `cases/<case_name>/` (e.g. `cases/pv_pvod_ultra_short_term/`,
-  `cases/wind_<dataset>/`) only on user request.
+  experiments run on them; PVOD report section 9). Any future external
+  dataset benchmark must be a separate `projects/<subproject_name>/` with
+  its own protocol and contemporaneous archived NWP, only on user request.
+- **Subproject monorepo layout (2026-12-28)**: `projects/` is the single
+  container holding ONLY self-contained subprojects. Each subproject folder
+  holds its own README/report, literature/materials (including local
+  workbooks), `config.yaml`, experiment scripts, baselines and summary
+  result tables. Subproject files are never split across top-level type
+  directories. `core/` holds only cross-project shared self-written code;
+  `scripts/` holds only repository-level checks and general paper tools.
+  Legacy top-level `cases/`, `work/`, `refs/` and `docs/` and the compatibility
+  wrappers in `work/pv_public/scripts/` were retired (moved to a local,
+  Git-ignored backup folder). New subprojects go in `projects/<subproject_name>/`
+  only on user request.
 - Code license: MIT. PVOD data: CC BY 4.0 (Yao et al., Solar Energy 2021).
   Third-party source snapshots, McClear CSVs, publisher PDFs/full text,
   data and prediction files stay local; they are not bundled in Git.
@@ -55,29 +61,34 @@ apply.
   day across stations), seed 20261222. Daytime station-day ACC is an
   auxiliary metric, never `100 - nrmse_cap_pct`.
 - Current primary result: `lgbm_full` 12.93% (95% CI 12.45-13.41); all
-  seven values are in `work/pv_public/reports/business_day_ahead/summary.json`
-  and `docs/pv_forecast_cn.md`.
+  seven values are in
+  `projects/pv_pvod_day_ahead/reports/business_day_ahead/summary.json` and
+  `projects/pv_pvod_day_ahead/report_cn.md`.
 - **Old frame (104,500 rows) is historical only.** `embargo3` (83 folds,
   98,263 rows, 286 days), DLinear and exploratory tweaks (p48, gates) were
   not rerun in the 105,083-row frame; never mix them with the current
   primary table. The new 72 h sensitivity `embargo3_n105083` (83 folds,
   98,846 rows, 286 days; same-subset `lgbm_full` 12.59% vs 12.48%) and
-  `pvod_lead.py` were rerun on 2026-12-24 in `reports/embargo3_n105083/`
-  and `reports/lead_analysis/`. XGBoost, Random Forest (3 seeds, mean-pred
-  14.07% / 13.77%) and OLS14 (17.73%) were rerun on 105,083 rows as method
-  controls only in `reports/method_controls_105083/` (never call them
-  field baselines). Cross-Unet business-window adaptation (with history
-  inputs, separate table only) is 14.13% (13.61-14.63) in
-  `reports/cross_unet_business_day_ahead/`. `reports/main/` and
-  `reports/sensitivity/` are withdrawn leakage diagnostics; never cite.
+  `pvod_lead.py` were rerun on 2026-12-24 under
+  `projects/pv_pvod_day_ahead/reports/` (`embargo3_n105083/` and
+  `lead_analysis/`). XGBoost, Random Forest (3 seeds, mean-pred 14.07% /
+  13.77%) and OLS14 (17.73%) were rerun on 105,083 rows as method controls
+  only under `projects/pv_pvod_day_ahead/reports/method_controls_105083/`
+  (never call them field baselines). Cross-Unet business-window adaptation
+  (with history inputs, separate table only) is 14.13% (13.61-14.63) under
+  `projects/pv_pvod_day_ahead/reports/cross_unet_business_day_ahead/`.
+  `projects/pv_pvod_day_ahead/reports/main/` and
+  `projects/pv_pvod_day_ahead/reports/sensitivity/` are withdrawn leakage
+  diagnostics; never cite.
 - Unified-protocol domain baselines (2026-12-23): AnEn 14.34% (95% CI
   13.88-14.83); Larson 2016 single-station NWP-GHI OLS adaptation 14.24%
   (13.81-14.68, theta_z in degrees; TCDC and 100 km variants not adapted);
   an adapted physical chain 19.05% (18.50-19.58, formula-checked and kept
-  unchanged). AnEn and Larson are unified-protocol field-paper adaptations
-  with stated deviations. Generic ML/time-series models (XGBoost, RF,
-  DLinear, PatchTST, ...) are method controls only. `persist48`, training-day
-  gates and similar custom changes are post-hoc exploratory only.
+  unchanged). AnEn Table III EDAC/NAM params were visually verified against
+  PDF p.7 on 2026-12-25. AnEn and Larson are unified-protocol field-paper
+  adaptations with stated deviations. Generic ML/time-series models (XGBoost,
+  RF, DLinear, PatchTST, ...) are method controls only. `persist48`,
+  training-day gates and similar custom changes are post-hoc exploratory only.
 - **Persson GBRT is NOT a day-ahead baseline here (verified full text)**:
   Persson et al. 2017 (`10.1016/j.solener.2017.04.066`) forecasts 1-6 h
   ahead using recent lagged power (`Y_t`, `Y_{t-24+k}`) and cloud/precip
@@ -87,7 +98,8 @@ apply.
 - **SOTA and improvement results on the unchanged primary frame
   (2026-12-26; do not alter the 7-model primary table without user
   approval)**:
-  - MATNet `fw`-only real-NWP adaptation (`reports/matnet_nwp_business_day_ahead/`):
+  - MATNet `fw`-only real-NWP adaptation (under
+    `projects/pv_pvod_day_ahead/reports/matnet_nwp_business_day_ahead/`):
     **14.98% (95% CI 14.53-15.42)** on 105,083 rows under fixed 200 epochs
     (official MIT `MATNet` class at commit
     `4e897186045fefbee687fb459692da985dec3918`, `branch_equiv_diff=0.0`).
@@ -95,12 +107,19 @@ apply.
     predictions due to night-including MSE; on the same 98,178-row
     non-collapsed subset MATNet is 14.43% vs `linear_sw_cosz` 14.53%
     (tie, CI crosses 0) and `lgbm_full` 13.25%. Details: report section 4.3.
-  - Loss-mask intervention (`mat_dayloss.py`, `reports/dayloss_synthesis/`):
+  - Loss-mask intervention (`mat_dayloss.py`, under
+    `projects/pv_pvod_day_ahead/reports/dayloss_synthesis/`):
     daytime-only training MSE eliminates all 6 collapsed folds and lowers
     `station09` nRMSE from 19.72% to 13.20-13.48%, but overall nRMSE is
     unchanged for `train_and_val` (14.99%, CI vs orig -0.24 to +0.25) and
     worse for `train_only` (15.69%, +0.71 pp); removing night anchors
     induces high-frequency slot jitter in `fc2`. Report section 4.6.2.
+  - Target-scaling ablation (`mat_minmax.py`, under
+    `projects/pv_pvod_day_ahead/reports/matnet_minmax_target_business_day_ahead/`):
+    **14.27% (95% CI 13.78-14.77)**, 0 collapsed folds, `station09` 7.10%,
+    run on 2026-12-25 (3070 Ti Laptop) with pre-cutoff power min-max target
+    scaling and unchanged all-slot MSE. Exploratory target-scaling arm only
+    (not primary; paired CI vs 14.98% not computed locally). Section 4.6.2.
   - Post-processing improvement attempts (MOS residual correction,
     clear-sky target, inner-val blend) are negative or non-significant
     (MOS significantly worse +0.41 pp); never cite them as improvements.
@@ -111,7 +130,8 @@ apply.
     `lgbm_full` -0.185 pp, CI -0.264 to -0.106). Same-seed paired diffs on
     seeds 20261222/23/24 are -0.185 / -0.304 / -0.224 pp (all CIs < 0);
     3-seed mean prediction is 12.67%. Label: `improvement_ablation_candidate`;
-    report section 4.6.3 and `reports/improve_feat_summary/`.
+    report section 4.6.3 and
+    `projects/pv_pvod_day_ahead/reports/improve_feat_summary/`.
     Seasonal-shift weakness (e.g. `2019-03` still worse than linear) remains.
 - Business timing: target day `D` uses the WRF run initialized at `D-2`
   12 UTC (`D-2` 20:00 BJT), which arrives around `D-1` 02:00 BJT and is used
@@ -125,48 +145,51 @@ apply.
   instruction on 2026-12-23: full CPU parallelism (`n_jobs=-1`) and GPU
   training (NVIDIA RTX 3070 Ti 8 GB, torch CUDA available) are allowed for
   deep learning; do not shrink epochs/training budget for weak CPU.
-  `work/pv_public/vendor/` holds local patched pvlib/pysolar/pytz for the
-  author case only (Git-ignored, never redistributed).
+  `projects/pv_pvod_day_ahead/local_src/vendor/` holds local patched
+  pvlib/pysolar/pytz for the author case only (Git-ignored, never redistributed).
 - The PVOD 2021 author case is a "toy example"; exact reproduction and the
   audit of its date/tilt/unit/QC issues are in
-  `work/pv_public/author_rep/README.md`. It is not a forecasting benchmark.
+  `projects/pv_pvod_day_ahead/author_case/README.md`. It is not a benchmark.
 
 ## 3. Layout
 
-- `docs/pv_forecast_cn.md`: the single main report (design, protocol,
-  results, limits).
-- `docs/pv_forecasting_reviews_2024_2026_cn.md`: domain literature.
-- `work/pv_public/scripts/`: compatibility wrappers and `repo_check.py`.
-- `core/`: shared self-written `metrics`, `bootstrap`, `folds`.
-- `cases/pv_pvod_day_ahead/`: PVOD day-ahead case scripts and `config.yaml`.
-- `work/pv_public/methods/`: method-control and paper-reading tools.
-- `work/pv_public/author_rep/`: author-case reproduction and audit.
-- `scripts/vendor_wheels.py`: offline wheel download/patch helper for the
-  author-case vendor directory (never installs packages into envs).
-- `work/pv_public/reports/`: small summary CSV/JSON (tracked); predictions
-  and data stay local.
-- `refs/`: metadata/notes/figures tracked; PDFs, full text and third-party
-  snapshots ignored. Local-only ignored trees: `work/pv_public/vendor/`,
-  `refs/PVODataset_repo/`, `work/pv_public/methods/zju_pv_power/`,
-  `work/pv_public/methods/ltsf_linear_repo/`,
-  `work/pv_public/methods/MATNet_src/`, `data/public_datasets/`.
-- `cases/pv_pvod_day_ahead/matnet_baseline.py`: MATNet `fw`-only real-NWP
-  adaptation using official MIT `MATNet` class (pure torch loop, no
-  `pytorch_lightning`). Full 87-fold x 200 epochs run completed on
-  2026-12-26 into `reports/matnet_nwp_business_day_ahead/` (`branch_equiv_diff=0.0`).
-  Requires local `work/pv_public/methods/MATNet_src/model_core.py` (extracted
-  from official `src/model.py` `MATNet` class + `src/layers.py` classes,
-  preserving the MIT header) and local primary prediction parquet.
-- `cases/pv_pvod_day_ahead/mat_dayloss.py`: daytime-mask loss intervention
-  (`--mask-mode train_only` or `train_and_val`) with identical windows and
-  budget as `matnet_baseline.py`.
-- `work/pv_public/methods/bl_diag.py`, `sota_eval.py`, `sota_sub.py`,
-  `dayloss_eval.py`, `imp_run.py`, `imp_deep.py`, `imp_feat.py`, `feat_deep.py`:
-  consolidation, SOTA diagnostics, improvement ablations and robustness
-  summaries. They refuse to overwrite an existing output directory.
-- External datasets (profiling only, NO experiments run on them): raw files
-  in ignored `data/public_datasets/`; summary tables in
-  `work/pv_public/reports/dataset_analysis/` and main report section 9.
+- `core/`: cross-project shared self-written `metrics`, `bootstrap`, `folds`
+  and `progress_bar`.
+- `scripts/`: repository-level `repo_check.py` and general paper tools
+  (`paper_reader.py`, `paper_digest.py` and sibling `digest_*` modules).
+  CI `.github/workflows/repo_checks.yml` runs `scripts/repo_check.py`.
+- `projects/pv_pvod_day_ahead/`: self-contained PVOD day-ahead subproject.
+  - `report_cn.md` is its main report; `README.md` its entry guide;
+    `config.yaml` its canonical configuration (explicit keys, no silent
+    `.get`; paths relative to repo root).
+  - Root `.py` files: PVOD data/main/lead/plot/sensitivity scripts, MATNet
+    scripts (`matnet_baseline.py` canonical y/cap 14.98%,
+    `mat_dayloss.py` mask arms, `mat_minmax.py` target min-max ablation;
+    outputs under `projects/pv_pvod_day_ahead/reports/`) and the stage
+    scripts (`bl_diag.py`, `sota_eval.py`, `sota_sub.py`, `dayloss_eval.py`,
+    `imp_run.py`, `imp_deep.py`, `imp_feat.py`, `feat_deep.py`), all refusing
+    to overwrite existing stage output dirs.
+  - Subfolders: `baselines/` (AnEn, Larson, physical chain),
+    `method_controls/` (`method_register.csv`, method controls, historical
+    checks, `screening_notes.md`), `cross_unet/` (Cross-Unet scripts with
+    history, separate table), `author_case/` (author reproduction/audit and
+    `vendor_wheels.py`, never installs into envs), `dataset_tools/`
+    (`fetch_public_data.py`, `profile_datasets.py`, `dataset_compare.py`),
+    `literature/` (`reading_notes/`, `catalog/`, `index.json`, PV review
+    markdown and `README.md`), and `reports/` inside this subproject
+    (`projects/pv_pvod_day_ahead/reports/`, tracked summary CSV/JSON;
+    prediction parquets local).
+  - Local-only Git-ignored trees inside it: `data/` (incl.
+    `data/public_datasets/` external archives), `logs/`, `local_src/`
+    (`vendor/`, `PVODataset_repo/`, `MATNet_src/model_core.py`,
+    `zju_pv_power/`, `ltsf_linear_repo/`), `literature/papers/`,
+    `literature/text/`, `literature/supplementary/`, and
+    `cross_unet_review_pack/` (publisher review dossier plus local helper
+    scripts in its `scripts/` subdir; never commit any of these).
+- `projects/llm_power_forecast/`: self-contained subproject folder for
+  "基于大语言模型的新能源功率预测技术" (LLM-based renewable power
+  forecasting). Has a tracked `README.md`; its `.xlsx` literature screening
+  workbook sits directly inside it and stays local-only (Git-ignored).
 - Third-party dataset compliance: DKASC custom export form has reCAPTCHA and
   a 5,000-cell redistribution cap; SOLETE Figshare returned HTTP 403 to
   scripts (user browser download needed). Never bypass captcha/403 or commit
@@ -175,18 +198,19 @@ apply.
 ## 4. Commands
 
 ```bash
-python -X utf8 work/pv_public/scripts/repo_check.py
-python -X utf8 cases/pv_pvod_day_ahead/prepare_data.py --zip <zip-path>
-python -X utf8 cases/pv_pvod_day_ahead/pvod_forecast.py --tag business_day_ahead --embargo-hours 16
-python -X utf8 cases/pv_pvod_day_ahead/pvod_lead.py
-python -X utf8 cases/pv_pvod_day_ahead/pvod_plot.py --report-dir work/pv_public/reports/business_day_ahead --valid-only
-python -X utf8 work/pv_public/author_rep/run_cases.py
-python -X utf8 work/pv_public/methods/paper_reader.py outline <txt-or-pdf>
+python -X utf8 scripts/repo_check.py
+python -X utf8 projects/pv_pvod_day_ahead/prepare_data.py --zip <zip-path>
+python -X utf8 projects/pv_pvod_day_ahead/pvod_forecast.py --tag business_day_ahead --embargo-hours 16
+python -X utf8 projects/pv_pvod_day_ahead/pvod_lead.py
+python -X utf8 projects/pv_pvod_day_ahead/pvod_plot.py --report-dir projects/pv_pvod_day_ahead/reports/business_day_ahead --valid-only
+python -X utf8 projects/pv_pvod_day_ahead/author_case/run_cases.py
+python -X utf8 scripts/paper_reader.py outline <txt-or-pdf>
 ```
 
 - Use an activated environment; never hardcode interpreter paths.
 - Long runs: progress every 10 folds or 5-10%, small smoke slice first.
-- After script/doc edits run `repo_check.py` and `--help` on edited CLIs.
+- After script/doc edits run `scripts/repo_check.py` (also checks relative
+  Markdown links against the filesystem) and `--help` on edited CLIs.
 - `pvod_lead.py` and `embargo3_n105083` were rerun on 2026-12-24; only the
   legacy 98,263-row `embargo3` tag is old-frame historical.
 - New stage scripts must be given a **new** `--out-dir` (they exit rather
@@ -205,7 +229,7 @@ python -X utf8 work/pv_public/methods/paper_reader.py outline <txt-or-pdf>
   filename stem <=20 chars, UTF-8 no BOM, 80-col limit, file header
   `# -*- coding: utf-8 -*-`, `# Founded:`, `# Modified:`, `# @author yinlb`.
   Helpers other than `main()` start with `_`; no `sys.path` insertion;
-  thresholds/paths live in `cases/pv_pvod_day_ahead/config.yaml` (explicit
+  thresholds/paths live in `projects/pv_pvod_day_ahead/config.yaml` (explicit
   keys, no silent `.get`). Keep float64 metric formulas and seed 20261222
   unless the user agrees to a change affecting metrics by >0.1% relative.
 - Do not commit or push unless the user explicitly asks. No `git add -A`.

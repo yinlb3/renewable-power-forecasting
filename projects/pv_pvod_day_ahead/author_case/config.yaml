@@ -1,0 +1,19 @@
+# PVOD 2021 authors' official Kpv case-study replication.
+# Paths are relative to the repository root.
+paths:
+  repo: 'projects/pv_pvod_day_ahead/local_src/PVODataset_repo'
+  src: 'projects/pv_pvod_day_ahead/local_src/PVODataset_repo/src'
+  datasets: 'projects/pv_pvod_day_ahead/local_src/PVODataset_repo/datasets'
+  raw_data: 'projects/pv_pvod_day_ahead/data/raw/PVOD_v1.0'
+  processed: 'projects/pv_pvod_day_ahead/data/pvod_15min.parquet'
+  vendor: 'projects/pv_pvod_day_ahead/local_src/vendor'
+  reports: 'projects/pv_pvod_day_ahead/author_case/reports'
+  logs: 'projects/pv_pvod_day_ahead/author_case/logs'
+
+demo:
+  station_id: 7
+  start_bjt: '2019-03-17 00:00'
+  end_bjt: '2019-03-19 00:00'
+  reported_total_rows: 271968
+  reported_qc_rows: 36072
+  reported_nwp_seed: 20261222
