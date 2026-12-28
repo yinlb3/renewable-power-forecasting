@@ -1,0 +1,236 @@
+{
+  "seeds": [
+    20261222,
+    20261223,
+    20261224
+  ],
+  "fsets": {
+    "f_base": [
+      "nwp_globalirrad",
+      "nwp_directirrad",
+      "nwp_temperature",
+      "nwp_humidity",
+      "nwp_windspeed",
+      "nwp_winddirection",
+      "nwp_pressure",
+      "cosz",
+      "hour_sin",
+      "hour_cos",
+      "doy_sin",
+      "doy_cos",
+      "cs_index",
+      "temp_cell"
+    ],
+    "f_phys": [
+      "nwp_globalirrad",
+      "nwp_directirrad",
+      "nwp_temperature",
+      "nwp_humidity",
+      "nwp_windspeed",
+      "nwp_winddirection",
+      "nwp_pressure",
+      "cosz",
+      "hour_sin",
+      "hour_cos",
+      "doy_sin",
+      "doy_cos",
+      "cs_index",
+      "temp_cell",
+      "nwp_dhi",
+      "nwp_diffuse_frac",
+      "nwp_beam_ratio",
+      "nwp_poa",
+      "poa_cell_temp",
+      "cos_aoi"
+    ],
+    "f_ctx": [
+      "nwp_globalirrad",
+      "nwp_directirrad",
+      "nwp_temperature",
+      "nwp_humidity",
+      "nwp_windspeed",
+      "nwp_winddirection",
+      "nwp_pressure",
+      "cosz",
+      "hour_sin",
+      "hour_cos",
+      "doy_sin",
+      "doy_cos",
+      "cs_index",
+      "temp_cell",
+      "ghi_roll3_mean",
+      "ghi_roll7_mean",
+      "ghi_grad_2slot",
+      "poa_roll7_mean",
+      "kt_roll7_mean"
+    ],
+    "f_phys_ctx": [
+      "nwp_globalirrad",
+      "nwp_directirrad",
+      "nwp_temperature",
+      "nwp_humidity",
+      "nwp_windspeed",
+      "nwp_winddirection",
+      "nwp_pressure",
+      "cosz",
+      "hour_sin",
+      "hour_cos",
+      "doy_sin",
+      "doy_cos",
+      "cs_index",
+      "temp_cell",
+      "nwp_dhi",
+      "nwp_diffuse_frac",
+      "nwp_beam_ratio",
+      "nwp_poa",
+      "poa_cell_temp",
+      "cos_aoi",
+      "ghi_roll3_mean",
+      "ghi_roll7_mean",
+      "ghi_grad_2slot",
+      "poa_roll7_mean",
+      "kt_roll7_mean"
+    ]
+  },
+  "per_seed": {
+    "20261222": {
+      "seed": 20261222,
+      "n_rows": 105083,
+      "n_folds": 87,
+      "f_base_max_abs_diff_vs_lgbm_full_mw": 0.0,
+      "nrmse": {
+        "lgbm_full": 12.931226570845258,
+        "linear_sw_cosz": 14.148819150355497,
+        "f_base": 12.931226570845258,
+        "f_phys": 12.781976120329006,
+        "f_ctx": 12.82147551115857,
+        "f_phys_ctx": 12.747129778000604
+      },
+      "contrast_vs_f_base": [
+        {
+          "contrast": "f_phys minus f_base",
+          "diff_pp": -0.15036641396994274,
+          "ci_low_pp": -0.2330404619541134,
+          "ci_high_pp": -0.061455394523268835,
+          "prob_better": 1.0
+        },
+        {
+          "contrast": "f_ctx minus f_base",
+          "diff_pp": -0.10989084079161535,
+          "ci_low_pp": -0.15593638562945106,
+          "ci_high_pp": -0.06287430074249793,
+          "prob_better": 1.0
+        },
+        {
+          "contrast": "f_phys_ctx minus f_base",
+          "diff_pp": -0.1851951570230141,
+          "ci_low_pp": -0.26383899773868624,
+          "ci_high_pp": -0.10643067182947169,
+          "prob_better": 1.0
+        },
+        {
+          "contrast": "lgbm_full minus f_base",
+          "diff_pp": 4.440892098500626e-18,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0,
+          "prob_better": 0.0
+        }
+      ]
+    },
+    "20261223": {
+      "seed": 20261223,
+      "n_rows": 105083,
+      "n_folds": 87,
+      "f_base_max_abs_diff_vs_lgbm_full_mw": 2.8757110232589724,
+      "nrmse": {
+        "lgbm_full": 12.931226570845258,
+        "linear_sw_cosz": 14.148819150355497,
+        "f_base": 12.960036417071786,
+        "f_phys": 12.760091650303185,
+        "f_ctx": 12.790189344038403,
+        "f_phys_ctx": 12.65762277019054
+      },
+      "contrast_vs_f_base": [
+        {
+          "contrast": "f_phys minus f_base",
+          "diff_pp": -0.20225905518527243,
+          "ci_low_pp": -0.3036762559949263,
+          "ci_high_pp": -0.1046992487699504,
+          "prob_better": 1.0
+        },
+        {
+          "contrast": "f_ctx minus f_base",
+          "diff_pp": -0.17053330774004008,
+          "ci_low_pp": -0.22917895060777416,
+          "ci_high_pp": -0.11398955575814859,
+          "prob_better": 1.0
+        },
+        {
+          "contrast": "f_phys_ctx minus f_base",
+          "diff_pp": -0.30409667470011426,
+          "ci_low_pp": -0.39795278457904126,
+          "ci_high_pp": -0.21441082619243831,
+          "prob_better": 1.0
+        },
+        {
+          "contrast": "lgbm_full minus f_base",
+          "diff_pp": -0.028967732589047952,
+          "ci_low_pp": -0.07287529811873177,
+          "ci_high_pp": 0.014183456627910762,
+          "prob_better": 0.9055
+        }
+      ]
+    },
+    "20261224": {
+      "seed": 20261224,
+      "n_rows": 105083,
+      "n_folds": 87,
+      "f_base_max_abs_diff_vs_lgbm_full_mw": 3.54696372129521,
+      "nrmse": {
+        "lgbm_full": 12.931226570845258,
+        "linear_sw_cosz": 14.148819150355497,
+        "f_base": 12.923077011525821,
+        "f_phys": 12.783019367060486,
+        "f_ctx": 12.787615523199019,
+        "f_phys_ctx": 12.699246569415987
+      },
+      "contrast_vs_f_base": [
+        {
+          "contrast": "f_phys minus f_base",
+          "diff_pp": -0.14072817107039942,
+          "ci_low_pp": -0.21530523074397023,
+          "ci_high_pp": -0.06278296123391612,
+          "prob_better": 0.9995
+        },
+        {
+          "contrast": "f_ctx minus f_base",
+          "diff_pp": -0.13428058135834556,
+          "ci_low_pp": -0.19075905442206215,
+          "ci_high_pp": -0.08123450937772189,
+          "prob_better": 1.0
+        },
+        {
+          "contrast": "f_phys_ctx minus f_base",
+          "diff_pp": -0.22385536310797943,
+          "ci_low_pp": -0.30212030462853623,
+          "ci_high_pp": -0.1469521701412416,
+          "prob_better": 1.0
+        },
+        {
+          "contrast": "lgbm_full minus f_base",
+          "diff_pp": 0.008979187498278716,
+          "ci_low_pp": -0.026674071691808444,
+          "ci_high_pp": 0.047340286450218955,
+          "prob_better": 0.3235
+        }
+      ]
+    }
+  },
+  "elapsed_total_sec": 136.9,
+  "leakage_guards": [
+    "Only NWP forecasts, cosz/geometry and metadata tilt/capacity used.",
+    "All rolling/shift features computed on NWP columns only (no y/LMD).",
+    "LGBM hyperparameters and internal early stopping unchanged from pvc._fit_lgb.",
+    "Test frame identical to primary 105,083 daytime rows."
+  ]
+}

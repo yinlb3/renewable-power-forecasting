@@ -1,0 +1,27 @@
+{
+  "main_seed_nrmse": {
+    "lgbm_full": 12.931226570845258,
+    "f_phys": 12.781976120329006,
+    "f_ctx": 12.82147551115857,
+    "f_phys_ctx": 12.747129778000604
+  },
+  "f_phys_ctx_fold_wins_vs_lgbm_full": [
+    60,
+    87
+  ],
+  "f_phys_ctx_fold_wins_vs_linear_sw_cosz": [
+    63,
+    87
+  ],
+  "mean_fold_diff_vs_lgbm_full_pp": -0.17364173886742512,
+  "median_fold_diff_vs_lgbm_full_pp": -0.11585628007444981,
+  "multiseed_mean_nrmse": {
+    "lgbm_full": 12.931226570845258,
+    "f_base": 12.931226570845258,
+    "f_phys_ctx": 12.747129778000604,
+    "mean_f_base": 12.90714933030882,
+    "mean_f_phys": 12.742436061800285,
+    "mean_f_ctx": 12.769928632933173,
+    "mean_f_phys_ctx": 12.674881133705885
+  }
+}

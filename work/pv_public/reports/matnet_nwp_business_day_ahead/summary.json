@@ -1,0 +1,40 @@
+{
+  "model": "matnet_fw",
+  "role": "field_sota_nwp_only_adaptation",
+  "paper": "Tortora et al. (2026), MATNet: multi-level fusion transformer-based model for day-ahead PV generation forecasting, Front. Artif. Intell., doi:10.3389/frai.2026.1891798",
+  "official_repo": "https://github.com/arco-group/MATNet",
+  "official_commit": "4e897186045fefbee687fb459692da985dec3918",
+  "official_license": "MIT (CoSBi.dev)",
+  "protocol": "business_day_ahead",
+  "n": 105083,
+  "n_folds": 87,
+  "nrmse_cap_pct": 14.980418971399462,
+  "ci95_low": 14.5265392125495,
+  "ci95_high": 15.415789609371883,
+  "seed": 20261222,
+  "official_seed": 42,
+  "train_params_used": {
+    "epochs": 200,
+    "batch_size": 16,
+    "train_step_slots": 96
+  },
+  "branch_equivalence_max_abs_diff": 0.0,
+  "timing_sec": {
+    "wall_total": 1014.1,
+    "sum_fold_sec": 1008.1,
+    "mean_fold_sec": 11.59,
+    "mean_best_epoch": 52.97
+  },
+  "verification": {
+    "recomputed_nrmse_from_parquet": 14.980418971399462,
+    "matches_metrics_csv": true
+  },
+  "deviation_notes": [
+    "Uses official MATNet nn.Module only (pytorch_lightning not installed); native PyTorch training loop reproduces Adam, MSE loss, ReduceLROnPlateau and best-val checkpoint choice.",
+    "Only the target-weather branch is trained/evaluated: fw_features 33 -> 7 PVOD NWP fields (GHI, DNI, T, RH, wind speed/direction, pressure); pv and hw branches zero/unused (exact equivalence to official forward verified).",
+    "Original paper fw input is future observed weather proxy (oracle), replaced here by real historical WRF NWP forecasts.",
+    "Resolution and horizon adapted from hourly 24 steps to 15-min 96 steps; output is capacity-normalized power with Sigmoid and clipped to [0, cap_mw].",
+    "Official random 80/20 split replaced by disjoint chronological validation inside each training cutoff (fit window end < val window start < train_cut) to prevent label leakage.",
+    "Training seed uses project seed 20261222 (official used 42); official budget runs all epochs without early stopping and selects best inner-val checkpoint."
+  ]
+}

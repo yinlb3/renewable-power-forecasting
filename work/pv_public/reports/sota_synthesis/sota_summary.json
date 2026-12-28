@@ -1,0 +1,49 @@
+{
+  "matnet_nrmse_cap_pct": 14.980418971399462,
+  "matnet_ci95": [
+    14.5265392125495,
+    15.415789609371883
+  ],
+  "lgbm_full_nrmse_cap_pct": 12.931226570845258,
+  "total_instance_params": 20064128,
+  "active_fw_branch_params": 6633664,
+  "timing_sec": {
+    "wall_total": 1014.1,
+    "sum_fold_sec": 1008.1,
+    "mean_fold_sec": 11.59,
+    "mean_best_epoch": 52.97
+  },
+  "best_epoch_distribution": {
+    "min": 1,
+    "median": 32.0,
+    "mean": 52.96551724137931,
+    "max": 200,
+    "n_best_ep_eq_1": 6,
+    "n_best_ep_le_5": 8,
+    "n_best_ep_lt_20": 26,
+    "n_folds_total": 87
+  },
+  "fold_nfit_windows": {
+    "min": 24,
+    "median": 128.0,
+    "max": 267,
+    "corr_with_best_epoch": 0.3273158348409621
+  },
+  "test_nwp_filled_cells": {
+    "total": 7,
+    "n_folds_with_fill": 1
+  },
+  "pred_cap_std_min": 1.7762312808939155e-10,
+  "n_folds_near_constant_pred_std_lt_0_01": 6,
+  "pred_at_zero_frac": 0.05426186918911717,
+  "pred_at_cap_frac": 0.0,
+  "n_folds_matnet_beats_lgbm_full_in_fold_nrmse": 15,
+  "cross_unet_history_reference": {
+    "nrmse_cap_pct": 14.129316943897516,
+    "ci95": [
+      13.613181528673413,
+      14.63358989494894
+    ],
+    "note": "includes history LMD+power; separate table only"
+  }
+}

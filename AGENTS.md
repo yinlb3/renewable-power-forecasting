@@ -20,6 +20,12 @@ apply.
   datasets (PVDAQ, SOLETE, DKASC, ...); observational-only data need
   contemporaneous NWP forecasts. Use public data only; private local data
   and derivatives must never be committed or uploaded.
+- **Single-dataset boundary (decided 2026-12-26)**: run prediction
+  experiments **only on PVOD v5** in the current stage. Candidate external
+  datasets have been profiled/prepared for reference only (no model
+  experiments run on them; main report section 9). Any future external
+  dataset benchmark must be a separate `cases/<case_name>/` with its own
+  protocol and contemporaneous archived NWP, only on user request.
 - Migrated code layout (2026-12-24): `core/` holds self-written shared
   evaluation (`metrics`, `bootstrap`, `folds`); `cases/pv_pvod_day_ahead/`
   holds PVOD day-ahead scripts and its canonical `config.yaml`. Legacy
@@ -72,6 +78,41 @@ apply.
   with stated deviations. Generic ML/time-series models (XGBoost, RF,
   DLinear, PatchTST, ...) are method controls only. `persist48`, training-day
   gates and similar custom changes are post-hoc exploratory only.
+- **Persson GBRT is NOT a day-ahead baseline here (verified full text)**:
+  Persson et al. 2017 (`10.1016/j.solener.2017.04.066`) forecasts 1-6 h
+  ahead using recent lagged power (`Y_t`, `Y_{t-24+k}`) and cloud/precip
+  NWP fields absent in PVOD, with test-set ARX tuning. Removed from
+  day-ahead candidate plans on 2026-12-26; keep only its small-tree
+  regularization priors as reference.
+- **SOTA and improvement results on the unchanged primary frame
+  (2026-12-26; do not alter the 7-model primary table without user
+  approval)**:
+  - MATNet `fw`-only real-NWP adaptation (`reports/matnet_nwp_business_day_ahead/`):
+    **14.98% (95% CI 14.53-15.42)** on 105,083 rows under fixed 200 epochs
+    (official MIT `MATNet` class at commit
+    `4e897186045fefbee687fb459692da985dec3918`, `branch_equiv_diff=0.0`).
+    Six folds (all in `station09`) collapsed to near-zero constant
+    predictions due to night-including MSE; on the same 98,178-row
+    non-collapsed subset MATNet is 14.43% vs `linear_sw_cosz` 14.53%
+    (tie, CI crosses 0) and `lgbm_full` 13.25%. Details: report section 4.3.
+  - Loss-mask intervention (`mat_dayloss.py`, `reports/dayloss_synthesis/`):
+    daytime-only training MSE eliminates all 6 collapsed folds and lowers
+    `station09` nRMSE from 19.72% to 13.20-13.48%, but overall nRMSE is
+    unchanged for `train_and_val` (14.99%, CI vs orig -0.24 to +0.25) and
+    worse for `train_only` (15.69%, +0.71 pp); removing night anchors
+    induces high-frequency slot jitter in `fc2`. Report section 4.6.2.
+  - Post-processing improvement attempts (MOS residual correction,
+    clear-sky target, inner-val blend) are negative or non-significant
+    (MOS significantly worse +0.41 pp); never cite them as improvements.
+  - **Validated improvement candidate (NOT yet primary)**:
+    `f_phys_ctx` (25 features = 14 base + 6 physical decomposition/POA +
+    5 exogenous NWP intra-day context features, unchanged `pvc._fit_lgb`)
+    is **12.75% (95% CI 12.29-13.20)** for seed 20261222 (paired diff vs
+    `lgbm_full` -0.185 pp, CI -0.264 to -0.106). Same-seed paired diffs on
+    seeds 20261222/23/24 are -0.185 / -0.304 / -0.224 pp (all CIs < 0);
+    3-seed mean prediction is 12.67%. Label: `improvement_ablation_candidate`;
+    report section 4.6.3 and `reports/improve_feat_summary/`.
+    Seasonal-shift weakness (e.g. `2019-03` still worse than linear) remains.
 - Business timing: target day `D` uses the WRF run initialized at `D-2`
   12 UTC (`D-2` 20:00 BJT), which arrives around `D-1` 02:00 BJT and is used
   at `D-1` 08:00-09:00 BJT for the whole day `D`. This is day-ahead at the
@@ -111,8 +152,18 @@ apply.
   `work/pv_public/methods/MATNet_src/`, `data/public_datasets/`.
 - `cases/pv_pvod_day_ahead/matnet_baseline.py`: MATNet `fw`-only real-NWP
   adaptation using official MIT `MATNet` class (pure torch loop, no
-  `pytorch_lightning`). Smoke/benchmark verified with `branch_equiv_diff=0.0`;
-  full 87-fold run not started yet (awaiting user budget confirmation).
+  `pytorch_lightning`). Full 87-fold x 200 epochs run completed on
+  2026-12-26 into `reports/matnet_nwp_business_day_ahead/` (`branch_equiv_diff=0.0`).
+  Requires local `work/pv_public/methods/MATNet_src/model_core.py` (extracted
+  from official `src/model.py` `MATNet` class + `src/layers.py` classes,
+  preserving the MIT header) and local primary prediction parquet.
+- `cases/pv_pvod_day_ahead/mat_dayloss.py`: daytime-mask loss intervention
+  (`--mask-mode train_only` or `train_and_val`) with identical windows and
+  budget as `matnet_baseline.py`.
+- `work/pv_public/methods/bl_diag.py`, `sota_eval.py`, `sota_sub.py`,
+  `dayloss_eval.py`, `imp_run.py`, `imp_deep.py`, `imp_feat.py`, `feat_deep.py`:
+  consolidation, SOTA diagnostics, improvement ablations and robustness
+  summaries. They refuse to overwrite an existing output directory.
 - External datasets (profiling only, NO experiments run on them): raw files
   in ignored `data/public_datasets/`; summary tables in
   `work/pv_public/reports/dataset_analysis/` and main report section 9.
@@ -138,6 +189,14 @@ python -X utf8 work/pv_public/methods/paper_reader.py outline <txt-or-pdf>
 - After script/doc edits run `repo_check.py` and `--help` on edited CLIs.
 - `pvod_lead.py` and `embargo3_n105083` were rerun on 2026-12-24; only the
   legacy 98,263-row `embargo3` tag is old-frame historical.
+- New stage scripts must be given a **new** `--out-dir` (they exit rather
+  than overwrite an existing directory). MATNet/improvement scripts read
+  the local primary prediction parquet at tag `business_day_ahead`
+  (default `--base-tag business_day_ahead`; run `pvod_forecast.py --tag
+  business_day_ahead --embargo-hours 16` first in a clean checkout).
+- Do not present `f_phys_ctx` (improvement candidate) as the primary model,
+  and do not present generic ML controls or Cross-Unet with history inputs
+  as NWP-only primary models.
 
 ## 5. Editing and Git
 
@@ -172,4 +231,4 @@ python -X utf8 work/pv_public/methods/paper_reader.py outline <txt-or-pdf>
   models from the primary script; reran primary on 105,083 rows; excluded
   third-party snapshots; consolidated documentation.
 
-Last Updated: 2026-12-24
+Last Updated: 2026-12-28

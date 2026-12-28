@@ -12,6 +12,8 @@
 - 当前采用 **PVOD v5** 公开光伏数据。**PVOD 只是现阶段的研究数据，
   不是仓库的永久数据范围**；后续可扩展到其他公开数据集（PVDAQ、SOLETE、
   DKASC 等，需另配当年实际起报的 NWP），并增加风电或超短期案例。
+  现阶段实验只在 PVOD v5 上进行；其余候选外部数据集仅完成数据准备与画像，
+  不在本阶段做对比实验。
 - 代码布局已迁移（2026-12-24）：`core/` 放自写公共评估函数（`metrics`、
   `bootstrap`、`folds`），`cases/pv_pvod_day_ahead/` 放 PVOD 日前案例脚本
   与 `config.yaml`；旧 `work/pv_public/scripts/` 保留兼容包装层，数据、
@@ -43,7 +45,30 @@
 统一协议领域基线状态（2026-12-23）：AnEn 14.34%（95% CI
 13.88–14.83）；Larson 2016 单站 NWP-GHI 最小二乘适配 14.24%
 （13.81–14.68）；适配版物理链 19.05%（18.50–19.58）。详见
-[docs/pv_forecast_cn.md](docs/pv_forecast_cn.md) 第 3 节。
+[docs/pv_forecast_cn.md](docs/pv_forecast_cn.md) 第 3 节与第 4.1 节。
+
+### baseline → SOTA → 改进流水线状态（2026-12-26）
+
+三阶段流水线已在 PVOD v5 上按不变的 `business_day_ahead` 协议（87 折、
+105,083 白天样本）依次完成并收敛；**上方主表 7 个模型及主结果保持不变**：
+
+- **baseline**：`lgbm_full`（12.93%）领先领域适配基线与线性锚点；其相对
+  `linear_sw_cosz` 的优势主要来自过渡云况（`cs_index` 0.4–0.75），强云遮预报
+  （`cs_index < 0.4`）下与线性差异不显著。Persson GBRT 经全文核实属 1–6 h
+  短临任务，已移出日前基线候选。
+- **SOTA（纯 NWP 适配）**：MATNet `fw`-only 在真实 WRF NWP、固定 200 epochs
+  下总体为 **14.98%（95% CI 14.53–15.42）**
+  （`reports/matnet_nwp_business_day_ahead/`）。其中 6 折（均在 `station09`）
+  塌缩为近零恒常预测；在剔除塌缩折后的同一非塌缩子集（98,178 行）上，
+  MATNet（14.43%）与线性锚点（14.53%）打平，仍显著低于 `lgbm_full`
+  （13.25%）。Cross-Unet（14.13%）含历史输入，单独成表不混排名。
+- **改进候选（尚未晋升主表）**：在 14 个基础特征上增加 6 个物理分解/转置
+  特征与 5 个业务合法的 NWP 日内上下文特征（LGBM 超参不变），`f_phys_ctx`
+  主种子达 **12.75%（95% CI 12.29–13.20）**，相对 `lgbm_full` 配对改善
+  −0.185 pp（95% CI −0.264 ~ −0.106）；3 个随机种子（各自重训同种子基线
+  配对）改善分别为 −0.185 / −0.304 / −0.224 pp（95% CI 全部小于 0），3 种子
+  均值预测达 **12.67%**。是否晋升正式主模型须由用户明确批准。详见
+  [docs/pv_forecast_cn.md](docs/pv_forecast_cn.md) 第 4.2–4.6 节。
 
 ## 环境与运行
 
@@ -64,6 +89,12 @@ python -X utf8 work/pv_public/scripts/repo_check.py
 
 - `pvod_lead.py` 与新 72 h 敏感性 `embargo3_n105083`（83 折、98,846 行）
   已于 2026-12-24 在新样本框完成；仅旧 98,263 行 `embargo3` 留作历史对照。
+- 三阶段新增脚本（`matnet_baseline.py`、`mat_dayloss.py` 与
+  `work/pv_public/methods/` 下的基线/SOTA/改进脚本）只写入新的 `--out-dir`
+  并拒绝覆盖已有目录；运行前需本地主协议预测 parquet（由
+  `pvod_forecast.py --tag business_day_ahead` 生成，MATNet 还需本地忽略的
+  `MATNet_src/`）。完整命令见主报告第 8 节与
+  [cases/pv_pvod_day_ahead/README.md](cases/pv_pvod_day_ahead/README.md)。
 - 作者案例复现与审计：见 [work/pv_public/author_rep/README.md](work/pv_public/author_rep/README.md)；
   其旧版 `pvlib`/pysolar 本地源码在 `work/pv_public/vendor/`，不入 Git。
 - 文献阅读工具与候选筛选：见 [work/pv_public/README.md](work/pv_public/README.md)。
@@ -79,7 +110,7 @@ python -X utf8 work/pv_public/scripts/repo_check.py
 | `core/` | 自写公共指标、bootstrap 与切折函数 |
 | `cases/pv_pvod_day_ahead/` | PVOD 日前案例脚本与 `config.yaml` |
 | `work/pv_public/scripts/` | 兼容包装层与 `repo_check.py` |
-| `work/pv_public/methods/` | 通用方法对照与文献阅读工具（结果多为旧框历史） |
+| `work/pv_public/methods/` | 方法对照、领域基线、SOTA/改进消融与文献工具 |
 | `work/pv_public/author_rep/` | PVOD 2021 作者案例复现与审计 |
 | `work/pv_public/reports/` | 汇总指标（小型 CSV/JSON 可入库；预测 parquet 只留本地） |
 | `refs/` | 文献元数据、阅读摘抄、作者参考图；PDF 与本地源码快照不入 Git |
@@ -88,10 +119,11 @@ python -X utf8 work/pv_public/scripts/repo_check.py
 `refs/papers/`、`refs/text/`、`refs/supplementary/`、
 `refs/PVODataset_repo/`、`work/pv_public/vendor/`、
 `work/pv_public/methods/zju_pv_power/`、`work/pv_public/methods/ltsf_linear_repo/`。
+（另含 `work/pv_public/methods/MATNet_src/`。）
 
 ## 作者与更新
 
 - Author: yinlb (yinlb3@foxmail.com)
-- 更新：2026-12-24
+- 更新：2026-12-28
 
 <h3><a href="README.md">English</a> | <strong>中文</strong></h3>

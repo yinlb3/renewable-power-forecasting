@@ -1,0 +1,147 @@
+{
+  "collapsed_std_rule": "fold-level pred_cap std < 0.01",
+  "collapsed_std_folds": [
+    "station09_2018-12",
+    "station09_2019-02",
+    "station09_2019-03",
+    "station09_2019-04",
+    "station09_2019-05",
+    "station09_2019-06"
+  ],
+  "best_epoch_le_2_folds": [
+    "station09_2018-11",
+    "station09_2018-12",
+    "station09_2019-01",
+    "station09_2019-02",
+    "station09_2019-03",
+    "station09_2019-04",
+    "station09_2019-05",
+    "station09_2019-06"
+  ],
+  "subset_results": [
+    {
+      "label": "full_87_folds_105083",
+      "n_rows": 105083,
+      "n_folds": 87,
+      "nrmse": {
+        "matnet_fw": 14.980418971399462,
+        "lgbm_full": 12.931226570845258,
+        "lgbm_phys": 13.491207528025416,
+        "linear_sw_cosz": 14.148819150355497
+      },
+      "contrasts": {
+        "matnet_fw minus lgbm_full": {
+          "diff_pp": 2.046711904789735,
+          "ci_low": 1.7336145456003793,
+          "ci_high": 2.354744582424749,
+          "prob_better": 0.0
+        },
+        "matnet_fw minus linear_sw_cosz": {
+          "diff_pp": 0.8223773935334456,
+          "ci_low": 0.42347465466198775,
+          "ci_high": 1.2248733796859237,
+          "prob_better": 0.0
+        },
+        "lgbm_full minus linear_sw_cosz": {
+          "diff_pp": -1.2243345112562896,
+          "ci_low": -1.5808163332458043,
+          "ci_high": -0.8542163385004795,
+          "prob_better": 1.0
+        }
+      }
+    },
+    {
+      "label": "exclude_pred_cap_std_lt_0_01",
+      "n_rows": 98178,
+      "n_folds": 81,
+      "nrmse": {
+        "matnet_fw": 14.43170705502162,
+        "lgbm_full": 13.252512061972832,
+        "lgbm_phys": 13.83507643519847,
+        "linear_sw_cosz": 14.529370409457757
+      },
+      "contrasts": {
+        "matnet_fw minus lgbm_full": {
+          "diff_pp": 1.176882689437598,
+          "ci_low": 0.8648899381554666,
+          "ci_high": 1.474378918430903,
+          "prob_better": 0.0
+        },
+        "matnet_fw minus linear_sw_cosz": {
+          "diff_pp": -0.10735206981334364,
+          "ci_low": -0.5383004033361636,
+          "ci_high": 0.2920530552791164,
+          "prob_better": 0.7005
+        },
+        "lgbm_full minus linear_sw_cosz": {
+          "diff_pp": -1.284234759250942,
+          "ci_low": -1.6604770401953342,
+          "ci_high": -0.9005136996199571,
+          "prob_better": 1.0
+        }
+      }
+    },
+    {
+      "label": "exclude_best_epoch_le_2",
+      "n_rows": 96023,
+      "n_folds": 79,
+      "nrmse": {
+        "matnet_fw": 14.453257700634008,
+        "lgbm_full": 13.37725296650856,
+        "lgbm_phys": 13.970913069683746,
+        "linear_sw_cosz": 14.675627036689665
+      },
+      "contrasts": {
+        "matnet_fw minus lgbm_full": {
+          "diff_pp": 1.0734909111185007,
+          "ci_low": 0.7638244717403913,
+          "ci_high": 1.3757587463111367,
+          "prob_better": 0.0
+        },
+        "matnet_fw minus linear_sw_cosz": {
+          "diff_pp": -0.23249623177626016,
+          "ci_low": -0.6671444077003286,
+          "ci_high": 0.17988843628802728,
+          "prob_better": 0.8525
+        },
+        "lgbm_full minus linear_sw_cosz": {
+          "diff_pp": -1.3059871428947611,
+          "ci_low": -1.687340549636698,
+          "ci_high": -0.9181162148920243,
+          "prob_better": 1.0
+        }
+      }
+    },
+    {
+      "label": "exclude_station09_all_8_folds",
+      "n_rows": 96023,
+      "n_folds": 79,
+      "nrmse": {
+        "matnet_fw": 14.453257700634008,
+        "lgbm_full": 13.37725296650856,
+        "lgbm_phys": 13.970913069683746,
+        "linear_sw_cosz": 14.675627036689665
+      },
+      "contrasts": {
+        "matnet_fw minus lgbm_full": {
+          "diff_pp": 1.0734909111185007,
+          "ci_low": 0.7638244717403913,
+          "ci_high": 1.3757587463111367,
+          "prob_better": 0.0
+        },
+        "matnet_fw minus linear_sw_cosz": {
+          "diff_pp": -0.23249623177626016,
+          "ci_low": -0.6671444077003286,
+          "ci_high": 0.17988843628802728,
+          "prob_better": 0.8525
+        },
+        "lgbm_full minus linear_sw_cosz": {
+          "diff_pp": -1.3059871428947611,
+          "ci_low": -1.687340549636698,
+          "ci_high": -0.9181162148920243,
+          "prob_better": 1.0
+        }
+      }
+    }
+  ]
+}

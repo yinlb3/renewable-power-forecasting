@@ -1,0 +1,27 @@
+{
+  "scope": "PVOD v5 only, business_day_ahead 87 folds / 105,083 rows",
+  "nwp_lmd_usage": "LMD irradiance used only for ex-post NWP QC correlation, never input or group label",
+  "reproduction_check": {
+    "local_tag": "business_day_ahead_check",
+    "max_nrmse_diff_vs_tracked": 0.0
+  },
+  "overall_nwp_quality": {
+    "n": 105083,
+    "nwp_vs_lmd_ghi_corr": 0.7848483964415259,
+    "lmd_ghi_vs_power_corr": 0.7927753971017175,
+    "nwp_ghi_bias_wm2": -34.27502417503307,
+    "nwp_ghi_rmse_wm2": 195.7614370400601,
+    "lgbm_full_nrmse": 12.931226570845258,
+    "lgbm_phys_nrmse": 13.491207528025416,
+    "linear_sw_cosz_nrmse": 14.148819150355497,
+    "nwp_direct_nrmse": 19.27388883319073
+  },
+  "cs_bin_edges": [
+    0.4,
+    0.75
+  ],
+  "nwp_absdiff_tercile_thresholds_wm2": [
+    11.506875,
+    16.741041666666668
+  ]
+}

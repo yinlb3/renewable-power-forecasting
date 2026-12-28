@@ -1,0 +1,24 @@
+{
+  "model": "matnet_fw",
+  "mask_mode": "train_and_val",
+  "role": "field_sota_nwp_only_daymask_intervention",
+  "protocol": "business_day_ahead",
+  "daytime_zenith_deg": 85.0,
+  "n": 105083,
+  "n_folds": 87,
+  "nrmse_cap_pct": 14.989902184172612,
+  "ci95_low": 14.543798919055668,
+  "ci95_high": 15.449688369549749,
+  "seed": 20261222,
+  "window_construction_identical_to_baseline": true,
+  "branch_equivalence_max_abs_diff": 0.0,
+  "timing_sec": {
+    "wall_total": 1093.7,
+    "sum_fold_sec": 1086.8,
+    "mean_fold_sec": 12.49,
+    "mean_best_epoch": 45.17
+  },
+  "verification": {
+    "recomputed_nrmse_from_parquet": 14.989902184172612
+  }
+}

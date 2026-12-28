@@ -1,0 +1,93 @@
+{
+  "tag": "improve_ablation_seed_20261224",
+  "seed": 20261224,
+  "base_tag": "business_day_ahead_check",
+  "limit_folds": 0,
+  "n_rows": 105083,
+  "n_folds": 87,
+  "config_improve": {
+    "inner_train_frac": 0.8,
+    "inner_min_days": 5,
+    "blend_w_grid": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "blend_fallback_w": 0.5,
+    "mos_n_bins": 3,
+    "mos_shrink_pseudo_count": 50.0,
+    "mos_max_abs_cap_frac": 0.05,
+    "haurwitz_a": 1098.0,
+    "haurwitz_b": 0.057,
+    "cs_k_clip_low": -0.2,
+    "cs_k_clip_high": 2.0,
+    "robustness_seeds": [
+      20261222,
+      20261223,
+      20261224
+    ]
+  },
+  "n_folds_inner_fallback": 0,
+  "blend_w_lgb_mean": 0.6603448275862069,
+  "blend_w_lgb_median": 0.7,
+  "blend_w_lgb_lt_1_frac": 0.7816091954022989,
+  "factor_interaction": {
+    "mos_effect_without_cs": {
+      "mean_pp": 0.40467788076056443,
+      "ci_low": 0.30604764591552563,
+      "ci_high": 0.5067418309562711
+    },
+    "mos_effect_with_cs": {
+      "mean_pp": 0.5546812976772078,
+      "ci_low": 0.4393866042009041,
+      "ci_high": 0.667569883340998
+    },
+    "cs_effect_without_mos": {
+      "mean_pp": -0.04434322392957844,
+      "ci_low": -0.20542888977047769,
+      "ci_high": 0.11889847785012136
+    },
+    "cs_effect_with_mos": {
+      "mean_pp": 0.10566019298706499,
+      "ci_low": -0.05519259799759073,
+      "ci_high": 0.2731558472245219
+    },
+    "interaction_cs_x_mos": {
+      "mean_pp": 0.15000341691664343,
+      "ci_low": 0.08750325015978824,
+      "ci_high": 0.21305562535308464
+    }
+  },
+  "elapsed_total_sec": 30.62,
+  "recomputed_check": {
+    "lgbm_full": 12.931226570845258,
+    "imp_mos": 13.336260781214609,
+    "imp_cs": 12.889099626955232,
+    "imp_cs_mos": 13.44408036433581,
+    "imp_blend": 13.012836812394942
+  },
+  "leakage_guards": [
+    "All LGBM models trained only on valid_bjt < train_cut_bjt (16 h embargo).",
+    "MOS residuals and bin edges come only from inner chronological OOF predictions.",
+    "Blend weights chosen only on inner chronological validation rows; test rows only read precomputed base predictions.",
+    "Test sample frame fixed to primary 105,083 daytime rows; model list of 7 primary models untouched."
+  ]
+}

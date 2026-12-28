@@ -1,0 +1,68 @@
+{
+  "n_rows": 105083,
+  "n_noncollapsed_folds_used_for_subset_check": 81,
+  "same_subset_nrmse": {
+    "lgbm_full": 13.252512061972832,
+    "linear_sw_cosz": 14.529370409457757,
+    "matnet_orig": 14.43170705502162,
+    "matnet_dayloss_only": 15.736240114129263,
+    "matnet_dayval": 15.002005951312078
+  },
+  "collapse_diagnostics": [
+    {
+      "model": "lgbm_full",
+      "nrmse": 12.931226570845258,
+      "bias_mw": 0.075193987415346,
+      "n_folds_pred_std_lt_0_01": 0,
+      "pred_zero_frac_pct": 0.10182427224194208,
+      "st09_pred_cap_mean": 0.1510407712003493,
+      "st09_nrmse": 6.546000998472688,
+      "mean_best_epoch": NaN,
+      "median_best_epoch": NaN
+    },
+    {
+      "model": "linear_sw_cosz",
+      "nrmse": 14.148819150355497,
+      "bias_mw": 0.11991754233156805,
+      "n_folds_pred_std_lt_0_01": 0,
+      "pred_zero_frac_pct": 2.2629730784237223,
+      "st09_pred_cap_mean": 0.15624606615916786,
+      "st09_nrmse": 6.265017865487697,
+      "mean_best_epoch": NaN,
+      "median_best_epoch": NaN
+    },
+    {
+      "model": "matnet_orig",
+      "nrmse": 14.980418971399462,
+      "bias_mw": -0.2936950600649497,
+      "n_folds_pred_std_lt_0_01": 6,
+      "pred_zero_frac_pct": 6.089472131553153,
+      "st09_pred_cap_mean": 0.0017286187296744254,
+      "st09_nrmse": 19.719619904450624,
+      "mean_best_epoch": 52.96551724137931,
+      "median_best_epoch": 32.0
+    },
+    {
+      "model": "matnet_dayloss_only",
+      "nrmse": 15.685706709068183,
+      "bias_mw": 0.2097472626174634,
+      "n_folds_pred_std_lt_0_01": 0,
+      "pred_zero_frac_pct": 0.032355376226411506,
+      "st09_pred_cap_mean": 0.16921932477770196,
+      "st09_nrmse": 13.484158198108137,
+      "mean_best_epoch": 41.52873563218391,
+      "median_best_epoch": 28.0
+    },
+    {
+      "model": "matnet_dayval",
+      "nrmse": 14.989902184172612,
+      "bias_mw": 0.14555593081070053,
+      "n_folds_pred_std_lt_0_01": 0,
+      "pred_zero_frac_pct": 0.10943730194227422,
+      "st09_pred_cap_mean": 0.16682897964688875,
+      "st09_nrmse": 13.195715494992116,
+      "mean_best_epoch": 45.172413793103445,
+      "median_best_epoch": 29.0
+    }
+  ]
+}

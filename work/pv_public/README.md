@@ -1,6 +1,6 @@
 # work/pv_public — 当前 PVOD 日前光伏案例
 
-更新：2026-12-24。
+更新：2026-12-28。
 
 这是仓库第一个案例的实施目录。项目整体定位、设计、主结果与限制统一见
 根目录 `README_cn.md` 和 `docs/pv_forecast_cn.md`，这里只列本目录的
@@ -52,9 +52,11 @@ python -X utf8 work/pv_public/author_rep/run_cases.py
 - `methods/`：通用方法对照、候选登记、非深度领域基线与论文阅读工具；
   `anen_baseline.py`（AnEn 统一协议适配）、`larson_baseline.py`
   （Larson 2016 NWP-OLS 适配）与 `physical_chain.py`（简化物理链适配）
-  写入正式结果目录，`larson_baseline.py` 与 `control_rerun.py` 使用
-  `progress_bar.py`；其余多数早期方法对照属于旧样本框只作历史参考。
-  `methods/method_register.csv` 是小型元数据表。
+  写入正式结果目录；2026-12-26 起新增基线分层整理（`bl_diag.py`）、
+  MATNet 结果与干预汇总（`sota_eval.py`、`sota_sub.py`、`dayloss_eval.py`）
+  以及改进消融脚本（`imp_run.py`、`imp_deep.py`、`imp_feat.py`、
+  `feat_deep.py`），均只写新目录、不覆盖既有报告。`methods/method_register.csv`
+  是小型元数据表（自研改进候选不登记为领域论文基线）。
 - `author_rep/`：PVOD 2021 作者案例的复现与审计；详见其 `README.md`。
 - `reports/`：`business_day_ahead/` 为当前主协议汇总；
   `anen_business_day_ahead/`、`larson_business_day_ahead/`、
@@ -62,7 +64,12 @@ python -X utf8 work/pv_public/author_rep/run_cases.py
   `method_controls_105083/` 是通用方法对照，`embargo3_n105083/` 与
   `lead_analysis/` 是新框敏感性与提前量分析，
   `cross_unet_business_day_ahead/` 是含历史输入的独立对照（不与 NWP-only
-  主表混排）；`embargo3/`、`main/`、`sensitivity/` 等为旧框或旧诊断；
+  主表混排）；`matnet_nwp_business_day_ahead/` 是 MATNet `fw`-only 纯 NWP
+  适配，`matnet_train_only_business_day_ahead/` 与
+  `matnet_train_and_val_business_day_ahead/` 是白天损失掩码干预两臂；
+  `baseline_synthesis/`、`sota_synthesis/`、`improve_ablation_*`、
+  `improve_synthesis/`、`improve_feat_ablation/`、`improve_feat_summary/`
+  为三阶段汇总表目录；`embargo3/`、`main/`、`sensitivity/` 等为旧框或旧诊断；
   小型汇总 CSV/JSON 可入库，逐样本预测 parquet 只留本地。
 - `data/`（忽略）：原始/处理数据与预测 parquet；不提交。
 - `vendor/`、`methods/zju_pv_power/`、`methods/ltsf_linear_repo/`
