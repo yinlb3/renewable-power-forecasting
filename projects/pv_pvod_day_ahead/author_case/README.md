@@ -1,6 +1,6 @@
 # PVOD 2021 作者案例复现与审计
 
-更新：2026-12-28。概述见 `projects/pv_pvod_day_ahead/report_cn.md` 第 4 节；本文件记录输入、
+更新：2026-12-29。概述见 `projects/pv_pvod_day_ahead/report_cn.md` 第 6 节；本文件记录输入、
 运行方式与关键审计结论。
 
 ## 来源与输入

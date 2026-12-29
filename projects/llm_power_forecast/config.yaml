@@ -1,0 +1,260 @@
+# Canonical configuration for LLM power forecasting experiments.
+# Every key used by the code must be defined explicitly here.
+# Local overrides may be placed in config.local.yaml (git-ignored).
+
+paths:
+  data_dir: 'data'
+  output_root: 'reports/runs'
+  elia_cache_csv: 'data/elia_ods032_cache.csv'
+  openmeteo_cache_csv: 'data/openmeteo_cache.csv'
+  local_csv_path: ''
+  target_local_csv_path: ''
+
+data:
+  adapter_kind: 'elia_openmeteo'
+  source_region: 'East-Flanders'
+  target_region: 'West-Flanders'
+  start_date: '2022-12-29'
+  end_date: '2025-02-14'
+  elia_api_url:
+    'https://opendata.elia.be/api/explore/v2.1/catalog/datasets/ods032/records'
+  region_column: 'region'
+  time_column: 'datetime'
+  power_column: 'measured'
+  capacity_column: 'monitoredcapacity'
+  official_forecast_column: 'dayaheadforecast'
+  elia_page_limit: 1000
+  request_timeout_s: 30
+  request_sleep_s: 1.2
+  cov_columns:
+    - 'shortwave_radiation'
+    - 'direct_radiation'
+    - 'diffuse_radiation'
+    - 'direct_normal_irradiance'
+  irradiance_cov_index: 0
+  openmeteo_forecast_url:
+    'https://historical-forecast-api.open-meteo.com/v1/forecast'
+  openmeteo_archive_url: 'https://archive-api.open-meteo.com/v1/archive'
+  weather_source: 'historical_forecast'
+  weather_resample_rule: '15min'
+  source_lat: 51.03
+  source_lon: 3.73
+  target_lat: 51.08
+  target_lon: 3.10
+  freq_minutes: 15
+  local_csv:
+    time_col: 'timestamp'
+    power_col: 'power_mw'
+    capacity_col: 'capacity_mw'
+    capacity_constant_mw: 1000.0
+    region_col: ''
+    official_forecast_col: ''
+    nwp_issue_col: ''
+    cov_columns:
+      - 'shortwave_radiation'
+      - 'direct_radiation'
+      - 'diffuse_radiation'
+      - 'direct_normal_irradiance'
+    cov_scales:
+      - 1000.0
+      - 1000.0
+      - 1000.0
+      - 1000.0
+
+# Business three-timestamp alignment: NWP issue run, publish arrival, power cutoff.
+timing:
+  enabled: true
+  issue_hour_utc: 12
+  run_day_offset: -2
+  publish_lag_hours: 6
+  cutoff_day_offset: -1
+  cutoff_hour_bjt: 8
+  target_start_hour_bjt: 0
+  include_cutoff_power: false
+  use_issue_filter: true
+  require_issue_match: false
+
+protocol:
+  hist_steps: 384
+  target_steps: 96
+  gap_steps: 0
+  train_ratio: 0.6
+  val_ratio: 0.2
+  test_ratio: 0.2
+  embargo_steps: 480
+  split_order: 'chronological'
+  shuffle_split_seed: 20261222
+  zero_shot_scaler_mode: 'source_only'
+  few_shot_days: 30
+
+# Unified two-cutpoint chronological split shared by routes A, B and C.
+# train = [0, pos1), val = [pos1, pos2), test = [pos2, 1).
+split:
+  mode: 'per_station'
+  pos1: 0.7
+  pos2: 0.8
+  embargo_steps: 96
+  task_family: 'short_term_pv'
+  horizon_type: 'day_ahead'
+  horizon_steps: 96
+
+features:
+  scaling_mode: 'physical_unit'
+  irradiance_ref_wm2: 1000.0
+  cov_scales:
+    - 1000.0
+    - 1000.0
+    - 1000.0
+    - 1000.0
+
+target:
+  space: 'unit'
+  u_max: 1.05
+  clip_zero: true
+
+prior:
+  kind: 'daily_envelope'
+  quantile: 0.95
+  smooth_kernel: 5
+  steps_per_day: 96
+  g_stc_wm2: 1000.0
+  clear_transmittance: 0.75
+  clear_ratio_min: 0.0001
+
+cov_fusion:
+  kind: 'talca'
+  d_model: 64
+  n_heads: 4
+  patch_len: 16
+  local_radius_steps: 8
+  attn_scale_init: 1.5
+  dropout: 0.1
+
+prompt:
+  kind: 'adaptive'
+  stc_ref_wm2: 1000.0
+  static_text: '日前光伏功率预测：请结合目标日气象预报变化趋势与天气情景判断出力水平，避免单纯沿用历史功率惯性。'
+  dynamic_template: '目标日天气情景：{regime}；预报辐照强度水平 {rad_level:.2f}，云遮波动程度 {var_ratio:.2f}，辐照爬坡强度 {ramp_ratio:.2f}。请重点参考目标时段气象预报的连续变化关系，综合判断光伏出力水平与变化趋势。'
+  regime_phrases:
+    overcast_low_irradiance: '阴天或弱辐照情景，整体出力受云量压制且上限偏低'
+    fluctuating_cloud_ramp: '云量变化剧烈情景，辐照易出现快速升降，出力波动与爬坡风险较高'
+    stable_high_irradiance: '晴朗稳定高辐照情景，云量遮挡少，出力曲线接近晴空包络且较平滑'
+    moderate_mixed_irradiance: '中等辐照与多云交替情景，出力介于晴阴之间，需关注云量间歇遮挡'
+  max_text_tokens: 48
+  use_text_template: true
+  use_soft_prototypes: true
+  n_prototypes: 8
+  proto_tokens: 4
+  router_key_dim: 32
+  thresholds:
+    rad_high: 0.70
+    rad_low: 0.25
+    var_high: 0.30
+    ramp_high: 0.12
+
+model:
+  kind: 'scenario_llm'
+  backbone_kind: 'hf'
+  llm_mode: 'hf_frozen'
+  gradient_checkpointing: false
+  quant_bits: 16
+  lora_rank: 8
+  lora_alpha: 16.0
+  lora_target_substrings:
+    - 'query'
+    - 'key'
+    - 'value'
+    - 'q_proj'
+    - 'k_proj'
+    - 'v_proj'
+  cache_npz_path: ''
+  cache_proj_dim: 128
+  model_name_or_path: 'google-bert/bert-base-uncased'
+  random_init: false
+  local_files_only: false
+  trust_remote_code: false
+  freeze_mode: 'frozen'
+  partial_unfreeze_layers: 2
+  num_layers_override: 0
+  max_prompt_tokens_for_model: 64
+  gate_bias_init: -4.0
+  use_gate: true
+  fusion_mode: 'residual'
+  gate_hidden: 64
+  ctx_tokens: 12
+  nonllm_d_model: 64
+  nonllm_layers: 2
+  nonllm_heads: 4
+  dropout: 0.1
+  paper_d_m: 16
+  paper_n_heads: 8
+  paper_patch_len: 192
+  paper_stride: 32
+  paper_patch_plus_two: true
+  paper_n_vocab: 100
+  paper_target_space: 'zscore'
+  paper_output_reduction: 'power_channel_mean'
+  zscore_eps: 0.000001
+  baseline_moving_avg: 25
+  baseline_patch_len: 16
+  baseline_stride: 16
+  baseline_patch_d: 64
+  lstm_hidden: 64
+  lstm_layers: 2
+  lstm_recursive: false
+
+training:
+  device: 'cpu'
+  seeds:
+    - 20261222
+    - 20261223
+    - 20261224
+  batch_size: 16
+  eval_batch_size: 64
+  epochs: 20
+  learning_rate: 0.00001
+  weight_decay: 0.0001
+  optimizer: 'adamw'
+  loss_kind: 'mse'
+  huber_delta: 0.1
+  grad_clip_norm: 5.0
+  use_early_stopping: true
+  early_stopping_patience: 5
+  num_workers: 0
+  deterministic: true
+  finetune_epochs: 5
+  finetune_learning_rate: 0.00005
+  finetune_trainable_substrings:
+    - '_head'
+    - '_gate'
+    - '_ctx_proj'
+
+metrics:
+  daytime_clear_threshold: 0.05
+  dm_daily_aggregate: true
+  dm_hac_lag: 7
+  bootstrap_resamples: 2000
+  bootstrap_seed: 20261222
+  bootstrap_ci: 0.95
+
+experiments:
+  exp1:
+    include_official_baseline: true
+  exp3:
+    few_shot_days: 30
+  exp5:
+    business_gap_steps: 32
+    patch_candidates:
+      - 24
+      - 48
+      - 96
+      - 192
+
+# Offline LLM prompt embedding extraction (Route A precomputation).
+extract:
+  embeddings_url: 'http://127.0.0.1:8080/v1/embeddings'
+  model_name: 'qwen35-4b-q8'
+  request_timeout_s: 60
+  http_batch_size: 8
+  request_sleep_s: 0.2
+  max_text_chars: 1200

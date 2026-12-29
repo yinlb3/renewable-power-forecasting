@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-23
-# Modified: 2026-12-23
+# Modified: 2026-12-29
 # @author yinlb
 """Section detection and atomic chunking for paper texts."""
 
@@ -66,16 +66,25 @@ def _valid_num_head(line: str) -> tuple[str, str, int] | None:
     if not m or len(line) > 70:
         return None
     num, title = m.group(1), m.group(2).strip()
-    if num.startswith('0'):
+    if num.startswith('0') and num != '0':
         return None
     first = int(num.split('.')[0])
     level = num.count('.') + 1
     if level == 1 and first > 20:
         return None
-    if not title or not title[0].isupper():
+    is_cjk_start = bool(title) and '\u4e00' <= title[0] <= '\u9fff'
+    if not title or not (title[0].isupper() or is_cjk_start):
+        return None
+    if title.endswith(('.', ',', ';', '。', '，', '；', '、', '）', ')')):
+        return None
+    if '。' in title or '\n' in title:
         return None
     words = title.split()
-    if len(words) > 12 or title.endswith(('.', ',', ';')):
+    if is_cjk_start:
+        cjk = sum('\u4e00' <= ch <= '\u9fff' for ch in title)
+        if cjk < 2 or len(title) > 40 or len(words) > 10:
+            return None
+    elif len(words) > 12:
         return None
     if title.lower().split()[0] in cfg.MONTHS or 'Ref. [' in title:
         return None
@@ -86,13 +95,17 @@ def _valid_num_head(line: str) -> tuple[str, str, int] | None:
     if re.search(r'\s(?:Forecast|Observation)\s+[A-Z]', title):
         return None
     letters = sum(c.isalpha() for c in title)
-    if letters < 3 or letters / max(len(title), 1) < 0.45:
+    min_letters = 2 if is_cjk_start else 3
+    if letters < min_letters or letters / max(len(title), 1) < 0.45:
         return None
     return num, f'{num} {_dekerning(title)}', level
 
 
 def _valid_plain_head(s: str) -> tuple[str, int] | None:
     """Return (label, level) for an unnumbered section heading."""
+    s_clean = s.strip()
+    if s_clean in cfg.ZH_PLAIN_HEADS and len(s_clean) <= 12:
+        return s_clean, 1
     if s.lower() in cfg.PLAIN_HEADS and len(s) <= 45:
         return s, 1
     low = s.lower()
@@ -106,15 +119,19 @@ def _valid_plain_head(s: str) -> tuple[str, int] | None:
         return None
     if s.endswith(('.', ',', ';', ':')):
         return None
-    if any(ch in s for ch in ',;=[]<>+'):
+    if any(ch in s for ch in ',;=[]<>+()∈×˜~^_{}'):
+        return None
+    if any(ch in s for ch in '。，、；：（）'):
+        return None
+    if any('\u4e00' <= ch <= '\u9fff' for ch in s):
         return None
     if cfg.VERB_WORDS.search(s):
         return None
     if re.search(r'\b(?:Fig|Table|Eq|doi|http)\b', s, re.I):
         return None
     alpha_words = [w for w in words if w[0].isalpha()]
-    if len(words) >= 3 and not cfg.LOWER_CONJ.search(s) and alpha_words:
-        uppers = sum(w[0].isupper() for w in alpha_words)
+    if len(alpha_words) >= 2 and not cfg.LOWER_CONJ.search(s):
+        uppers = sum(w.isupper() for w in alpha_words)
         if uppers / len(alpha_words) >= 0.8:
             return None
     letters = sum(c.isalpha() for c in s)
@@ -203,10 +220,15 @@ class SectionParser:
                 num, label, level = vh
                 first = int(num.split('.')[0])
                 if level == 1:
-                    if first <= seen_max:
+                    if num == '0' and seen_max == 0 and not any(
+                        item[2] == 1 and not item[3] for item in raw_heads
+                    ):
+                        pass
+                    elif first <= seen_max:
                         continue
-                    seen_max = first
-                    seen_alpha = 0
+                    else:
+                        seen_max = first
+                        seen_alpha = 0
                 elif seen_max > 0 and first != seen_max:
                     continue
                 raw_heads.append((off, label, level, False))
@@ -222,6 +244,16 @@ class SectionParser:
             if uniq and abs(item[0] - uniq[-1][0]) < 2:
                 continue
             uniq.append(item)
+
+        non_ref_heads = [u for u in uniq if not u[3]]
+        if non_ref_heads:
+            first_off = non_ref_heads[0][0]
+            head_text = text[:first_off]
+            compact = re.sub(r'\s+', '', head_text)
+            has_cjk_abs = ('摘要' in compact and '关键词' in compact)
+            has_zero = non_ref_heads[0][1].startswith('0')
+            if first_off > 200 and (has_cjk_abs or has_zero):
+                uniq.insert(0, (0, 'Front Matter (Title/Abstract)', 1, False))
 
         secs: list[Section] = list()
         for idx, (off, label, level, is_ref) in enumerate(uniq):
@@ -309,11 +341,21 @@ def make_chunks(secs: list[Section], doc: digest_doc.PaperDoc,
     for a, b, label, level in slices:
         body = text[a:b]
         paras: list[tuple[int, str]] = list()
-        for m in para_rx.finditer(body):
-            s = m.group().strip()
-            if s:
-                lead = len(m.group()) - len(m.group().lstrip())
-                paras.append((a + m.start() + lead, s))
+        has_cjk = sum('\u4e00' <= ch <= '\u9fff' for ch in body) > 200
+        if has_cjk and body.count('\n\n') < 2:
+            rel = 0
+            for raw_ln in body.splitlines(True):
+                st = raw_ln.strip()
+                if st:
+                    lead = len(raw_ln) - len(raw_ln.lstrip())
+                    paras.append((a + rel + lead, st))
+                rel += len(raw_ln)
+        else:
+            for m in para_rx.finditer(body):
+                s = m.group().strip()
+                if s:
+                    lead = len(m.group()) - len(m.group().lstrip())
+                    paras.append((a + m.start() + lead, s))
         buf = ''
         buf_abs = a
         last_end = a
@@ -327,15 +369,17 @@ def make_chunks(secs: list[Section], doc: digest_doc.PaperDoc,
             buf += ('\n' if buf else '') + p_txt
             last_end = abs_off + len(p_txt)
             while len(buf) > int(size * 1.45):
-                cut = buf.rfind('. ', 0, size)
+                cut = max(buf.rfind('. ', 0, size),
+                          buf.rfind('。', 0, size))
                 if cut < size // 2:
-                    cut = size
+                    cut = size - 1
                 chunks.append(_make_chunk(buf[:cut + 1], buf_abs,
                                           buf_abs + cut, label, level, doc))
                 used = min(len(buf), cut + 2)
                 buf = buf[used:]
                 buf_abs += used
-        if len(doc.strip_tags(buf)) >= 80:
+        min_keep = 30 if has_cjk else 80
+        if len(doc.strip_tags(buf)) >= min_keep:
             chunks.append(_make_chunk(buf, buf_abs, max(buf_abs, last_end - 1),
                                       label, level, doc))
     return chunks

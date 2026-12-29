@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-23
-# Modified: 2026-12-23
+# Modified: 2026-12-29
 # @author yinlb
 """Document loading, page tracking and glyph cleaning for paper digests."""
 
@@ -33,9 +33,15 @@ def _fix_math_glyphs(text: str) -> str:
 def clean_page(body: str) -> str:
     """Strip running headers, NULs and ligatures from one page body."""
     lines = list()
-    for line in body.splitlines():
+    raw_lines = body.splitlines()
+    n_raw = len(raw_lines)
+    for idx, line in enumerate(raw_lines):
         s = line.replace('\x00', '').strip()
         if not s or cfg.NOISE_LINE.match(s) or NOISE_AUTHOR.match(s):
+            continue
+        if cfg.ZH_NOISE_LINE.match(s):
+            continue
+        if re.match(r'^\d{1,4}$', s) and (idx < 6 or idx >= n_raw - 6):
             continue
         if re.match(r'^Nature Communications\s*\|\s*\(20\d\d\)', s):
             continue

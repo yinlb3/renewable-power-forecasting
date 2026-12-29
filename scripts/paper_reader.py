@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-22
-# Modified: 2026-12-28
+# Modified: 2026-12-29
 # @author yinlb
 """Layer-by-layer reading of local candidate texts or PDFs, minimal output.
 
@@ -27,6 +27,10 @@ from pathlib import Path
 
 HEADING = re.compile(
     r'^(?:\d+(?:\.\d+)*\s+)?[A-Z][A-Za-z0-9 ,:&()/\-]{2,79}$'
+)
+ZH_HEADING = re.compile(
+    r'^(?:\d{1,2}(?:\.\d{1,2}){0,2}\s+)?'
+    r'[\u4e00-\u9fff][\u4e00-\u9fffA-Za-z0-9\-]{1,30}$'
 )
 TERMS = [
     'pvod', 'photovoltaic', 'day-ahead', 'day ahead', 'rmse', 'mae',
@@ -106,9 +110,12 @@ def _headings(text: str) -> list[dict]:
                 continue
             if 'conference paper' in clean.lower():
                 continue
-            numbered = re.match(r'^\d+(?:\.\d+)*\s+[A-Z]', clean)
+            numbered = re.match(r'^\d+(?:\.\d+)*\s+[A-Z\u4e00-\u9fff]', clean)
             if HEADING.match(clean) and (clean.isupper() or numbered):
                 out.append({'page': number, 'line': clean})
+            elif ZH_HEADING.match(clean) and len(clean) <= 32:
+                if not clean.endswith(('。', '，', '、')):
+                    out.append({'page': number, 'line': clean})
     return out[:60]
 
 

@@ -1,0 +1,153 @@
+{
+ "ods032_fields": [
+  [
+   "datetime",
+   "datetime",
+   "Datetime"
+  ],
+  [
+   "resolutioncode",
+   "text",
+   "Resolution code"
+  ],
+  [
+   "region",
+   "text",
+   "Region"
+  ],
+  [
+   "measured",
+   "double",
+   "Measured & Upscaled"
+  ],
+  [
+   "mostrecentforecast",
+   "double",
+   "Most recent forecast"
+  ],
+  [
+   "mostrecentconfidence10",
+   "double",
+   "Most recent P10"
+  ],
+  [
+   "mostrecentconfidence90",
+   "double",
+   "Most recent P90"
+  ],
+  [
+   "dayahead11hforecast",
+   "double",
+   "Day Ahead 11AM forecast"
+  ],
+  [
+   "dayahead11hconfidence10",
+   "double",
+   "Day Ahead 11AM P10"
+  ],
+  [
+   "dayahead11hconfidence90",
+   "double",
+   "Day Ahead 11AM P90"
+  ],
+  [
+   "dayaheadforecast",
+   "double",
+   "Day-ahead 6PM forecast"
+  ],
+  [
+   "dayaheadconfidence10",
+   "double",
+   "Day-ahead 6PM P10"
+  ],
+  [
+   "dayaheadconfidence90",
+   "double",
+   "Day-ahead 6PM P90"
+  ],
+  [
+   "weekaheadforecast",
+   "double",
+   "Week-ahead forecast"
+  ],
+  [
+   "weekaheadconfidence10",
+   "double",
+   "Week-ahead P10"
+  ],
+  [
+   "weekaheadconfidence90",
+   "double",
+   "Week-ahead P90"
+  ],
+  [
+   "monitoredcapacity",
+   "double",
+   "Monitored capacity"
+  ],
+  [
+   "loadfactor",
+   "double",
+   "Load factor"
+  ]
+ ],
+ "ods032_title": "Photovoltaic power production estimation and forecast on Belgian grid (Historical) - data up to 25/10/2026",
+ "sample_records_keys_example": [
+  {
+   "datetime": "2026-10-25T14:00:00+00:00",
+   "resolutioncode": "PT15M",
+   "region": "Hainaut",
+   "measured": 198.574,
+   "mostrecentforecast": 264.153,
+   "mostrecentconfidence10": 76.866,
+   "mostrecentconfidence90": 377.667,
+   "dayahead11hforecast": 288.342,
+   "dayahead11hconfidence10": 132.969,
+   "dayahead11hconfidence90": 396.823,
+   "dayaheadforecast": 287.266,
+   "dayaheadconfidence10": 143.58,
+   "dayaheadconfidence90": 398.741,
+   "weekaheadforecast": 241.809,
+   "weekaheadconfidence10": 9.372,
+   "weekaheadconfidence90": 369.995,
+   "monitoredcapacity": 1058.257,
+   "loadfactor": 18.764
+  },
+  {
+   "datetime": "2026-10-25T14:00:00+00:00",
+   "resolutioncode": "PT15M",
+   "region": "Liège",
+   "measured": 170.917,
+   "mostrecentforecast": 187.61,
+   "mostrecentconfidence10": 121.967,
+   "mostrecentconfidence90": 259.255,
+   "dayahead11hforecast": 194.066,
+   "dayahead11hconfidence10": 105.383,
+   "dayahead11hconfidence90": 265.396,
+   "dayaheadforecast": 196.473,
+   "dayaheadconfidence10": 101.911,
+   "dayaheadconfidence90": 274.236,
+   "weekaheadforecast": 152.206,
+   "weekaheadconfidence10": 40.775,
+   "weekaheadconfidence90": 252.434,
+   "monitoredcapacity": 854.138,
+   "loadfactor": 20.01
+  }
+ ],
+ "distinct_regions_sample": [
+  "Antwerp",
+  "Belgium",
+  "Brussels",
+  "East-Flanders",
+  "Flanders",
+  "Flemish-Brabant",
+  "Hainaut",
+  "Limburg",
+  "Liège",
+  "Luxembourg",
+  "Namur",
+  "Wallonia",
+  "Walloon-Brabant",
+  "West-Flanders"
+ ]
+}

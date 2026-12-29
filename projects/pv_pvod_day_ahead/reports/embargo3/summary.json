@@ -88,7 +88,7 @@
   ],
   "reason": "Use t-24 h measured power which is not observed for most daytime targets at the D-1 08:00 BJT business use time; never cite as valid results."
  },
- "ci_note": "Point metrics above are from the existing run summary; 95% bootstrap CI values are reported in docs/pv_forecast_cn.md and in bootstrap_nrmse.csv after running pvod_forecast.py.",
+ "ci_note": "Point metrics above are from the existing run summary; 95% bootstrap CI values are reported in projects/pv_pvod_day_ahead/report_cn.md and in bootstrap_nrmse.csv after running pvod_forecast.py.",
  "sample_filter_note": "Daytime rows use cosz > cos(85 deg); the historical sample frame also requires non-null t-24 h lag solely for frame consistency and never as a model input for valid models.",
  "limitation": "Conservative sensitivity protocol with a 72 h (3-day) training buffer before month start (83 folds). NWP initialization lead (28-51.75 h from block alignment; official window +28 to +54 h) is reconstructed from Supplementary Note 2 of the 2026 follow-up paper, not an official per-row issue timestamp. Exploratory, not pre-registered."
 }

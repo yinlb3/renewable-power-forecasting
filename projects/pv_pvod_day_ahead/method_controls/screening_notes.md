@@ -1,6 +1,6 @@
 # PVOD 高引方法与领域基线候选筛选（2026-12-22，含方向调整）
 
-配套表：`method_register.csv`（17 条；由同目录 `build_register.py`
+配套表：`method_register.csv`（当前 20 条；由同目录 `build_register.py`
 一键生成，本地生成后按 `.gitignore` 白名单可提交入库）。
 执行方案与规则：`projects/pv_pvod_day_ahead/report_cn.md` 第 3 节（旧版复现方案已并入）。
 
@@ -10,9 +10,10 @@
    领域会议论文中提出的方法才是 domain baseline；通用 ML 与通用时序模型
    （XGBoost、Random Forest、DLinear、PatchTST、TimesNet 等）一律只作
    **方法对照（method control）**，不得计入领域基线名额。
-2. **现状（2026-12-23 更新）**：AnEn 已完成 PVOD 统一协议适配
-   （14.34%，95% CI 13.88–14.83）；物理模型链只有简化适配版
-   （19.05%，非原论文完整复现）；Larson 2016 全文已归档待实现。详见
+2. **现状（2026-12-23 起，2026-12-29 同步 Larson 状态）**：AnEn 已完成
+   PVOD 统一协议适配（14.34%，95% CI 13.88–14.83）；Larson 2016 单站
+   NWP-GHI OLS 适配已完成（14.24%，95% CI 13.81–14.68）；物理模型链只有
+   简化适配版（19.05%，非原论文完整复现）。详见
    本文件末尾“执行结果与复核记录”。此前流程按通用模型引用数排
    `first_wave`（PatchTST/TimesNet/TimeMixer）并把 PVOD 领域应用论文排在
    「不挤掉当前工作」之后，导致通用模型挤占了领域基线位置。该执行顺序
@@ -113,8 +114,9 @@ PVOD 入口。**这三者都是通用时序模型，不是光伏领域论文基�
   只跑 S-1 是因为 S-2 在论文 Table 1 为 station04 而仓库 `S-2.csv` 为
   station01，冲突未解决）。产物说明见同目录 `patchtst/README.md`。
 - XGBoost、Random Forest：`reproduced_unified`（87 折
-  business_day_ahead，nRMSE 14.06/13.84，1 个种子，未满足方案 3 seeds
-  要求），属方法对照，结果汇总在 `projects/pv_pvod_day_ahead/report_cn.md` 第三部分。
+  business_day_ahead，nRMSE 14.06/13.84 为当时 1 seed 历史记录），属方法
+  对照；当前 3 seeds 均值结果（XGBoost 14.07%、RF 13.77%）汇总在
+  `projects/pv_pvod_day_ahead/report_cn.md` 4.4 节。
 - DLinear 外生适配：`reproduced_unified`（nRMSE 16.74%，n=104,467 白天
   样本；非原单变量设置，属方法对照适配版）。
 - 探索性后验测试（非领域基线、非确认改进）：`lgbm_full_p48`（12.876%，
@@ -126,8 +128,9 @@ PVOD 入口。**这三者都是通用时序模型，不是光伏领域论文基�
   解释器路径）：`.txt` 输入零第三方依赖；`.pdf` 输入需当前环境装有
   `pypdf`（声明在 `requirements.txt`）。抽取全文文本只在本地 `projects/pv_pvod_day_ahead/literature/text/`
   （不入 Git），优先对已抽取的 `.txt` 用 `outline` 和 `find`。
-- CPU 与线程规范：最多 8 CPU 线程、禁用 CUDA。任何深度模型正式跑之前
-  先做单站 1 epoch smoke 记录耗时与依赖，再决定是否可行。
+- CPU 与线程规范（**2026-12-22 历史约束，现已废止**：现行规则允许全 CPU
+  并行与 GPU 训练，见 `AGENTS.md`）：当时记录为最多 8 CPU 线程、禁用 CUDA；
+  深度模型正式跑之前先做单站 1 epoch smoke 记录耗时与依赖的做法仍建议保留。
 - 引用数不是质量分；不能确认无泄漏的随机 7:1:2 切分不用于主比较。
 
 ### 参考链接
@@ -202,7 +205,7 @@ Mayer & Gróf（2021）物理模型链、Larson（2016）NWP 最小二乘。
 - 根目录 `PVODdatasets_v1.0.zip`（与 `projects/pv_pvod_day_ahead/data/raw/` 副本
   sha256 相同）与 `refs.rar` 已移入本地备份；根目录不再有 PDF/zip/rar。
   `projects/pv_pvod_day_ahead/literature/index.json` 与本地 `projects/pv_pvod_day_ahead/literature/text/` 已由 paper_reader index 重建
-  （26 个 PDF）；**尚未写 `projects/pv_pvod_day_ahead/literature/reading_notes/` 摘抄**。
+  （26 个 PDF）；**截至该次归档时尚未写 `reading_notes/` 摘抄**（注：这是 12-23 归档时点状态，摘抄随后已补写，索引见 `projects/pv_pvod_day_ahead/literature/README.md`）。
 - 原文获取状态更新：Mayer & Gróf 2021、Larson 2016 全文现已归档；
   Larson 从 `blocked_full_text` 改为 `full_text_archived_pending`；
   物理链仍保留 `field_baseline_adapted_partial`（不是 32,400 链
@@ -238,3 +241,5 @@ Mayer & Gróf（2021）物理模型链、Larson（2016）NWP 最小二乘。
   用测试集调参，主表结果不因事后调参而替换。
 - 这次归档仍缺的论文原文：PMWC（10.1016/j.renene.2025.124753）、
   Bergstra & Bengio 2012（随机搜索）、Snoek et al. 2012（贝叶斯优化）。
+  （注：以上 3 篇已于 2026-12-23 二次补档收齐，见
+  `projects/pv_pvod_day_ahead/literature/README.md` 二次补档表。）

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-23
-# Modified: 2026-12-28
+# Modified: 2026-12-29
 # @author yinlb
 """CLI entry for experiment-oriented paper evidence digesting.
 
@@ -31,6 +31,7 @@ import re
 import sys
 from pathlib import Path
 
+import digest_cfg
 import digest_doc
 import digest_pick
 import digest_sec
@@ -117,7 +118,7 @@ def main() -> None:
 
     p_dig = sub.add_parser('digest', help='Build evidence digest')
     p_dig.add_argument('path', type=Path)
-    p_dig.add_argument('--profile', choices=('baseline', 'deep', 'spec'),
+    p_dig.add_argument('--profile', choices=tuple(digest_cfg.PROFILE_DIMS),
                        default='baseline')
     p_dig.add_argument('--max-chars', type=int, default=15000)
     p_dig.add_argument('--out-dir', type=Path, default=DEFAULT_CACHE,

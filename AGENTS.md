@@ -162,7 +162,8 @@ apply.
   - `report_cn.md` is its main report; `README.md` its entry guide;
     `config.yaml` its canonical configuration (explicit keys, no silent
     `.get`; paths relative to repo root).
-  - Root `.py` files: PVOD data/main/lead/plot/sensitivity scripts, MATNet
+  - Root `.py` files: PVOD data/main/lead/plot scripts (plus
+    `pvod_sensitivity.py` for withdrawn 0 h `main` outputs only), MATNet
     scripts (`matnet_baseline.py` canonical y/cap 14.98%,
     `mat_dayloss.py` mask arms, `mat_minmax.py` target min-max ablation;
     outputs under `projects/pv_pvod_day_ahead/reports/`) and the stage
@@ -255,4 +256,4 @@ python -X utf8 scripts/paper_reader.py outline <txt-or-pdf>
   models from the primary script; reran primary on 105,083 rows; excluded
   third-party snapshots; consolidated documentation.
 
-Last Updated: 2026-12-28
+Last Updated: 2026-12-29

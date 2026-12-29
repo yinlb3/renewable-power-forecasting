@@ -19,6 +19,7 @@ venv/
 .ipynb_checkpoints/
 .kimi/
 .claude/
+.workbuddy/
 
 # Local configuration overrides and local handoff notes
 config/config.*.yaml
@@ -78,6 +79,19 @@ projects/pv_pvod_day_ahead/local_src/
 projects/pv_pvod_day_ahead/literature/papers/
 projects/pv_pvod_day_ahead/literature/text/
 projects/pv_pvod_day_ahead/literature/supplementary/
+projects/llm_power_forecast/literature/papers/
+projects/llm_power_forecast/literature/text/
+projects/llm_power_forecast/*.txt
+projects/llm_power_forecast/literature/catalog/meta_cache.json
+projects/llm_power_forecast/literature/catalog/seed_catalog.json
+projects/llm_power_forecast/literature/catalog/zh_enriched.json
+projects/llm_power_forecast/literature/catalog/pdf_queue.json
+projects/llm_power_forecast/literature/catalog/discovery_r1.json
+projects/llm_power_forecast/literature/catalog/s2_discovery1.json
+projects/llm_power_forecast/literature/catalog/unpaywall_r1*.json
+projects/llm_power_forecast/literature/catalog/extra_downloads.json
+projects/llm_power_forecast/reports/
+/local_models/
 
 # Local Cross-Unet review/translation pack (copyrighted full text stays local)
 projects/pv_pvod_day_ahead/cross_unet_review_pack/

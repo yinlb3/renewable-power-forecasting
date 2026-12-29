@@ -1,6 +1,6 @@
 # PVOD 参考资料索引
 
-更新：2026-12-28。
+更新：2026-12-29。
 
 **本地目录纪律与入库边界**：
 
@@ -19,7 +19,7 @@
   阅读摘抄与原文必要短段引用 `projects/pv_pvod_day_ahead/literature/reading_notes/`、以及本文件。
 - 论文信息分三层：计划与筛选结论写入 `projects/pv_pvod_day_ahead/method_controls/screening_notes.md`；
   复现需要的细节摘抄放 `projects/pv_pvod_day_ahead/literature/reading_notes/`；原文 PDF 放 `projects/pv_pvod_day_ahead/literature/papers/`。
-  `projects/pv_pvod_day_ahead/literature/text/` 与 `projects/pv_pvod_day_ahead/literature/index.json` 只是本地的全文检索缓存和元数据。
+  `projects/pv_pvod_day_ahead/literature/text/` 是本地全文检索文本缓存（不入 Git），`projects/pv_pvod_day_ahead/literature/index.json` 是已入库的元数据索引（不含正文句子）。
 - `projects/pv_pvod_day_ahead/literature/supplementary/` 是本地补充材料目录：下载的补充材料 PDF 和
   未下完的 `.part` 残片均不入 Git（`.part` 也不作为正式引用依据）。
 - 文件命名：`<第一作者姓 首字母> et al - <年份> - <标题下划线>.pdf`。
@@ -61,7 +61,7 @@
   `Liu M et al - 2025`（CDG，*Energy and Buildings*）、`Ouyang Z et al - 2025`
   （MSTFCN，*Energy Informatics*，开放获取）。全文阅读结论与决策见
   `projects/pv_pvod_day_ahead/method_controls/screening_notes.md` 与 `projects/pv_pvod_day_ahead/report_cn.md`
-  第三部分。
+  第 4.1、4.2 节。
 - 原 `energyinformatics2025_pvod.pdf` 与 Ouyang 2025 是同一 PDF
   （sha256 相同），重复副本已归入本地历史归档（不入 Git），活动文献
   目录只保留统一命名的一份。
@@ -91,7 +91,7 @@
   `index.json` 不含正文句子，可随文献元数据一起提交，提交前核对
   `git status` 确认没有把 PDF 或 txt 加进去。
 - PVOD 数据下载来源、版本、sha256 与许可：统一见
-  `projects/pv_pvod_day_ahead/report_cn.md` 第 1 节和 `projects/pv_pvod_day_ahead/config.yaml` 中的
+  `projects/pv_pvod_day_ahead/report_cn.md` 第 2 节和 `projects/pv_pvod_day_ahead/config.yaml` 中的
   `data_source` 配置，不在本目录放数据压缩包。
 - **读后立刻写摘抄**到 `projects/pv_pvod_day_ahead/literature/reading_notes/`（每篇一个文件，命名
   `<firstauthor-year>-<slug>.md`）：记录页码或章节、图表号、原句短引或
@@ -106,7 +106,7 @@
   文本清洗与页码定位）、`digest_sec.py`（`SectionParser` 章节解析与无重
   叠分块）、`digest_pick.py`（`EvidencePicker` 维度打分与句级优选））：
   1. `digest <txt> --profile baseline|deep|spec` 按实验维度抽取带页码证
-     据片段（默认缓存到本地忽略目录 `projects/pv_pvod_day_ahead/literature/text/_digests/`，打印压缩比）。
+     据片段（默认缓存到仓库根下本地忽略目录 `cache/paper_digests/`，打印压缩比）。
      实测正文压缩至全文的 **约 7%–30%**（减少约 70%–93% 的全文输入
      字符），只把浓缩证据包交给模型阅读，**不把整篇 PDF/txt 放进上下文**；
   2. 模型阅读证据包后按实验需要写精简摘抄笔记（只收复现公式、固定参
@@ -147,8 +147,8 @@
 
 | 摘抄文件（均在 `projects/pv_pvod_day_ahead/literature/reading_notes/`） | 对应论文 | 实验角色与一句话定位 |
 |---|---|---|
-| `larson-2016-nwp-least-squares.md` | Larson 2016 `10.1016/j.renene.2016.01.039` | 非深度基线待实现：仅 NWP GHI+θz 的 OLS（`x0=1`）可迁移；Table 3 功率 RMSE 按铭牌容量归一化；原文无 `[0,cap]` 裁剪记录，统一协议按 clip 适配 |
-| `zhang-2019-anen.md` | Zhang X 2019 `10.1109/TSTE.2018.2832634` | AnEn 已跑 14.343%；核对现有代码与 Eq.1–5 一致；Table III 参数在文本层为图片（`13.5` 检索为 0），标为需人工目视 PDF p.7 复核 |
+| `larson-2016-nwp-least-squares.md` | Larson 2016 `10.1016/j.renene.2016.01.039` | 非深度基线已完成统一协议适配（14.24%，95% CI 13.81–14.68）：仅 NWP GHI+θz 的 OLS（`x0=1`）可迁移；Table 3 功率 RMSE 按铭牌容量归一化；原文无 `[0,cap]` 裁剪记录，统一协议按 clip 适配 |
+| `zhang-2019-anen.md` | Zhang X 2019 `10.1109/TSTE.2018.2832634` | AnEn 已跑 14.343%；核对现有代码与 Eq.1–5 一致；Table III 参数在文本层为图片（`13.5` 检索为 0），已于 2026-12-25 渲染 PDF p.7 目视核对为 EDAC/NAM 行一致 |
 | `mayer-2021-physical-chains.md` | Mayer 2021 `10.1016/j.apenergy.2020.116239` | 物理链适配依据：32,400 链代号全表；原文 nRMSE 分母为白天均值（非容量！）；Simple 链与最优 nRMSE 链仅差 0.5 pp，支撑不做 32,400 测试集选优 |
 | `zhang-2015-baselines-targets.md` | Zhang J 2015 `10.1016/j.solener.2015.09.047` | 基线规范：DA 基线用 NWP/物理链，15MA–4HA 用云量持续；NRMSE by capacity 口径；备用成本置信区间定义不可与 bootstrap CI 混淆 |
 | `yang-2020-verification.md` | Yang D 2020 `10.1016/j.solener.2020.04.019` | 验证规范：nRMSE（含 capacity-normalized）不可跨场景比技巧（同变率/同框内比排名可用）；推荐 RMSE skill 与“气候态+晴空持续”凸组合参考 |

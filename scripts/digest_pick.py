@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-23
-# Modified: 2026-12-23
+# Modified: 2026-12-29
 # @author yinlb
 """Dimension scoring and compact passage selection for evidence digests."""
 
@@ -25,7 +25,7 @@ def _trim_to_budget(txt: str, max_chars: int) -> str:
     if len(txt) <= max_chars:
         return txt
     part = txt[:max_chars]
-    cut = max(part.rfind('. '), part.rfind('\n'))
+    cut = max(part.rfind('. '), part.rfind('\n'), part.rfind('。'))
     if cut >= max_chars * 0.6:
         part = part[:cut + 1]
     return part.rstrip() + ' [...]'
@@ -35,10 +35,14 @@ def _overlap_ratio(a: digest_sec.Chunk, b: digest_sec.Chunk) -> float:
     """Estimate redundancy by word-5-gram set overlap."""
     def grams(s: str) -> set[str]:
         toks = re.findall(r'[a-z0-9]+', s.lower())
-        return {
+        out = {
             ' '.join(toks[i:i + 5])
             for i in range(max(0, len(toks) - 4))
         }
+        cjk = ''.join(re.findall(r'[\u4e00-\u9fff]', s))
+        if len(cjk) >= 6:
+            out.update(cjk[i:i + 4] for i in range(len(cjk) - 3))
+        return out
     ga, gb = grams(a.text), grams(b.text)
     if not ga or not gb:
         return 0.0
@@ -107,7 +111,9 @@ class EvidencePicker:
         )
         doi = dois[0].rstrip('.,;)') if dois else 'unknown'
         full_chars = doc.full_chars()
-        approx_full_tok = int(full_chars / 4)
+        full_text = doc.text()
+        cjk_n = sum('\u4e00' <= ch <= '\u9fff' for ch in full_text)
+        approx_full_tok = cjk_n + int((full_chars - cjk_n) / 4)
 
         lines: list[str] = list()
         lines.append(f'# Digest: {path.name}')
@@ -165,11 +171,14 @@ class EvidencePicker:
                 lines.append('[No strong passage matched; use read or find.]')
 
         body = '\n'.join(lines) + '\n'
+        body_cjk = sum('\u4e00' <= ch <= '\u9fff' for ch in body)
+        approx_out_tok = body_cjk + int((len(body) - body_cjk) / 4)
+        tok_ratio = approx_out_tok / max(approx_full_tok, 1) * 100
         ratio = len(body) / max(full_chars, 1) * 100
         header_note = (
             f'# Compression: {full_chars} body chars (~{approx_full_tok} tok)'
-            f' -> {len(body)} digest chars (~{int(len(body) / 4)} tok, '
-            f'{ratio:.1f}%)\n'
+            f' -> {len(body)} digest chars (~{approx_out_tok} tok, '
+            f'{tok_ratio:.1f}% tok, {ratio:.1f}% chars)\n'
         )
         out = header_note + body
         if out_dir is not None:
@@ -213,14 +222,15 @@ class EvidencePicker:
             score += 1.0
         sname = ch.sec_label.lower()
         intro = any(k in sname for k in (
-            'introduction', 'previous work', 'related work',
-        )) and 'method' not in sname
+            'introduction', 'previous work', 'related work', '引言', '绪论',
+        )) and not any(mk in sname for mk in ('method', '方法'))
         if intro:
             score *= 0.55
         elif any(k in sname for k in (
             'method', 'data', 'model', 'experiment', 'result',
             'conclusion', 'discussion', 'appendix', 'implement',
-            'training', 'availability',
+            'training', 'availability', '模型', '方法', '数据', '算例',
+            '结果', '结论', '实验', '注意力',
         )):
             score *= 1.2
         return score
@@ -239,7 +249,8 @@ class EvidencePicker:
             joiner = '\n'
         else:
             flat = re.sub(r'\s+', ' ', ch.text).strip()
-            units = re.split(r'(?<=[.!?])\s+', flat)
+            units = re.split(r'(?<=[.!?。！？])\s*', flat)
+            units = [u for u in units if u]
             joiner = ' '
 
         unit_scores = list()

@@ -1,6 +1,6 @@
 # 项目出发点与日前光伏主协议报告
 
-更新：2026-12-28（阶段脚本归位案例目录、AnEn 参数核对收口与目标缩放消融补记）
+更新：2026-12-29（子项目自包含目录迁移收口、交叉引用与训练门槛表述勘误）
 
 > 本文件只记录我们项目自身的出发点、研究原则、主协议结果与主线稳健性检验。
 > 关于 Cross-Unet（NC 2026）论文外部核查的独立内容不放在这里（不在本报告中引用）。
@@ -250,7 +250,7 @@
 
 ### 5.1 72 h 训练 embargo 敏感性（2026-12-24 完成）
 
-- **为什么行数是 98,846 而不是 105,083**：72 h embargo 把训练截止推到月首 −72 h，使最早期 **2018-08 的 4 个站折**训练天数不足 `min_train_days`（31 天）门槛而不满足成折条件，因此为 **83 折、98,846 行**（286 目标日口径随此折集合）。该 98,846 行 **100% 属于主协议 105,083 行**（零外部样本混入），与旧框 `embargo3`（83 折 / 98,263 行）相比多出的 583 行正是去掉 `persist` 过滤新增的合法白天样本。
+- **为什么行数是 98,846 而不是 105,083**：72 h embargo 把训练截止推到月首 −72 h，使最早期 **2018-08 的 4 个站折**训练天数低于 `min_train_days` 参数门槛（`config.yaml` 中为 30 天；72 h 协议实际成折最小训练天数为 33 天），不满足成折条件，因此为 **83 折、98,846 行**（286 目标日口径随此折集合）。该 98,846 行 **100% 属于主协议 105,083 行**（零外部样本混入），与旧框 `embargo3`（83 折 / 98,263 行）相比多出的 583 行正是去掉 `persist` 过滤新增的合法白天样本。
 - **必须与同子集对比，不能拿 98,846 行的 12.48% 直接比 105,083 行的 12.93%**（后者含早期 2018-08 难预测月份，直接比会产生虚假「变好」）。
 
 同一 98,846 行共同样本上的独立重算结果（parquet 与 `metrics_overall.csv` 差 0.0）：
@@ -305,7 +305,7 @@
 - 72 h 敏感性：`python -X utf8 projects/pv_pvod_day_ahead/pvod_forecast.py --tag embargo3_n105083 --embargo-hours 72`
 - 提前量分析：`python -X utf8 projects/pv_pvod_day_ahead/pvod_lead.py --tags business_day_ahead,embargo3_n105083`
 - 仓库自检：`python -X utf8 scripts/repo_check.py`
-- 三阶段流水线新增分析/实验脚本（均在仓库根目录、已激活的项目 Python 环境（`>=3.13,<3.14`）中运行；各脚本对输出目录有**存在即拒绝覆盖**保护，重跑请传新 `--out-dir` 或新 `--tag`）：
+- 三阶段流水线新增分析/实验脚本（脚本均位于 `projects/pv_pvod_day_ahead/`，以下命令在仓库根目录、已激活的项目 Python 环境（`>=3.13,<3.14`）中运行；各脚本对输出目录有**存在即拒绝覆盖**保护，重跑请传新 `--out-dir` 或新 `--tag`）：
   - 基线整理与外生分层诊断：`python -X utf8 projects/pv_pvod_day_ahead/bl_diag.py --out-dir projects/pv_pvod_day_ahead/reports/<新目录>`
   - SOTA 汇总与同子集检验：`python -X utf8 projects/pv_pvod_day_ahead/sota_eval.py --out-dir <新目录>`、`python -X utf8 projects/pv_pvod_day_ahead/sota_sub.py --out-dir <新目录>`；MATNet 原版全量：`python -X utf8 projects/pv_pvod_day_ahead/matnet_baseline.py --out-dir <新目录>`（需本地有 `projects/pv_pvod_day_ahead/local_src/MATNet_src/model_core.py` 与基础 parquet）
   - MATNet 白天掩码干预两臂：`python -X utf8 projects/pv_pvod_day_ahead/mat_dayloss.py --mask-mode train_only --out-dir <新目录>`（或 `train_and_val`），跨臂对比：`python -X utf8 projects/pv_pvod_day_ahead/dayloss_eval.py --out-dir <新目录>`

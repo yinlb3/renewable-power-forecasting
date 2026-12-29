@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-23
-# Modified: 2026-12-23
+# Modified: 2026-12-29
 # @author yinlb
 """Configuration tables and regex rules for paper evidence digesting."""
 
@@ -10,7 +10,9 @@ import re
 
 PAGE_SPLIT = re.compile(r'===== PAGE (\d+) =====')
 NUM_HEAD = re.compile(r'^(\d{1,2}(?:\.\d{1,2}){0,2})\.?\s+([^\n]{2,88})$')
-REF_HEAD = re.compile(r'^\s*(References|REFERENCES|Bibliography)\s*$')
+REF_HEAD = re.compile(
+    r'^\s*(References|REFERENCES|Bibliography|参考文献)\s*[:：]?\s*$'
+)
 APP_HEAD = re.compile(r'^\s*(Appendix\s*[A-Z0-9]?|Appendices)\b.*$')
 ROMAN_HEAD = re.compile(r'^([IVX]{1,5})\.\s+(.{2,65})$')
 ALPHA_HEAD = re.compile(r'^([A-H])\.[ \t]+([A-Z][^\n]{1,52})$')
@@ -40,6 +42,16 @@ PLAIN_HEADS = (
     'data pre-processing', 'data preprocessing', 'hyperparameters',
     'limitations', 'supplementary information', 'acknowledgements',
     'acknowledgments', 'appendix',
+)
+
+ZH_PLAIN_HEADS = frozenset({
+    '摘要', '关键词', '关键字', '引言', '绪论', '结论', '结语', '总结与展望',
+})
+
+ZH_NOISE_LINE = re.compile(
+    r'^\s*(?:第\s*\d+\s*[卷期]|中国电力|ELECTRIC\s+POWER|'
+    r'Vol\.\s*\d+,\s*No\.\s*\d+|20\d{2}\s*年\s*\d{1,2}\s*月|'
+    r'[A-Z][a-z]{2}\.\s*20\d{2}|.{2,8}等\s*[:：]\s*.{6,50})\s*$'
 )
 
 MONTHS = (
@@ -289,6 +301,73 @@ DIMENSIONS: dict[str, dict[str, list[tuple[str, float]]]] = {
             (r'\btarget value\w*\b', 3.0),
         ],
     },
+    'zh_llm': {
+        'task_data': [
+            (r'数据集|公开数据|实测数据|站点|风电场|光伏电站', 2.5),
+            (r'装机容量|额定容量|装机', 3.0),
+            (r'分辨率|采样间隔|\d+\s*min|分钟级|小时级|逐小时', 2.5),
+            (r'训练集|验证集|测试集|训练样本|测试样本', 3.0),
+            (r'时间顺序|随机划分|交叉验证|比例|切分', 2.0),
+            (r'缺失|插补|归一化|标准化|标幺', 2.5),
+            (r'20\d{2}\s*[-—年/]', 1.5),
+        ],
+        'input_covariates': [
+            (r'气象协变量|协变量|气象因素|气象特征', 3.0),
+            (r'辐照度|辐射|云量|温度|湿度|风速|气压', 2.0),
+            (r'数值天气预报|NWP|天气预报', 3.0),
+            (r'历史功率|历史出力|滞后|前一时刻', 2.5),
+            (r'预测日|目标日|日前|超短期|短期', 2.0),
+        ],
+        'llm_arch': [
+            (r'大语言模型|大模型|LLM|LLMs', 2.5),
+            (r'Time-LLM|GPT|Llama|Mistral|BERT', 3.0),
+            (r'重编程|reprogramming|提示词|提示|prompt', 3.0),
+            (r'冻结|微调|LoRA|参数高效|骨干网络|预训练', 2.5),
+            (r'分词|补丁|Patch|patch|嵌入|词向量', 2.0),
+            (r'交叉注意力|自注意力|多头注意力|注意力机制', 2.5),
+        ],
+        'method_formula': [
+            (r'式\s*[（(]?\d+[)）]?|公式', 2.5),
+            (r'定义为|表示为|计算公式|映射为|投影', 2.5),
+            (r'损失函数|目标函数|优化目标|误差函数', 3.0),
+            (r'权重矩阵|可学习参数|查询|键|值向量', 2.0),
+            (r'输入嵌入|输出层|全连接|线性层', 2.0),
+        ],
+        'train_hyper': [
+            (r'超参数|参数设置|参数选取', 3.0),
+            (r'学习率|批大小|batch|迭代次数|轮次|epoch', 3.0),
+            (r'Adam|AdamW|优化器|早停', 2.5),
+            (r'GPU|CPU|显存|显卡|PyTorch', 2.5),
+            (r'窗口长度|滑动距离|步长|隐藏层|维度', 2.0),
+        ],
+        'baselines_metrics': [
+            (r'基线|对比模型|基准模型', 3.0),
+            (r'Transformer|LSTM|GRU|Informer|PatchTST|DLinear', 2.0),
+            (r'RMSE|MAE|MAPE|nRMSE|均方根误差|平均绝对误差', 2.5),
+            (r'评价指标|考核指标|准确率|合格率|决定系数', 2.5),
+            (r'DM\s*检验|统计检验|置信区间|p\s*值', 3.0),
+        ],
+        'main_results': [
+            (r'表\s*\d+|图\s*\d+', 1.5),
+            (r'降低|下降|减少|减小', 2.0),
+            (r'提高|提升|优于|改进', 2.0),
+            (r'\d+\.\d+\s*%', 2.0),
+            (r'显著|最优|最佳', 1.5),
+        ],
+        'ablation_robust': [
+            (r'消融|消融实验|模块有效性', 3.5),
+            (r'零样本|迁移|跨站点|跨季节', 2.5),
+            (r'场景|极端|寒潮|高温|阴雨|晴天', 2.0),
+            (r'敏感性|可解释|权重分布', 2.5),
+            (r'鲁棒|抗噪|噪声', 2.0),
+        ],
+        'limitations_future': [
+            (r'局限|不足|缺点|缺陷', 3.0),
+            (r'未来|展望|后续研究|进一步研究', 2.5),
+            (r'尚未|未能|有待|仍需|还需', 2.5),
+            (r'仅考虑|只考虑|忽略了|未考虑', 2.5),
+        ],
+    },
 }
 
 PROFILE_DIMS = {name: tuple(spec) for name, spec in DIMENSIONS.items()}
@@ -304,4 +383,7 @@ DIM_TOP_K = {
     'code_repo': 3, 'baseline_def': 3, 'skill_formula': 3,
     'metric_norm': 3, 'uncertainty_stat': 3, 'cv_validity': 4,
     'recommendations': 3, 'main_numbers': 3,
+    'task_data': 4, 'input_covariates': 4, 'llm_arch': 5,
+    'method_formula': 5, 'train_hyper': 4, 'baselines_metrics': 4,
+    'ablation_robust': 4, 'limitations_future': 3,
 }
