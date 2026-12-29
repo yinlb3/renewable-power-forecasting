@@ -23,7 +23,7 @@
 | 子项目路径 | 课题与当前状态 |
 |---|---|
 | `projects/pv_pvod_day_ahead/` | PVOD v5 日前光伏功率预测；主协议 `business_day_ahead` 已完成（主报告 `report_cn.md`） |
-| `projects/llm_power_forecast/` | 「基于大语言模型的新能源功率预测技术」；目前仅做文献筛选，尚未启动大模型实验 |
+| `projects/llm_short_term_pv/` | 基于大语言模型的短期光伏功率预测（Qwen3.5）；实验前代码与本地测试已就绪，尚未启动正式大模型实验 |
 
 ## 当前主结果（`projects/pv_pvod_day_ahead`）
 

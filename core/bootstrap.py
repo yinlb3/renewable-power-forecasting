@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-24
-# Modified: 2026-12-24
+# Modified: 2026-12-29
 # @author yinlb
 """Paired target-day cluster bootstrap for nRMSE and model contrasts."""
 
@@ -16,6 +16,7 @@ def paired_bootstrap(
     seed: int,
     models: list[str],
     bases: list[str] | None = None,
+    include_rel: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Paired target-day cluster bootstrap for nRMSE and contrasts.
 
@@ -63,11 +64,17 @@ def paired_bootstrap(
             if model == base:
                 continue
             diff = boot_nrmse[:, i] - boot_nrmse[:, bi]
-            contrast_rows.append({
+            row = {
                 'contrast': f'{model} minus {base}',
                 'diff_pp': float(np.mean(diff)),
                 'ci_low_pp': float(np.percentile(diff, 2.5)),
                 'ci_high_pp': float(np.percentile(diff, 97.5)),
                 'prob_better': float(np.mean(diff < 0.0)),
-            })
+            }
+            if include_rel:
+                rel = diff / np.maximum(boot_nrmse[:, bi], 1e-12) * 100.0
+                row['rel_change_pct'] = float(np.mean(rel))
+                row['rel_ci_low_pct'] = float(np.percentile(rel, 2.5))
+                row['rel_ci_high_pct'] = float(np.percentile(rel, 97.5))
+            contrast_rows.append(row)
     return pd.DataFrame(ci_rows), pd.DataFrame(contrast_rows)

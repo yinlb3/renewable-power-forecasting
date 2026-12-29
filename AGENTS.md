@@ -14,9 +14,10 @@ apply.
 - Scope: public-data renewable power forecasting for the generation side.
   The current mainline is short-term/day-ahead; ultra-short-term will be an
   independent subproject and protocol later. Wind and PV share the
-  repository but never share protocols or result tables. LLM-based power
-  forecasting is a planned next research direction (literature screening
-  only so far; no LLM experiments launched or authorized).
+  repository but never share protocols or result tables. LLM-based short-term
+  PV power forecasting lives in `projects/llm_short_term_pv/` (experiment-prep
+  code prepared and verified on local/synthetic tests; formal LLM experiments
+  not yet launched).
 - **PVOD v5 is the temporary dataset for the current stage, not the
   permanent scope of the repository.** Later cases may use other public
   datasets (PVDAQ, SOLETE, DKASC, ...); observational-only data need
@@ -187,10 +188,13 @@ apply.
     `literature/text/`, `literature/supplementary/`, and
     `cross_unet_review_pack/` (publisher review dossier plus local helper
     scripts in its `scripts/` subdir; never commit any of these).
-- `projects/llm_power_forecast/`: self-contained subproject folder for
-  "基于大语言模型的新能源功率预测技术" (LLM-based renewable power
-  forecasting). Has a tracked `README.md`; its `.xlsx` literature screening
-  workbook sits directly inside it and stays local-only (Git-ignored).
+- `projects/llm_short_term_pv/`: self-contained subproject folder for
+  LLM-based short-term PV power forecasting (Qwen3.5-4B routes A/B/C, PVOD v5
+  aligned business NWP windows, 7d inference horizon capability). Holds
+  `README.md`, `research_plan_cn.md` (single Chinese blueprint), `config.yaml`,
+  `run_exp.py`, `extract_feat.py`, `run_demo.py` and `src/`; experiment-preparation
+  code and synthetic/local-slice tests verified, formal LLM experiments not
+  launched. `.xlsx` workbook and PDFs remain local-only (Git-ignored).
 - Third-party dataset compliance: DKASC custom export form has reCAPTCHA and
   a 5,000-cell redistribution cap; SOLETE Figshare returned HTTP 403 to
   scripts (user browser download needed). Never bypass captcha/403 or commit

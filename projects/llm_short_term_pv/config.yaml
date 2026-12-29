@@ -1,0 +1,183 @@
+# Canonical explicit configuration (all keys explicit, no silent defaults).
+seed: 20261222
+
+paths:
+  pvod_parquet: 'projects/pv_pvod_day_ahead/data/pvod_15min.parquet'
+  pvod_metadata: 'projects/pv_pvod_day_ahead/data/raw/PVOD_v1.0/metadata.csv'
+  external_nwp_parquet: ''
+  report_root: 'projects/llm_short_term_pv/reports'
+
+data:
+  freq_minutes: 15
+  utc_offset_hours: 8
+  zenith_daytime_deg: 85.0
+  max_stations: 0
+  min_daytime_points: 10
+  nwp_columns:
+    - 'nwp_globalirrad'
+    - 'nwp_directirrad'
+    - 'nwp_temperature'
+    - 'nwp_humidity'
+    - 'nwp_windspeed'
+    - 'nwp_winddirection'
+    - 'nwp_pressure'
+  cov_scales:
+    - 1000.0
+    - 1000.0
+    - 1000.0
+    - 100.0
+    - 20.0
+    - 360.0
+    - 1000.0
+  include_history_power: false
+  history_days: 4
+
+protocol:
+  steps_per_day: 96
+
+split:
+  mode: 'per_station'
+  pos1: 0.7
+  pos2: 0.8
+  embargo_steps: 96
+  window_days: 7
+  window_stride_days: 1
+  task_family: 'short_term_pv'
+  horizon_type: 'day_ahead'
+
+strategy:
+  train_mode: 'joint_7d'
+  infer_horizon_hours: 168
+  autoregressive_power_feedback: false
+  lead_conditioning: 'feature'
+  full_horizon_nwp_source: 'pvod_window_stack'
+  run_day_offset_days: 2
+  runs_per_day: 1
+
+features:
+  scaling_mode: 'physical_unit'
+  solar_constant: 1361.0
+  use_poa_features: true
+  use_solar_features: true
+
+target:
+  space: 'unit'
+  u_max: 1.05
+  clip_zero: true
+  loss_daytime_only: true
+
+site:
+  use_local_features: true
+  use_poa: true
+  use_profile: true
+  surface_azimuth_deg: 180.0
+  albedo: 0.2
+  noct_c: 45.0
+  noct_ref_c: 20.0
+  noct_ref_wm2: 800.0
+  profile_quantile: 0.95
+  inject_mode: 'film'
+
+prompt:
+  kind: 'adaptive'
+  use_site_context: true
+  static_text: '日前与短期光伏预测：结合目标气象预报趋势与天气情景判断出力，避免单纯沿用历史惯性。'
+  dynamic_template: >-
+    情景：{regime}；辐照水平{rad_level:.2f}，波动{var_ratio:.2f}，
+    爬坡{ramp_ratio:.2f}。结合气象预报连续变化判断光伏出力水平与趋势。
+  site_context_template: >-
+    场站背景：北纬{lat:.2f}度、东经{lon:.2f}度，装机{cap_mw:.1f}兆瓦，
+    组件朝南、倾角{tilt:.0f}度，容配比{dc_ac_ratio:.2f}。
+  regime_phrases:
+    overcast_low_irradiance: '阴天弱辐照情景，出力受云量压制且上限偏低'
+    fluctuating_cloud_ramp: '云量变化剧烈情景，出力波动与快速爬坡风险高'
+    stable_high_irradiance: '晴朗稳定高辐照情景，出力接近晴空包络且平滑'
+    moderate_mixed_irradiance: '中等辐照多云交替情景，需关注间歇性云量遮挡'
+  thresholds:
+    rad_high: 0.7
+    rad_low: 0.25
+    var_high: 0.3
+    ramp_high: 0.12
+  max_text_tokens: 128
+
+model:
+  llm_mode: 'cache'
+  num_encoder_type: 'patch_attn'
+  d_model: 64
+  n_heads: 4
+  n_layers: 2
+  dropout: 0.1
+  context_patch_len: 24
+  context_patch_stride: 24
+  gate_init: 0.0
+  model_name_or_path: 'Qwen/Qwen3.5-4B'
+  quant_bits: 16
+  gradient_checkpointing: true
+  soft_prompt_tokens: 8
+  lora_rank: 8
+  lora_alpha: 16.0
+  lora_dropout: 0.0
+  lora_target_substrings:
+    - 'q_proj'
+    - 'k_proj'
+    - 'v_proj'
+    - 'in_proj_qkv'
+  cache_npz_path: ''
+  allow_toy_backbone: false
+  toy_vocab_size: 512
+  toy_hidden_dim: 64
+  toy_layers: 2
+
+training:
+  device: 'cuda'
+  seeds:
+    - 20261222
+    - 20261223
+    - 20261224
+  batch_size: 8
+  eval_batch_size: 32
+  epochs: 30
+  patience: 6
+  learning_rate: 0.0003
+  weight_decay: 0.00001
+  amp: false
+  num_workers: 0
+  clip_grad_norm: 1.0
+
+metrics:
+  n_boot: 2000
+  boot_seed: 20261222
+  dm_lag: 7
+  cs_strata_edges:
+    - 0.0
+    - 0.4
+    - 0.75
+    - 2.0
+
+experiments:
+  exp1:
+    models:
+      - 'patchtst'
+      - 'cross_var'
+      - 'time_llm'
+      - 'ours'
+  exp2:
+    ablations:
+      - 'static_prompt'
+      - 'no_site'
+      - 'no_llm'
+      - 'concat_fusion'
+  exp3:
+    modes:
+      - 'cache'
+      - 'hf_frozen'
+      - 'hf_lora'
+
+extract:
+  embeddings_url: 'http://127.0.0.1:8080/v1/embeddings'
+  model_name: 'qwen35-4b-q5'
+  request_timeout_s: 60
+  http_batch_size: 8
+  request_sleep_s: 0.1
+  max_text_chars: 800
+  mock_dim: 256
