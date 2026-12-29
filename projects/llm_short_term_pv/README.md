@@ -29,9 +29,19 @@ switches). Non-deep-learning models are excluded from comparisons.
     zero-init gate gradients, extractor CLI + cache lookup, external per-run
     NWP branch, all-experiment runner demo, optional tiny real Qwen3.5 test).
     Use `--lint-only` to run static checks without creating any files.
-  - [fetch_model.py](fetch_model.py): pure-stdlib Hugging Face `.safetensors` +
-    config downloader (resumable `.part` + SHA-256, never overwrites, circuit
-    breaker on 401/403/404/429).
+  - [fetch_model.py](fetch_model.py): Hugging Face weight/config downloader
+    using native `curl.exe` (`--progress-bar -L -C -` live bar, `.part` resume,
+    stall-speed abort) plus stdlib metadata and hash checks. Uses official
+    `https://huggingface.co` by default; `--mirror hf-mirror` (or mirror URL)
+    prefers that mirror with official fallback, and `--endpoint` overrides.
+    Downloads `.safetensors` and config/tokenizer files only by default (no
+    GGUF); `--gguf-only` downloads only `.gguf`, while `--include-gguf`,
+    `--pattern` and `--exclude` filter weights. Pre-download HTTP HEAD checks
+    skip verified-complete files, resume partial `.part` files and rename
+    full-size `.part` after hash check; failed checks leave existing files
+    untouched (never overwrites or deletes). Stops immediately on HTTP
+    401/403/429; `--preset-qwen35-4b` uses a fixed 11-file list with no API
+    listing call.
   - [gguf_meta.py](gguf_meta.py): read-only GGUF header inspector (reads only
     the first 32 MiB header block to check layers, KV heads and context length).
   - Reusable OOP modules in `src/` (`config`, `utils`, `site`, `datasets`,
@@ -92,8 +102,14 @@ python -X utf8 projects/llm_short_term_pv/run_exp.py --exp 1,4 --run-dir project
 Downloading HF safetensors weights for routes B/C on a user machine:
 
 ```bash
+# Official endpoint by default; add --mirror hf-mirror for the mirror
 python -X utf8 projects/llm_short_term_pv/fetch_model.py --repo Qwen/Qwen3.5-4B \
     --out-dir D:/models/Qwen3.5-4B --max-retries 10
+
+# Separate GGUF download (only .gguf, filtered by quantization tag):
+python -X utf8 projects/llm_short_term_pv/fetch_model.py --repo <gguf_repo> \
+    --mirror hf-mirror --gguf-only --pattern "*Q4_K_M*" \
+    --out-dir D:/models/qwen-gguf
 ```
 
 ## Environment notes
