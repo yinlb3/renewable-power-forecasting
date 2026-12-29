@@ -84,6 +84,8 @@ def main() -> int:
                 'batch_size': 4, 'eval_batch_size': 8,
             },
             'metrics': {'n_boot': 50},
+            'experiments': {'artifacts': {'reuse': False}},
+            'estimates': {'enabled': False},
         })
         b = make_demo_bundle(demo_cfg, n_days=36, n_stations=2)
         runner = ExperimentRunner(demo_cfg, bundle=b, allow_demo_toy=True)

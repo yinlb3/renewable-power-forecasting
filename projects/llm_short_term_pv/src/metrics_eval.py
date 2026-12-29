@@ -81,10 +81,14 @@ def compute_overall(merged: pd.DataFrame, models: list[str],
     bases = [m for m in present if m != primary][:1]
     if not bases:
         bases = present[:1]
-    ci_df, con_df = cb.paired_bootstrap(
-        merged, int(cfg['metrics']['n_boot']), int(cfg['metrics']['boot_seed']),
-        present, bases=bases, include_rel=True,
-    )
+    n_boot = int(cfg['metrics']['n_boot'])
+    if n_boot > 0:
+        ci_df, con_df = cb.paired_bootstrap(
+            merged, n_boot, int(cfg['metrics']['boot_seed']),
+            present, bases=bases, include_rel=True,
+        )
+    else:
+        ci_df, con_df = pd.DataFrame(), pd.DataFrame()
     dm_rows = []
     if primary in present:
         for m in present:

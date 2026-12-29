@@ -397,7 +397,11 @@ def _test_runner_demo(cfg: dict) -> None:
             'patience': 1, 'batch_size': 4, 'eval_batch_size': 8
         },
         'metrics': {'n_boot': 30},
-        'experiments': {'exp1': {'models': ['patchtst', 'cross_var', 'ours']}},
+        'experiments': {
+            'exp1': {'models': ['patchtst', 'cross_var', 'ours']},
+            'artifacts': {'reuse': False},
+        },
+        'estimates': {'enabled': False},
     })
     b = make_demo_bundle(dc, n_days=28, n_stations=2)
     tmp = fresh_tmp_dir('llm_runner_test_')

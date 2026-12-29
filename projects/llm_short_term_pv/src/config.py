@@ -13,6 +13,7 @@ import yaml
 _REQUIRED = (
     'paths', 'data', 'protocol', 'split', 'strategy', 'features', 'target',
     'site', 'prompt', 'model', 'training', 'metrics', 'experiments', 'extract',
+    'estimates',
 )
 _REGIMES = (
     'overcast_low_irradiance', 'fluctuating_cloud_ramp',
@@ -109,6 +110,8 @@ def validate_config(cfg: dict) -> None:
     pr = cfg['prompt']
     if pr['kind'] not in ('adaptive', 'static'):
         raise ValueError(f"Invalid prompt.kind: {pr['kind']}")
+    if pr['control'] not in ('none', 'shuffled'):
+        raise ValueError(f"Invalid prompt.control: {pr['control']}")
     if not isinstance(pr['static_text'], str) or not pr['static_text']:
         raise ValueError('prompt.static_text must be non-empty.')
     dyn = pr['dynamic_template']
@@ -132,6 +135,10 @@ def validate_config(cfg: dict) -> None:
         raise ValueError('model.quant_bits must be 16, 8 or 4.')
     if m['lora_rank'] < 1 or m['soft_prompt_tokens'] < 0:
         raise ValueError('lora_rank >= 1 and soft_prompt_tokens >= 0.')
+    if int(m['no_llm_layers']) < 1:
+        raise ValueError('model.no_llm_layers must be >= 1.')
+    if m['no_llm_ref_mode'] not in ('cache', 'hf_frozen', 'hf_lora'):
+        raise ValueError('model.no_llm_ref_mode must name an LLM mode.')
     if m['context_patch_len'] < 1 or m['context_patch_stride'] < 1:
         raise ValueError('context_patch_len and stride must be >= 1.')
 
@@ -140,6 +147,13 @@ def validate_config(cfg: dict) -> None:
         raise ValueError('training batch_size, epochs and patience >= 1.')
     if len(tr['seeds']) < 1:
         raise ValueError('training.seeds must not be empty.')
+
+    art = cfg['experiments']['artifacts']
+    if not isinstance(art['source_dirs'], list):
+        raise ValueError('experiments.artifacts.source_dirs must be a list.')
+    est = cfg['estimates']
+    if est['enabled'] and not str(est['out_dir']):
+        raise ValueError('estimates.out_dir required when enabled.')
 
 
 def load_config(config_path: Path,

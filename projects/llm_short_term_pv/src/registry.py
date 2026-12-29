@@ -8,7 +8,8 @@ from .baselines_nn import CrossVarBaseline, PatchTSTBaseline, TimeReprogBaseline
 from .config import apply_overrides
 from .models import NwpLlmForecaster
 
-DEEP_MODEL_KEYS = ('ours', 'patchtst', 'cross_var', 'time_llm', 'no_llm')
+DEEP_MODEL_KEYS = ('ours', 'ours_nwp', 'ours_hist', 'patchtst',
+                   'cross_var', 'time_llm', 'no_llm')
 NON_DL_TOKENS = (
     'lgbm',
     'lightgbm',
@@ -22,9 +23,12 @@ NON_DL_TOKENS = (
 def build_model_by_key(key: str, cfg: dict, x_dim: int, site_dim: int,
                        horizon_len: int, prompt_hashes: list[str]):
     """Build one registered deep model with explicit feature dimensions."""
-    if key == 'ours':
+    if key in ('ours', 'ours_nwp', 'ours_hist'):
+        c2 = cfg if key == 'ours' else apply_overrides(cfg, {
+            'data': {'include_history_power': key == 'ours_hist'},
+        })
         return NwpLlmForecaster(
-            cfg,
+            c2,
             x_dim,
             site_dim,
             horizon_len,

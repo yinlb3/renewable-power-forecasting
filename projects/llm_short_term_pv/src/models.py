@@ -9,8 +9,9 @@ import copy
 import torch
 import torch.nn as nn
 
-from .backbones import build_text_encoder
+from .backbones import build_text_encoder, cache_vector_dim
 from .encoders import build_num_encoder
+from .param_match import TransformerParamMatcher
 
 
 class NwpLlmForecaster(nn.Module):
@@ -48,20 +49,69 @@ class NwpLlmForecaster(nn.Module):
         if self._llm is not None and self._inject == 'concat':
             extra = self._d + (site_dim if self._use_site else 0)
             self._concat_proj = nn.Linear(self._d + extra, self._d)
+        self._no_llm_match_info = {}
         if self._llm is None:
-            layer = nn.TransformerEncoderLayer(
-                d_model=self._d, nhead=int(cfg['model']['n_heads']),
-                dim_feedforward=4 * self._d, batch_first=True, dropout=0.0,
-            )
-            self._extra_num = nn.TransformerEncoder(
-                layer, num_layers=int(cfg['model']['n_layers']),
-                enable_nested_tensor=False,
-            )
+            self._extra_num = self._build_no_llm_encoder(
+                cfg, int(site_dim))
+
+    @staticmethod
+    def _count_params(module: nn.Module) -> int:
+        """Count trainable parameters in one module subtree."""
+        return int(sum(p.numel() for p in module.parameters()
+                       if p.requires_grad))
+
+    def _estimate_cache_side_params(self, cfg: dict, site_dim: int) -> int:
+        """Estimate trainable params of the cache LLM branch + fusion."""
+        d = self._d
+        c_cfg = cfg['model']
+        path = str(c_cfg['cache_npz_path'])
+        dim = cache_vector_dim(path)
+        total = dim * d + d
+        inject = str(cfg['site']['inject_mode'])
+        if inject == 'film':
+            total += d * (2 * d) + 2 * d
+            total += d
+        else:
+            extra = d + (int(site_dim) if self._use_site else 0)
+            total += (d + extra) * d + d
+        return int(total)
+
+    def _build_no_llm_encoder(self, cfg: dict, site_dim: int
+    ) -> nn.TransformerEncoder:
+        """Build NoLLM Transformer, optionally matching trainable params."""
+        m_cfg = cfg['model']
+        d, nhead = self._d, int(m_cfg['n_heads'])
+        max_layers = int(m_cfg['no_llm_layers'])
+        match = bool(m_cfg.get('no_llm_match_params', False))
+        ref_mode = str(m_cfg.get('no_llm_ref_mode', 'cache'))
+        if match and ref_mode == 'cache':
+            base = (self._count_params(self._enc)
+                    + self._count_params(self._head)
+                    + self._count_params(self._site_proj))
+            target_extra = self._estimate_cache_side_params(cfg, site_dim)
+            matcher = TransformerParamMatcher(d, nhead, max_layers)
+            enc, info = matcher.build(target_extra)
+            info['base_params'] = base
+            info['target_total'] = base + target_extra
+            info['achieved_total'] = base + info['achieved_extra']
+            self._no_llm_match_info = info
+            return enc
+        layer = nn.TransformerEncoderLayer(
+            d_model=d, nhead=nhead, dim_feedforward=4 * d,
+            batch_first=True, dropout=0.0,
+        )
+        return nn.TransformerEncoder(
+            layer, num_layers=max_layers, enable_nested_tensor=False)
 
     @property
     def llm_branch(self):
         """Underlying text encoder module (or None for NoLLM)."""
         return self._llm
+
+    @property
+    def no_llm_match_info(self) -> dict:
+        """Parameter matching diagnostics for NoLLM (empty otherwise)."""
+        return dict(self._no_llm_match_info)
 
     def forward(self, batch: dict) -> torch.Tensor:
         """Run forward pass on batch dict, returning (B, L) predictions."""

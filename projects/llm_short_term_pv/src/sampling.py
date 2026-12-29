@@ -135,6 +135,19 @@ class WindowDataset(Dataset):
         self._pids = a
         self._pmask = m
 
+    def permute_prompts(self, order: np.ndarray) -> None:
+        """Reassign prompt texts/hashes across samples by a permutation."""
+        idx = np.asarray(order, dtype=np.int64)
+        n = len(self)
+        if idx.shape != (n,) or sorted(idx.tolist()) != list(range(n)):
+            raise ValueError('order must be a permutation of sample indices.')
+        self._prompts = [self._prompts[int(i)] for i in idx]
+        self._hashes = [self._hashes[int(i)] for i in idx]
+        t_len = int(self._pids.shape[1])
+        self._pids = np.zeros((n, t_len), dtype=np.int64)
+        self._pmask = np.zeros((n, t_len), dtype=np.int64)
+        self._lookup = np.arange(n, dtype=np.int64)
+
     def set_prompt_lookup(self, lookup: np.ndarray) -> None:
         """Attach global cache row indices per sample for cache backbones."""
         arr = np.asarray(lookup, dtype=np.int64)
@@ -216,6 +229,15 @@ def build_pvod_dataset(grids: dict[str, StationGrid],
             flat_m = tk['mask'].reshape(L).copy()
             if pad_tail and ln < w_days:
                 flat_m[ln * spd:] = 0.0
+            if cfg['data'].get('include_history_power', False):
+                gap_h = float(cfg['data'].get('history_cutoff_gap_hours',
+                                              16.0))
+                gap_steps = int(round(gap_h * 60.0
+                                      / float(cfg['data']['freq_minutes'])))
+                lags = int(cfg['data'].get('history_days', 4))
+                hf = g.history_lag_features(
+                    int(idxs[k]), w_days, spd, lags, gap_steps)
+                xb = np.concatenate([xb, hf], axis=1).astype('float32')
             if lead_on:
                 hr = (
                     np.arange(

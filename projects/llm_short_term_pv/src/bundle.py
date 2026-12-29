@@ -28,13 +28,15 @@ class DataBundle:
 
     def __init__(self, train_ds: WindowDataset, val_ds: WindowDataset,
                  test_ds: WindowDataset, scaler: FeatureScaler,
-                 site_table: SiteTable, prompt_builder: PromptBuilder) -> None:
+                 site_table: SiteTable, prompt_builder: PromptBuilder,
+                 builder=None) -> None:
         self._train = train_ds
         self._val = val_ds
         self._test = test_ds
         self._scaler = scaler
         self._sites = site_table
         self._pb = prompt_builder
+        self._builder = builder
 
     @property
     def train(self) -> WindowDataset:
@@ -66,6 +68,17 @@ class DataBundle:
     def copy(self) -> 'DataBundle':
         return copy.deepcopy(self)
 
+    @property
+    def can_rebuild(self) -> bool:
+        """Whether this bundle can be rebuilt under a new config."""
+        return self._builder is not None
+
+    def rebuild(self, cfg: dict) -> 'DataBundle':
+        """Rebuild datasets under cfg (e.g. to toggle history features)."""
+        if self._builder is None:
+            raise RuntimeError('DataBundle was built without a rebuilder.')
+        return self._builder(cfg)
+
 
 def _pvod_bundle(cfg: dict, pb: PromptBuilder) -> DataBundle:
     """Build DataBundle from PVOD window stack source."""
@@ -78,7 +91,8 @@ def _pvod_bundle(cfg: dict, pb: PromptBuilder) -> DataBundle:
         grids, day_splits['val'], scaler, site_table, pb, cfg, 'val')
     te = build_pvod_dataset(
         grids, day_splits['test'], scaler, site_table, pb, cfg, 'test')
-    return DataBundle(tr, va, te, scaler, site_table, pb)
+    return DataBundle(tr, va, te, scaler, site_table, pb,
+                      builder=lambda c: _pvod_bundle(c, PromptBuilder(c)))
 
 
 def _ext_ds(sel_runs: dict, bmap: dict, site_table: SiteTable,
@@ -118,6 +132,14 @@ def _ext_ds(sel_runs: dict, bmap: dict, site_table: SiteTable,
         flat = np.concatenate(xs, axis=0) if xs else np.zeros((0, 1))
         use_sc = fit_train_scaler([flat])
     x_out = [use_sc.transform(x).astype('float32') for x in xs]
+    if bool(cfg['data'].get('include_history_power', False)):
+        Lx = w_days * spd
+        nh = 2 * int(cfg['data'].get('history_days', 4))
+        x_out = [
+            np.concatenate(
+                [x, np.zeros((Lx, nh), dtype='float32')], axis=1)
+            for x in x_out
+        ]
     if lead_on:
         x_out = [
             np.concatenate([x, l[:, None]], axis=1).astype('float32')
@@ -165,7 +187,8 @@ def _external_bundle(cfg: dict, pb: PromptBuilder) -> DataBundle:
         ], bmap, site_table, FeatureScaler(), pb, cfg, True)
     va, _ = _ext_ds(sel['val'], bmap, site_table, scaler, pb, cfg, False)
     te, _ = _ext_ds(sel['test'], bmap, site_table, scaler, pb, cfg, False)
-    return DataBundle(tr, va, te, scaler, site_table, pb)
+    return DataBundle(tr, va, te, scaler, site_table, pb,
+                      builder=lambda c: _external_bundle(c, PromptBuilder(c)))
 
 
 def build_data_bundle(cfg: dict) -> DataBundle:

@@ -116,7 +116,9 @@ def make_demo_bundle(
         ], scaler, site_table, pb, cfg, 'val')
     te = build_pvod_dataset(grids, splits['test'
         ], scaler, site_table, pb, cfg, 'test')
-    return DataBundle(tr, va, te, scaler, site_table, pb)
+    return DataBundle(tr, va, te, scaler, site_table, pb,
+                      builder=lambda c: make_demo_bundle(
+                          c, n_days, n_stations))
 
 
 def write_mock_cache_npz(hashes: list[str], path: Path, dim: int = 64) -> Path:

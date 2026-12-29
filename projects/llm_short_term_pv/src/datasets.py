@@ -110,6 +110,33 @@ class StationGrid:
     def site_vec(self) -> np.ndarray:
         return self._site_vec.copy()
 
+    def history_lag_features(self, start_day: int, w_days: int,
+                             spd: int, lags: int,
+                             gap_steps: int) -> np.ndarray:
+        """Same-clock historical power/mask strictly before cutoff.
+
+        Returns float32 array (w_days*spd, 2*lags): normalized lagged
+        power values y/cap and observation masks for lag days 1..lags.
+        Only steps before (start_day*spd - gap_steps) are visible.
+        """
+        L = int(w_days) * int(spd)
+        out = np.zeros((L, 2 * int(lags)), dtype=np.float32)
+        cutoff = int(start_day) * int(spd) - int(gap_steps)
+        n_days = self.n_days
+        for t in range(L):
+            day_off, slot = divmod(t, int(spd))
+            for j in range(1, int(lags) + 1):
+                cand = int(start_day) + day_off - j
+                step = cand * int(spd) + slot
+                if (0 <= cand < n_days) and step < cutoff:
+                    m = float(self._mask[cand, slot])
+                    cap = float(self._cap[cand, slot])
+                    val = (float(self._yu[cand, slot])
+                           if (m > 0.5 and cap > 0.0) else 0.0)
+                    out[t, j - 1] = val
+                    out[t, int(lags) + j - 1] = m
+        return out
+
     def replace_x(self, x_new: np.ndarray) -> 'StationGrid':
         """Return a copy with scaled base features replaced."""
         cp = self.copy()

@@ -2,7 +2,7 @@
 # Founded: 2026-12-29
 # Modified: 2026-12-29
 # @author yinlb
-"""Text scenario encoders for Route A (cache), B (frozen HF) and C (LoRA)."""
+"""Text encoders for route A (cache), B (frozen HF), C (LoRA)."""
 
 import copy
 import inspect
@@ -11,7 +11,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from .lora import inject_lora
+from .lora import LoRALinear, inject_lora
 
 
 def load_cache_meta_vectors(cache_npz_path: str, allow_mock: bool):
@@ -35,6 +35,24 @@ def load_cache_meta_vectors(cache_npz_path: str, allow_mock: bool):
     return hashes, vecs, is_mock
 
 
+def cache_vector_dim(cache_npz_path: str) -> int:
+    """Read embedding dimension from a feature cache without loading it."""
+    if not cache_npz_path:
+        raise ValueError('cache path is empty for cache_vector_dim.')
+    with np.load(cache_npz_path, allow_pickle=False) as data:
+        if 'meta' in data:
+            import json
+            try:
+                meta = json.loads(str(data['meta'].item()))
+                if 'dim' in meta:
+                    return int(meta['dim'])
+            except (ValueError, TypeError):
+                pass
+        if 'vectors' not in data:
+            raise ValueError(f'Cache file missing vectors: {cache_npz_path}')
+        return int(data['vectors'].shape[1])
+
+
 def build_lookup_indices(cache_hashes: list[str], sample_hashes: list[
         str]) -> np.ndarray:
     """Map each sample prompt hash to its global row index in cache vectors."""
@@ -56,18 +74,32 @@ def build_lookup_indices(cache_hashes: list[str], sample_hashes: list[
     return np.asarray(out, dtype=np.int64)
 
 
+def _make_random_bank(shape: tuple[int, int], seed: int) -> np.ndarray:
+    """Deterministic unit-norm random feature bank of shape (N, D)."""
+    rng = np.random.default_rng(int(seed) + 20011)
+    arr = rng.standard_normal((int(shape[0]), int(shape[1])))
+    norms = np.linalg.norm(arr, axis=1, keepdims=True)
+    arr = arr / np.maximum(norms, 1e-12)
+    return arr.astype(np.float32)
+
+
 class CachedTextBackbone(nn.Module):
-    """Route A: project precomputed prompt embeddings from local npz cache."""
+    """Route A: project precomputed prompt embeddings from npz cache."""
 
     def __init__(self, prompt_hashes: list[str], cache_npz_path: str,
-                 out_dim: int, allow_mock: bool) -> None:
+                 out_dim: int, allow_mock: bool,
+                 random_features: bool = False,
+                 seed: int = 0) -> None:
         super().__init__()
         self._fixed = False
         self._out_dim = int(out_dim)
+        self._random_features = bool(random_features)
         if not cache_npz_path:
             raise ValueError(
                 'model.cache_npz_path is empty for llm_mode=cache.')
         _, vecs, _ = load_cache_meta_vectors(cache_npz_path, allow_mock)
+        if self._random_features:
+            vecs = _make_random_bank(vecs.shape, seed)
         self.register_buffer('_bank', torch.from_numpy(vecs.copy()))
         self._proj = nn.Linear(int(vecs.shape[1]), self._out_dim)
 
@@ -186,10 +218,11 @@ class HFTextBackbone(nn.Module):
 
         path = str(m['model_name_or_path'])
         qbits = int(m['quant_bits'])
-        kw = {'local_files_only': True}
+        kw = {'local_files_only': True, 'use_kernels': False}
         device_str = str(cfg['training']['device'])
         self._fixed = False
-        if qbits in (8, 4):
+        rand_init = bool(m.get('random_init_backbone', False))
+        if qbits in (8, 4) and not rand_init:
             bnb_cfg = BitsAndBytesConfig(
                 load_in_8bit=(qbits == 8),
                 load_in_4bit=(qbits == 4),
@@ -197,7 +230,14 @@ class HFTextBackbone(nn.Module):
             kw['quantization_config'] = bnb_cfg
             kw['device_map'] = {'': device_str}
             self._fixed = True
-        full = AutoModel.from_pretrained(path, **kw)
+        if rand_init:
+            from transformers import AutoConfig
+            arch_cfg = AutoConfig.from_pretrained(
+                path, local_files_only=True)
+            full = AutoModel.from_config(arch_cfg)
+            full = full.to(dtype=torch.bfloat16)
+        else:
+            full = AutoModel.from_pretrained(path, **kw)
         body = _find_text_decoder(full)
         del full
         self._body = body
@@ -222,6 +262,35 @@ class HFTextBackbone(nn.Module):
                 float(m['lora_dropout']),
             )
         self._proj = nn.Linear(d_emb, self._out_dim)
+        self._align_dtype()
+
+    def _align_dtype(self) -> None:
+        """Cast trainable wrapper modules to the body's parameter dtype."""
+        try:
+            dtype = next(self._body.parameters()).dtype
+        except StopIteration:
+            return
+        self._proj.to(dtype=dtype)
+        if self._soft_param is not None:
+            self._soft_param.data = self._soft_param.data.to(dtype=dtype)
+        for name, mod in self._body.named_modules():
+            if isinstance(mod, LoRALinear):
+                mod._a.to(dtype=dtype)
+                mod._b.to(dtype=dtype)
+
+    def to_train_device(self, device) -> 'HFTextBackbone':
+        """Move wrapper modules (and unquantized body) to target device."""
+        if not self._fixed:
+            return self.to(device)
+        dev = torch.device(device)
+        self._proj.to(dev)
+        if self._soft_param is not None:
+            self._soft_param.data = self._soft_param.data.to(dev)
+        for _, mod in self._body.named_modules():
+            if isinstance(mod, LoRALinear):
+                mod._a.to(dev)
+                mod._b.to(dev)
+        return self
 
     @property
     def out_dim(self) -> int:
@@ -270,8 +339,11 @@ def build_text_encoder(cfg: dict, prompt_hashes: list[str]):
         return None
     if mode == 'cache':
         allow_mock = bool(m['allow_toy_backbone'])
-        return CachedTextBackbone(prompt_hashes, m[
-                'cache_npz_path'], out_dim, allow_mock)
+        return CachedTextBackbone(
+            prompt_hashes, m['cache_npz_path'], out_dim, allow_mock,
+            random_features=bool(m.get('cache_random_init', False)),
+            seed=int(cfg.get('seed', 0)),
+        )
     if bool(m['allow_toy_backbone']):
         return ToyTextBackbone(m, True, mode == 'hf_lora')
     import importlib.util

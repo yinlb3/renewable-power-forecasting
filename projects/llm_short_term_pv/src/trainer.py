@@ -46,8 +46,21 @@ class Trainer:
         self._fixed_dev = _fixed_device(model)
         if not self._fixed_dev:
             self._model.to(torch.device(dev))
+        else:
+            branch = getattr(model, 'llm_branch', None)
+            if branch is not None and hasattr(branch, 'to_train_device'):
+                branch.to_train_device(dev)
+            for name, child in self._model.named_children():
+                if child is not branch:
+                    child.to(torch.device(dev))
+        self._stats = {}
         self._use_amp = bool(t_cfg['amp']) and dev.startswith('cuda')
         self._clip = float(t_cfg['clip_grad_norm'])
+
+    @property
+    def stats(self) -> dict:
+        """Last fit/predict wall-clock and VRAM statistics."""
+        return dict(self._stats)
 
     @property
     def model(self) -> torch.nn.Module:
@@ -130,6 +143,10 @@ class Trainer:
     def fit(self, train_ds, val_ds, desc: str = 'train', seed: int | None = None
     ) -> dict:
         """Fit model with early stopping on validation loss."""
+        import time
+        t0 = time.perf_counter()
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
         t_cfg = self._cfg['training']
         if seed is not None:
             set_seed(int(seed))
@@ -170,12 +187,21 @@ class Trainer:
                     break
         if best_state is not None:
             self._model.load_state_dict(best_state)
+        fit_s = time.perf_counter() - t0
+        peak = (torch.cuda.max_memory_allocated() / 1e9
+                if torch.cuda.is_available() else 0.0)
+        self._stats.update({'fit_seconds': fit_s, 'fit_peak_vram_gb': peak})
         return {'best_epoch': int(best_ep), 'best_val_loss': float(
-                best_loss), 'train_loss': tr_hist, 'val_loss': va_hist}
+                best_loss), 'train_loss': tr_hist, 'val_loss': va_hist,
+                'fit_seconds': fit_s, 'fit_peak_vram_gb': peak}
 
     def predict(self, ds) -> np.ndarray:
         """Predict on dataset in sample order, clipped to target bounds."""
+        import time
         self._model.eval()
+        t0 = time.perf_counter()
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
         loader = self._loader(ds, self._cfg[
                 'training']['eval_batch_size'], False)
         out = []
@@ -192,6 +218,11 @@ class Trainer:
         ) if out else np.zeros((0, ds.horizon_len))
         if bool(self._cfg['target']['clip_zero']):
             arr = np.clip(arr, 0.0, float(self._cfg['target']['u_max']))
+        pred_s = time.perf_counter() - t0
+        peak = (torch.cuda.max_memory_allocated() / 1e9
+                if torch.cuda.is_available() else 0.0)
+        self._stats.update({'predict_seconds': pred_s,
+                            'predict_peak_vram_gb': peak})
         return arr
 
     def copy(self) -> 'Trainer':

@@ -40,6 +40,60 @@ class FeatureExtractor:
 
     def __init__(self, cfg: dict) -> None:
         self._cfg = copy.deepcopy(cfg)
+        self._hf = None
+
+    def _init_hf(self) -> None:
+        """Lazily load local HF prompt encoder for route-A features."""
+        import torch
+        from transformers import AutoModel, AutoTokenizer
+        from src.backbones import _find_text_decoder
+        ec = self._cfg['extract']
+        path = (str(ec.get('hf_model_path') or '')
+                or str(self._cfg['model']['model_name_or_path']))
+        dev = str(ec.get('hf_device', 'cuda'))
+        if dev.startswith('cuda') and not torch.cuda.is_available():
+            dev = 'cpu'
+        tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
+        full = AutoModel.from_pretrained(
+            path, local_files_only=True, use_kernels=False)
+        body = _find_text_decoder(full)
+        del full
+        dt = str(ec.get('hf_dtype', 'auto')).lower()
+        if dt in ('bfloat16', 'bf16'):
+            body = body.to(dtype=torch.bfloat16)
+        elif dt in ('float16', 'fp16', 'half'):
+            body = body.to(dtype=torch.float16)
+        elif dt in ('float32', 'fp32'):
+            body = body.to(dtype=torch.float32)
+        body.eval()
+        for p in body.parameters():
+            p.requires_grad_(False)
+        body.to(dev)
+        self._hf = (tok, body, dev, torch)
+
+    def _hf_batch(self, texts: list[str]) -> np.ndarray:
+        if self._hf is None:
+            self._init_hf()
+        tok, body, dev, torch = self._hf
+        mlen = int(self._cfg['prompt']['max_text_tokens'])
+        enc = tok(list(texts), padding=True, truncation=True,
+                  max_length=mlen, return_tensors='pt')
+        ids = enc['input_ids'].to(dev)
+        am = enc['attention_mask'].to(dev)
+        emb_layer = body.get_input_embeddings()
+        emb = emb_layer(ids)
+        try:
+            out = body(inputs_embeds=emb, attention_mask=am,
+                       use_cache=False)
+            h = out.last_hidden_state if hasattr(
+                out, 'last_hidden_state') else out[0]
+        except Exception:
+            out = body(input_ids=ids, attention_mask=am, use_cache=False)
+            h = out.last_hidden_state if hasattr(
+                out, 'last_hidden_state') else out[0]
+        w = am.unsqueeze(-1).to(h.dtype)
+        pooled = (h * w).sum(dim=1) / w.sum(dim=1).clamp(min=1.0)
+        return pooled.float().cpu().numpy().astype(np.float32)
 
     @staticmethod
     def _mock_vec(text: str, dim: int) -> np.ndarray:
@@ -114,14 +168,22 @@ class FeatureExtractor:
         batches = [remaining[i:i + bs] for i in range(0, len(remaining), bs)]
         total_items = len(uniq)
         new_rows = {}
+        backend = ('mock' if mock else
+                   str(ec.get('backend', 'http')))
         dim = int(ec['mock_dim'])
+        if backend == 'hf_local':
+            self._init_hf()
+            dim = int(self._hf[1].get_input_embeddings().embedding_dim)
         try:
             iterator = progress_iter(list(enumerate(batches)), max(
                     len(batches), 1), 'extract', step_pct=2.0)
             for bi, batch_texts in iterator:
-                if mock:
+                if backend == 'mock':
                     arr = np.stack([self._mock_vec(
                                 t, dim) for t in batch_texts], axis=0)
+                elif backend == 'hf_local':
+                    arr = self._hf_batch(batch_texts)
+                    dim = int(arr.shape[1])
                 else:
                     arr = self._http_batch(batch_texts)
                     dim = int(arr.shape[1])
@@ -149,8 +211,11 @@ class FeatureExtractor:
             done_map[h] if h in done_map else new_rows[h]
             for h in final_hashes
         ]).astype(np.float32)
-        meta = {'mock': bool(mock), 'model_name': str(
-                ec['model_name']), 'dim': int(
+        meta = {'mock': bool(mock), 'backend': backend, 'model_name': str(
+                ec['model_name'] if backend != 'hf_local' else (
+                    ec.get('hf_model_path')
+                    or self._cfg['model']['model_name_or_path'])),
+                'pooling': str(ec.get('hf_pooling', 'mean')), 'dim': int(
                 dim), 'count': int(len(uniq)), 'limit': int(limit)}
         with out.open('xb') as fh:
             np.savez(fh, hashes=np.asarray(
@@ -214,9 +279,15 @@ def main() -> int:
         '--mock', action='store_true',
         help='Offline deterministic mock vectors for pipeline tests.'
     )
+    parser.add_argument(
+        '--backend', choices=('http', 'hf_local'), default=None,
+        help='Override extract.backend (http or hf_local).'
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    if args.backend is not None:
+        cfg['extract']['backend'] = args.backend
     try:
         texts = _collect_pvod_texts(cfg
         ) if args.from_pvod else _collect_texts_file(args.texts_file)

@@ -31,6 +31,7 @@ data:
     - 1000.0
   include_history_power: false
   history_days: 4
+  history_cutoff_gap_hours: 16
 
 protocol:
   steps_per_day: 96
@@ -80,6 +81,7 @@ site:
 
 prompt:
   kind: 'adaptive'
+  control: 'none'
   use_site_context: true
   static_text: '日前与短期光伏预测：结合目标气象预报趋势与天气情景判断出力，避免单纯沿用历史惯性。'
   dynamic_template: >-
@@ -106,6 +108,9 @@ model:
   d_model: 64
   n_heads: 4
   n_layers: 2
+  no_llm_layers: 2
+  no_llm_match_params: true
+  no_llm_ref_mode: 'cache'
   dropout: 0.1
   context_patch_len: 24
   context_patch_stride: 24
@@ -123,6 +128,8 @@ model:
     - 'v_proj'
     - 'in_proj_qkv'
   cache_npz_path: ''
+  cache_random_init: false
+  random_init_backbone: false
   allow_toy_backbone: false
   toy_vocab_size: 512
   toy_hidden_dim: 64
@@ -132,8 +139,6 @@ training:
   device: 'cuda'
   seeds:
     - 20261222
-    - 20261223
-    - 20261224
   batch_size: 8
   eval_batch_size: 32
   epochs: 30
@@ -160,20 +165,40 @@ experiments:
       - 'patchtst'
       - 'cross_var'
       - 'time_llm'
-      - 'ours'
+      - 'ours_nwp'
+      - 'ours_hist'
   exp2:
     ablations:
       - 'static_prompt'
       - 'no_site'
+      - 'no_profile'
       - 'no_llm'
       - 'concat_fusion'
+      - 'shuffled_prompt'
   exp3:
     modes:
       - 'cache'
       - 'hf_frozen'
       - 'hf_lora'
+    random_controls:
+      - 'random_features_a'
+      - 'random_backbone_b'
+      - 'random_backbone_c'
+  artifacts:
+    reuse: true
+    root: 'projects/llm_short_term_pv/reports/runs'
+    source_dirs: []
+
+estimates:
+  enabled: true
+  out_dir: 'projects/llm_short_term_pv/reports/estimates'
 
 extract:
+  backend: 'http'
+  hf_model_path: ''
+  hf_device: 'cuda'
+  hf_dtype: 'auto'
+  hf_pooling: 'mean'
   embeddings_url: 'http://127.0.0.1:8080/v1/embeddings'
   model_name: 'qwen35-4b-q5'
   request_timeout_s: 60
