@@ -52,7 +52,7 @@ QC 阈值/逐项 variant 审计、改正版 3 月 17–19 日、改正版 3 月 
 
 ## 兼容补丁（不改算法、不安装包）
 
-原环境钉住 numpy 1.18.4 / pandas 1.1.3 / pvlib 0.8.1；本项目环境为
+原环境固定 numpy 1.18.4 / pandas 1.1.3 / pvlib 0.8.1；本项目环境为
 numpy 2 / pandas 3。本地源码副本做了以下兼容修改：
 `np.Inf → np.inf`（pvsystem.py、singlediode.py）、`np.NaN → np.nan`
 （pvlib 的 surfrad.py、srml.py 及作者 `src/utils.py`）、

@@ -180,7 +180,7 @@ Table 1 给出经纬度、容量与时段。2026-12-23 核对 Nature 官网正�
     文字不同**）；`use_cross_unet.py` 设 `args.scaling=True` 开启该
     分支，输出后处理 `inverse=True` 配合 `StandardScaler` 的逆变换。
   - **迁移原则**：按统一协议适配时应在报告中选定并固定一种写明来源
-    （若跟官方代码跑，用训练折拟合的 StandardScaler 并在 summary 记
+    （若跟随官方代码运行，用训练折拟合的 StandardScaler 并在 summary 记
     为 `standard_scaler_train_fit (code default; paper text says
     Min-Max)`；若按论文文字复现则 Min-Max 但改由训练折 fit，均不得
     用含测试期的全局 scaler）。同时，测试期缺测填补必须只用当时点
@@ -232,7 +232,7 @@ Table 1 给出经纬度、容量与时段。2026-12-23 核对 Nature 官网正�
     能作为明确标注的变体另列。
 - **官方脚本地雷**：
   - `use_cross_unet.py:15` 硬编码 `os.environ["CUDA_VISIBLE_DEVICES"]
-    ='0'`，直接跑会启用 GPU 违反项目规则；必须在 import torch 之前
+    ='0'`，直接运行会启用 GPU 违反项目规则；必须在 import torch 之前
     由外层入口强制设 `CUDA_VISIBLE_DEVICES=""`（环境变量传入）并核
     验 torch 张量全在 CPU。
   - 部分源文件带 NVIDIA Proprietary 许可头（见文首），严禁将修改版
@@ -293,7 +293,7 @@ Table 1 给出经纬度、容量与时段。2026-12-23 核对 Nature 官网正�
     列最高档），但**在 S-1/S-2/S-3 上对强基线（Cross-Former、
     Transformer）的领先幅度非常小**（R² 只差 **0.001–0.004**、MAE
     差 **0.000–0.001** 表内单位！例如 S-3 MAE 0.243 vs Cross-Former
-    0.244，S-2 MAE 0.248 vs Transformer 0.248 打平量级），只有 S-4
+    0.244，S-2 MAE 0.248 与 Transformer 0.248 处于同一量级），只有 S-4
     优势较明显——真正大幅领先的是对 iTransformer / PatchTST 等部分
     弱基线（这解释了正文说“17 of 20 cases”改善：在约 1/5–1/4 的站-
     窗组合里它并未赢最强基线）。
@@ -349,9 +349,9 @@ Table 1 给出经纬度、容量与时段。2026-12-23 核对 Nature 官网正�
 3. **算力闸门（纯 CPU ≤8 线程禁 CUDA）**：原文用 A100 训练最多
    100 epochs。本机此前 PatchTST 单站 CPU 1 epoch 实测 20.1 min；
    Cross-Unet 参数更大（d_model=256、4 层解码 + 3 层编码），**87 折
-   原版训练在 CPU 上不可行**。必须先做 1 折 1 epoch smoke 实测耗时，
+   原版训练在 CPU 上不可行**。必须先做 1 折 1 epoch 试运行实测耗时，
    超预算就走独立少重训案例（如时间顺序 80/10/10 单次训练并只与相
-   同训练预算基线比），不硬跑 87 折。
+   同训练预算基线比），不强行运行 87 折。
 
 ## 8. 统一协议适配与“历史输入贡献”原因排查记录（2026-12-23，阶段性）
 
@@ -372,7 +372,7 @@ Table 1 给出经纬度、容量与时段。2026-12-23 核对 Nature 官网正�
 - **未来目标日 NWP 未被 cutoff 过滤掉**：正式训练脚本 `cu_full_train.py`
   中目标日 NWP `w` 从完整表 reindex 目标日 `t_grid`（并断言非 NaN）。
   （注：临时 probe 脚本曾误用 `<t0` 过滤后的 `sub` 取未来 NWP 导致全填夜间
-  均值，该 probe 结果作废；正式 68 折与 48h 试跑无此问题。）
+  均值，该 probe 结果作废；正式 68 折与 48h 试运行无此问题。）
 - **训练窗数量未因缺测异常减少**：`station00` 原始数据起于 2018-08-16 BJT，
   第 0 折 cutoff 前仅 46 天，`fit+val` 窗口约 3,970 个占理论可滑窗约 92%，
   属正常边界截断。
@@ -437,7 +437,7 @@ Table 1 给出经纬度、容量与时段。2026-12-23 核对 Nature 官网正�
    与自然日目标约束差 40h，导致槽 t 的历史与目标 NWP 错开 16h 钟点，
    与模型“同位置拼接 + P-Corr 同钟点参照”的隐含先验冲突。这可能解释为何
    历史支路在 16h 间隔下边际贡献趋近于 0。**但注意反例**：48h 相位对齐
-   试跑 fold 0 测试 nRMSE 反而为 15.61%（高于 40h 版的 12.11%），故“相位
+   试运行 fold 0 测试 nRMSE 反而为 15.61%（高于 40h 版的 12.11%），故“相位
    错位是唯一根因”不成立，只能说错相位削弱了历史支路的可用性。
 3. **训练相位分布与测试午夜单相位不一致（1 折证据支持，待多折验证）**：
    训练 stride=1 目标起点覆盖全部 96 种 15min 相位，测试仅取 `D 00:00`
@@ -456,12 +456,12 @@ Table 1 给出经纬度、容量与时段。2026-12-23 核对 Nature 官网正�
 
 ### 8.5 对上述原因假设的自我质疑与修正（2026-12-23 补）
 
-- **撤回/降级“40h 槽位相位错位是唯一根因”**：48h 同钟点相位对齐试跑 fold 0
+- **撤回/降级“40h 槽位相位错位是唯一根因”**：48h 同钟点相位对齐试运行 fold 0
   测试 nRMSE 反而为 15.61%（高于 40h 版 12.11%），反例直接削弱该因果链；
   且模型拼接与注意力层为可学习权重，代码并无“同位置必须同钟点”的硬约束，
   训练测试同偏移下模型可学固定滞后映射。40h 偏移不再是可靠归因。
 - **撤回“训练任意相位 vs 测试午夜相位”作为已证实原因**：唯一支持证据
-  `gap40_midnight`（fold 0 为 10.81%）只用 `n_fit=37` 个训练样本且跑满
+  `gap40_midnight`（fold 0 为 10.81%）只用 `n_fit=37` 个训练样本且训练满
   100 epochs 未早停（约 100 次梯度更新），而常规 stride=1 组为 3,591 样本、
   17 epochs（约 476 次更新），样本量、每 epoch 批次数与总更新步数均未控制，
   属混淆变量实验，不能归因于相位。
@@ -472,7 +472,7 @@ Table 1 给出经纬度、容量与时段。2026-12-23 核对 Nature 官网正�
 - **短训练历史部分成立，但需分层修正**：73 折同样本（n=88,685）按
   `n_train_days` 分层：
   - `<120 天`（26 折）：CU 16.60%，lgbm_full 14.41%，linear_sw_cosz 15.11%
-    （短历史段 CU 明显翻车并拉低总均值）；
+    （短历史段 CU 明显失效并拉低总均值）；
   - `120–250 天`（31 折）：CU 13.41%，lgbm_full 12.83%，linear_sw_cosz 14.01%
     （CU 已明显赢线性，只比 lgbm_full 差 0.58 pp）；
   - `>=250 天`（16 折）：CU 13.95%，lgbm_full 12.90%，linear_sw_cosz 15.51%
@@ -566,10 +566,10 @@ Table 1 给出经纬度、容量与时段。2026-12-23 核对 Nature 官网正�
   - 子文件夹 `笔记（非原稿翻译）/`：当前仅存核查主文档 `NC文章问题核查.md`
     （旧 `00`/`04`/`05` 临时笔记已于 2026-12-24 废弃清理，不再维护或引用）。
   - 机器档案与库在 `work/` 下：`audit_master.json`、`fulltext_bilingual.json`、
-    `fulltext_search.db`。改译文只改 `fulltext_bilingual.json` 的 `zh` 后跑
+    `fulltext_search.db`。改译文只改 `fulltext_bilingual.json` 的 `zh` 后运行
     `mk_docx.py --key all` 与 `bi_store.py`。
 
-### 9.3 最硬证据与一键复核命令（本地重跑几秒完成，不碰 GPU 训练）
+### 9.3 最硬证据与一键复核命令（本地重新运行几秒完成，不碰 GPU 训练）
 
 1. **基线死通道实证**：官方脚本参数下 CycleNet、PaiFilter、PatchTST 的功率
    输出与天气输入 `w` 无关（表 5/6 中 CycleNet/PaiFilter 各 15 个数全同是
@@ -577,7 +577,7 @@ Table 1 给出经纬度、容量与时段。2026-12-23 核对 Nature 官网正�
    （float32 精度），对照 iTransformer 差 `1.685`。
    - **测试陷阱提醒**：扰动天气若只写 `50*w1+100`，会被模型内实例归一化抵
      消（iTransformer 也只差 4.5e-6），必须用独立采样的天气序列。
-   - 重跑：`python -X utf8 projects/pv_pvod_day_ahead/cross_unet_review_pack/scripts/cu_deadchan.py`（结果
+   - 重新运行：`python -X utf8 projects/pv_pvod_day_ahead/cross_unet_review_pack/scripts/cu_deadchan.py`（结果
      写 `projects/pv_pvod_day_ahead/cross_unet_review_pack/work/dead_channel_proof.json`）。
 2. **补充表不可复现矛盾**：既然三模型功率与天气无关，表 8（NWP）与表 9
    （卫星）成绩本应逐格全等；实测 PatchTST 在表 8/9 间 **20/20 格全不同**，
@@ -596,10 +596,10 @@ Table 1 给出经纬度、容量与时段。2026-12-23 核对 Nature 官网正�
    间严格晚于预测起点（4d 约 43% 步、7d 约 67% 步）；AI 表走
    `Dataset_Deployment` 按 `(issue_time, valid_time)` 对齐无此泄漏，与
    Note 9 只测 AI 表并称“AI 才有真实提前期”互相印证。
-6. 重跑表格、隐含方差、重复三元组、DM 符号与 CSV 站点核验：
+6. 重新运行表格、隐含方差、重复三元组、DM 符号与 CSV 站点核验：
    `python -X utf8 projects/pv_pvod_day_ahead/cross_unet_review_pack/scripts/tab_scan.py`（报告在
    `projects/pv_pvod_day_ahead/cross_unet_review_pack/work/tab_scan_report.txt` 及对应 proof JSON）。
-7. 免开 PDF 检索原文+译文（纯标准库，任意 Python 环境可跑）：
+7. 免开 PDF 检索原文+译文（纯标准库，任意 Python 环境可运行）：
    `python -X utf8 projects/pv_pvod_day_ahead/cross_unet_review_pack/scripts/bi_query.py --keyword 关键词`
    或 `--id R0074 --context 2`；检索疑点库加 `--issues`。
 

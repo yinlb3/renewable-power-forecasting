@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-29
-# Modified: 2026-12-29
+# Modified: 2026-12-30
 # @author yinlb
 """Experiment runner orchestrating models, seeds, core metrics and outputs."""
 
@@ -60,7 +60,7 @@ class ExperimentRunner:
 
     def _bundle_for(self, cfg_arm: dict, base_bundle: DataBundle,
                     cache: dict) -> DataBundle:
-        """Return a bundle matching the arm's history-power setting."""
+        """Return a bundle matching the variant's history-power setting."""
         flag = bool(cfg_arm['data'].get('include_history_power', False))
         if flag == self._bundle_flag and self._bundle is not None:
             return base_bundle

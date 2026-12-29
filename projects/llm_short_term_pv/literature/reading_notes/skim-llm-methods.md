@@ -54,7 +54,7 @@
 - **摘要依据**：来源 `OpenAlex abstract_inverted_index`；完整摘要=`True`（False 表示检索快照节选或据 Highlights 整理，未伪装为全文摘要）
   > Large language models (LLMs) are being applied to time series forecasting. But are language models actually useful for time series? In a series of ablation studies on three recent and popular LLM-based time series forecasting methods, we find that removing the LLM component or replacing it with a basic attention layer does not degrade forecasting performance -- in most cases, the results even improve! We also find that despite their significant computational cost, pretrained LLMs do no better than models trained from scratch, do not represent the sequential dependencies in time series, and do not assist in few-shot settings. Additionally, we explore time series encoders and find that patching and attention structures perform similarly to LLM-based forecasters.
 - **核心机制（粗读归纳）**：Tan et al.（NeurIPS 2024，CCF-A）：对三个流行 LLM 时序方法做系统消融，发现移除 LLM 或换成基础注意力层后精度不降反在多数情况提升；预训练 LLM 不比从头训练好、不表示时序顺序依赖、在 few-shot 也无助益；普通 patching+attention 编码器即可达到同等水平。
-- **机制借鉴与差异化启示**：【批判性基石】与主文献“原版 Time-LLM 在表 2 中垫底（RMSE 83.41 全场最差）”的现象互相印证！因此改进主文献绝不能只做指标堆砌，必须包含 NoLLM（换基础注意力/patch 编码器）与随机初始化 LLM 对照，否则无法证明改进来自 LLM。
+- **机制借鉴与差异化启示**：【批判性基石】与主文献“原版 Time-LLM 在表 2 中表现最差（RMSE 83.41 全场最差）”的现象互相印证！因此改进主文献绝不能只做指标堆砌，必须包含 NoLLM（换基础注意力/patch 编码器）与随机初始化 LLM 对照，否则无法证明改进来自 LLM。
 - **局限与日前迁移边界**：NeurIPS 顶会非 SCI 期刊；评估主要是标准 LTSF 基准，未含主文献这种特定协变量注意力结构——这正是我们实验要亲自验证的开放问题。
 - **本地 PDF**：已下载并校验完整（7.06 MB，`projects/llm_short_term_pv/literature/papers/id78_tan.pdf`，本次粗读**未读取**）
 

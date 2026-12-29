@@ -52,7 +52,7 @@
 
 - **提示词前缀**：用 LLM 预训练分词器将“预测问题描述”文本编码为文本向量 $H_W\in\mathbb{R}^{(C+1)\times L_{\mathrm{prompt}}\times D}$（p.2 右栏底部 + p.3 左栏首行；维度带 $(C+1)$，即文本前缀与 $(C+1)$ 个通道一一对应复制/拼接），与重编码序列 $H_T$ 在 token 长度维拼接为 $H\in\mathbb{R}^{(C+1)\times(L_{\mathrm{prompt}}+L_P)\times D}$，输入预训练 LLM（p.3 图 2 显示 LLM 内部为标准多头注意力+FFN+残差/层归一化堆叠），输出经“维度变换 + 线性映射”得到 $\hat{Y}$。
 - **Patch 嵌入**：
-  - 式 (4)：$I_P^{(i)}=\mathrm{Patch}(I^{(i)})$，$I^{(i)}\in\mathbb{R}^{(L+S)\times 1}$ 为第 $i$ 个变量通道，$i=1,2,\dots,C+1$；窗口长度 $P$，滑动距离 $L_S$，得 $I_P^{(i)}\in\mathbb{R}^{L_P\times P}$，其中 **原文印刷为** $L_P=\lfloor(L+S-P)/L_S\rfloor+2$（p.3 左栏中部图像清晰显示 `+2`！比标准不重叠末端补齐公式多 1 个 patch；若严格按图 3 的 `L_P` 维度实现，必须保留该 `+2` 并保证越界 patch 补齐策略一致，代码中做成显式配置 `patch_plus_two: true/false`，主文献复现臂默认 true）。
+  - 式 (4)：$I_P^{(i)}=\mathrm{Patch}(I^{(i)})$，$I^{(i)}\in\mathbb{R}^{(L+S)\times 1}$ 为第 $i$ 个变量通道，$i=1,2,\dots,C+1$；窗口长度 $P$，滑动距离 $L_S$，得 $I_P^{(i)}\in\mathbb{R}^{L_P\times P}$，其中 **原文印刷为** $L_P=\lfloor(L+S-P)/L_S\rfloor+2$（p.3 左栏中部图像清晰显示 `+2`！比标准不重叠末端补齐公式多 1 个 patch；若严格按图 3 的 `L_P` 维度实现，必须保留该 `+2` 并保证越界 patch 补齐策略一致，代码中做成显式配置 `patch_plus_two: true/false`，主文献复现变体默认 true）。
   - 式 (5)：$\tilde{I}_P^{(i)}=\mathrm{Linear}_P(I_P^{(i)})$，升维到 $d_m$，即 $\tilde{I}_P^{(i)}\in\mathbb{R}^{L_P\times d_m}$，$d_m$ 为重编码模块模型维度。
 - **词表压缩与 Cross-Attention 对齐**：
   - 将 LLM 原预训练词表 $E\in\mathbb{R}^{V\times D}$ 通过线性组合压缩为 $E'\in\mathbb{R}^{V'\times D}$（$V'\ll V$）。注意：原文只写“通过线性组合将词表压缩至 $E'$”，未给出压缩矩阵的初始化方式、是否可学习、$V'$ 取值！这是**关键复现缺口**（Time-LLM 官方实现为 `nn.Linear(vocab_size, n_vocab)` 作用在转置后的词表上并随机初始化/联合训练，本项目代码需把 `vocab_reduce: linear` 写明并暴露 `n_vocab` 超参）。
@@ -73,7 +73,7 @@
   - 式 (9)：$[\tilde{Q}_k,\tilde{K}_k,\tilde{V}_k]=I^{T}[\tilde{W}_k^{Q},\tilde{W}_k^{K},\tilde{W}_k^{V}]$，其中 $\tilde{W}_k^{Q,K,V}\in\mathbb{R}^{(L+S)\times(d_m/n_H)}$（p.3 右栏底部原文清晰写为 $(L+S)\times(d_m/n_H)$），因此 $\tilde{Q}_k,\tilde{K}_k,\tilde{V}_k\in\mathbb{R}^{(C+1)\times(d_m/n_H)}$。
   - **关键结构特征（也是核心局限）**：$\tilde{W}$ 的第一维是固定的总序列长度 $L+S=480$！也就是说，它把每个变量整条 480 步时间序列**一次性线性压缩**为 $d_m/n_H$ 维向量，再在 $C+1=5$ 个通道间算 $(C+1)\times(C+1)$ 的 softmax 注意力权重 $A_k=\tilde{Q}_k\tilde{K}_k^{T}/\sqrt{d_m/n_H}\in\mathbb{R}^{(C+1)\times(C+1)}$（式 12）。
     - 这带来三个后果：
-      1. **权重形状锁死输入时间长度 $L+S$**：一旦改变历史长度 $L$ 或预测长度 $S$，所有 $\tilde{W}$ 线性层必须重建重训（不具备变窗口泛化能力）；
+      1. **权重形状固定输入时间长度 $L+S$**：一旦改变历史长度 $L$ 或预测长度 $S$，所有 $\tilde{W}$ 线性层必须重建重训（不具备变窗口泛化能力）；
       2. **逐时刻相位信息被全局线性混合稀释**：$A_k$ 是“整条历史+未来”的整体相似度权重，而不是“预测日第 $t$ 步出力应与预测日第 $t$ 步短波辐射/云量强相关”的**时刻对齐（time-aligned）局部交互**。未来段功率补 0 后，$I^{(C+1)}$ 的后 $S$ 维恒为 0，其 $\tilde{Q}$ 向量是历史 384 步功率的投影，却要拿这个向量去和未来时段气象向量算注意力——时间错位！
       3. 式 (10)：$\tilde{I}=\big(\|_{k=1}^{n_H}\tilde{M}_k\big)\tilde{W}^{O})^{T}$，其中 $\tilde{W}^{O}\in\mathbb{R}^{d_m\times(L+S)}$（式 15 写成按行均分 $n_H$ 块的 $\sum_{k}\tilde{M}_k\tilde{W}_k^{O}$ 再转置），把加权后的通道向量再投影回长度 $L+S$，输出 $\tilde{I}\in\mathbb{R}^{(L+S)\times(C+1)}$（p.4 左栏首行文字确认尺寸 $(L+S)\times(C+1)$）。
 
@@ -143,7 +143,7 @@
 | **改进 Time-LLM（本文）** | **22.72** | **56.33** | **95.84** | — |
 
 - **精读关键判断**：
-  1. **原版 Time-LLM 是全场最差模型**：MAE 43.60（比最差的 LSTM 80.15 RMSE 还差，MAE 比 Informer 24.69 高出 76.6%）、RMSE 83.41（比第二名差的 Bi-LSTM 80.15 还差）、$\eta$ 93.74% 垫底。说明在该输入形式下，**原版 Time-LLM 的词表重编程+文本前缀本身几乎没发挥作用，甚至起反作用**（与 Tan et al. 2024《Are Language Models Actually Useful for Time Series Forecasting?》和模态对齐失效文献 [24] Zheng et al. KDD 2025 的观点呼应）。
+  1. **原版 Time-LLM 是全场最差模型**：MAE 43.60（比最差的 LSTM 80.15 RMSE 还差，MAE 比 Informer 24.69 高出 76.6%）、RMSE 83.41（比第二名差的 Bi-LSTM 80.15 还差）、$\eta$ 93.74%，排名末位。说明在该输入形式下，**原版 Time-LLM 的词表重编程+文本前缀本身几乎没发挥作用，甚至起反作用**（与 Tan et al. 2024《Are Language Models Actually Useful for Time Series Forecasting?》和模态对齐失效文献 [24] Zheng et al. KDD 2025 的观点呼应）。
   2. **头条提升数字 47.89% / 32.47% 是相对“最差且未对齐的 Time-LLM”的提升**（相对自身原版 MAE -47.89%、RMSE -32.47%）；若对比**最强基线 Informer**，改进模型 MAE 仅从 24.69 降到 22.72（**约 -7.98%**，1.97/24.69），RMSE 从 59.65 降到 56.33（**约 -5.57%**，3.32/59.65），$\eta$ 从 95.55% 到 95.84%（**+0.29 pp**），且对 iTransformer 的 DM 检验 $p=0.0450$ 仅勉强小于 0.05。说明真正的边际提升空间（协变量交互与时间错位修正）依然很大，且需要更严格的 LLM 消融来证明提升确实来自 LLM 推理而非单纯的跨变量注意力特征工程。
   3. **缺少“仅协变量注意力 + 非 LLM 主干”的消融**：全文没有任何模块级消融表（没有「去掉协变量注意力」「把 LLM 换成纯 MLP/线性层/随机初始化 Transformer」的对比）！这是主文献最大的实验逻辑缺口之一：3.8 只做了 patch 长度/步长敏感性，没有证明 (a) 协变量注意力单独加在非 LLM 模型上是否同样有效（甚至更好）；(b) 冻结 BERT 换成随机初始化 BERT 或移除文本前缀 $H_W$ 后精度掉不掉。这直接回应了 Tan et al. 2024 与 Zheng et al. 2025（文献 [24]）对“LLM 到底有用吗”的质疑。
 
@@ -180,7 +180,7 @@
 | $2 P$ | 61.51 | 63.47 | 58.67 | 58.57 | 67.33 |
 
 - 统计：25 组 $E_{RMS}$ 均值 **59.88 MW**，标准差 **2.48 MW**（约为均值 4%），下/上四分位数 **58.02 / 61.73 MW**。
-- **核对结论**：正文所选 $P=192, L_S=32=192/6$ 正好对应表 3 最小值 56.33（右上角），前后一致。但注意：(1) 作者明确写“模型在**测试集**上的 $E_{RMS}$ 大小……结果汇总如表 3”，即敏感性网格直接在测试集上评估，存在用测试集挑超参的偏差（规范做法应在验证集选调参网格，测试集只跑一次）；(2) 最优格 56.33 低于 25 组均值约 1.43 个标准差，窗口尺度与相位对齐仍有收益空间（例如按物理日周期 96 步对齐 patch 而非 48 h 大 patch 跨日混合）。
+- **核对结论**：正文所选 $P=192, L_S=32=192/6$ 正好对应表 3 最小值 56.33（右上角），前后一致。但注意：(1) 作者明确写“模型在**测试集**上的 $E_{RMS}$ 大小……结果汇总如表 3”，即敏感性网格直接在测试集上评估，存在用测试集挑超参的偏差（规范做法应在验证集选调参网格，测试集只评估一次）；(2) 最优格 56.33 低于 25 组均值约 1.43 个标准差，窗口尺度与相位对齐仍有收益空间（例如按物理日周期 96 步对齐 patch 而非 48 h 大 patch 跨日混合）。
 
 ### 6.4 注意力权重可解释性（3.9 节，p.9，图 7、式 (23)）
 
@@ -221,7 +221,7 @@
 - **作者结论**：所提方法在东佛兰德测试集与西佛兰德零样本任务上 MAE/RMSE 均最优；MAE 和 RMSE 相比原有 Time-LLM 分别降低 47.89% 和 32.47%。
 - **作者给出的未来方向（原话要点）**：在实际应用中可将本文方法作为模型库中的一个模型，通过尝试不同方法并整合多个模型获取更优结果（p.10 右栏）。——属于通用集成展望，未给出具体机制路线。
 - **主文献参考文献中对改进思路最有价值的线索**（仅题录，未读全文，后续如需纳入须按用户规则走粗读/分区核查）：
-  - [24] Zheng L N, Dong C, Zhang W E, et al. *Understanding why large language models can be ineffective in time series analysis: the impact of modality alignment*. KDD 2025: 4026–4037（指出**模态对齐**不当会导致 LLM 在时序分析中失效——直接对应主文献原版 Time-LLM 垫底现象）；
+  - [24] Zheng L N, Dong C, Zhang W E, et al. *Understanding why large language models can be ineffective in time series analysis: the impact of modality alignment*. KDD 2025: 4026–4037（指出**模态对齐**不当会导致 LLM 在时序分析中失效——直接对应主文献原版 Time-LLM 表现最差的现象）；
   - [22] Wang X L, Feng M K, Qiu J, et al. *From news to forecast: integrating event analysis in LLM-based time series forecasting with reflection*. NeurIPS 2024, 37: 58118–58153（文本事件信息+反思机制融入 LLM 时序预测）；
   - [23] Tang H, Zhang C, Jin M Y, et al. *Time series forecasting with LLMs: understanding and enhancing model capabilities*. ACM SIGKDD Explorations Newsletter, 2025, 26(2): 109–118（非 SCI 期刊，属 ACM 通讯栏目，仅作方法线索，正式引用需注意分区约束）。
 
@@ -229,8 +229,8 @@
 
 综合上述逐页核对，主文献及同类 LLM 时序重编程路线暴露出的共性问题可归纳为以下 7 个互相独立又彼此关联的方向（作为本研究问题驱动动机与 Related Work 的证据素材，最终采纳范围以 [research_plan_cn.md](../../research_plan_cn.md) 第 6–8 节为准）：
 
-1. **时间错位的协变量交互 vs 时刻对齐交互**：原文协变量注意力把整条 $(L+S)$ 时间轴通过固定形状线性矩阵 $\tilde{W}\in\mathbb{R}^{(L+S)\times d_h}$ 压成向量再算 $(C+1)$ 通道注意力，既锁死输入长度，又把未来第 $t$ 步气象与历史功率错位混合；未来功率补 0 进一步让 Q/K 语义混杂。→ 候选改进：解耦为**目标段逐时刻局部 cross-attention / patch 级对齐交互**（未来功率 query 由历史周期/晴空轮廓生成或用时间位置 query，不依赖补零 token），支持任意窗口长度。
-2. **LLM 本体贡献未证实、原版 Time-LLM 垫底**：原版 Time-LLM RMSE 83.41 全场最差，且未做“去 LLM/换随机 backbone/换轻量时序编码器”消融。→ 候选改进：设计显式的 LLM 有效性验证臂（冻结 BERT vs 随机 BERT vs 无 LLM 适配器 vs 纯注意力基线），并用更轻量或 decoder-only 架构降低部署门槛；或让 LLM 承担其擅长的**语义/情景推理**（天气类型描述、prompt 情景嵌入）而非纯数值 patch 重编程。
+1. **时间错位的协变量交互 vs 时刻对齐交互**：原文协变量注意力把整条 $(L+S)$ 时间轴通过固定形状线性矩阵 $\tilde{W}\in\mathbb{R}^{(L+S)\times d_h}$ 压成向量再算 $(C+1)$ 通道注意力，既固定输入长度，又把未来第 $t$ 步气象与历史功率错位混合；未来功率补 0 进一步让 Q/K 语义混杂。→ 候选改进：解耦为**目标段逐时刻局部 cross-attention / patch 级对齐交互**（未来功率 query 由历史周期/晴空轮廓生成或用时间位置 query，不依赖补零 token），支持任意窗口长度。
+2. **LLM 本体贡献未证实、原版 Time-LLM 排名末位**：原版 Time-LLM RMSE 83.41 全场最差，且未做“去 LLM/换随机 backbone/换轻量时序编码器”消融。→ 候选改进：设计显式的 LLM 有效性验证设置（冻结 BERT vs 随机 BERT vs 无 LLM 适配器 vs 纯注意力基线），并用更轻量或 decoder-only 架构降低部署门槛；或让 LLM 承担其擅长的**语义/情景推理**（天气类型描述、prompt 情景嵌入）而非纯数值 patch 重编程。
 3. **物理先验缺失与“历史惯性 vs 未来预报”硬摇摆**：图 6c 暴露基线在非晴即阴摆动（跟历史偏大 vs 跟预报偏小且抖）。主文献直接把功率做 Z-score 扔进黑箱，没有晴空辐照分解、太阳几何或昼夜周期先验，也没有显式处理 NWP 预报误差。→ 候选改进：引入晴空辐照/晴空功率指数（clear-sky index）分解 + 置信度门控融合（clear-sky 物理底座 + LLM/时序残差修正）。
 4. **文本提示 $H_W$ 静态且内容不明**：prompt 只是固定“预测问题描述”，所有样本、所有天气共用同一段静态文本前缀，$L_{\mathrm{prompt}}$ 与措辞均未披露。→ 候选改进：**样本自适应的动态文本/语义情景提示**（根据当日天气预报特征生成天气类型/波动等级/季节标签等离散或连续情景描述嵌入，或用 Soft Prompt 与物理特征联合生成前缀），让 LLM 的语义条件推理能力真正参与不同天气情景下的决策。
 5. **注意力权重近似均匀（0.17–0.24）且可视化配置不一致（$n_H=1$ vs 8）**：通道注意力几乎接近均匀分布。→ 候选改进：稀疏化/温度可调或基于物理相关性的注意力正则，或用更细粒度的门控/双线性时间-变量二维交互替代静态通道 softmax。

@@ -124,15 +124,15 @@
 **归因与逻辑链条（从表面失败到机制证据，再到公平同子集判断）**：
 
 1. **表面结论：MATNet `fw`-only 不仅输给了强树，也输给了简单线性锚点与单变量树，且优势完全无月份/云况支撑**：
-   - 总体 **14.98%** 比 `linear_sw_cosz`（14.15%）差 **+0.82 pp**（CI +0.42~+1.22），比仅吃 **1 个 NWP 变量（GHI）** 的 `lgbm_swdown`（14.59%）也差 **+0.39 pp**（CI +0.04~+0.72，`prob_better=0.986`）。这个反证很关键：MATNet 有 7 个 NWP 输入，信息维度远多于单 GHI 模型，却仍跑输 `lgbm_swdown`——**失败不能归咎于「NWP 输入通道不够」，核心在训练样本规模与优化机制错位**。
+   - 总体 **14.98%** 比 `linear_sw_cosz`（14.15%）差 **+0.82 pp**（CI +0.42~+1.22），比仅吃 **1 个 NWP 变量（GHI）** 的 `lgbm_swdown`（14.59%）也差 **+0.39 pp**（CI +0.04~+0.72，`prob_better=0.986`）。这个反证很关键：MATNet 有 7 个 NWP 输入，信息维度远多于单 GHI 模型，却仍低于 `lgbm_swdown`——**失败不能归咎于「NWP 输入通道不够」，核心在训练样本规模与优化机制错位**。
    - 11 个目标月份的池化 nRMSE **没有任何一个月低于 `lgbm_full`**；87 折中折级 nRMSE 胜过 `lgbm_full` 的仅 **15 折（17.2%）**。在 Baseline 中 `lgbm_full` 尚能与线性持平的强云遮组（`cs_index<0.4`），MATNet 为 **16.03%**（显著差于线性 +1.31 pp，CI +0.43~+2.15）；在换季 `2019-03` 偏差达 **−1.20 MW**（低估），表现比换季劣势的 `lgbm_full` 更脆弱。
 2. **机制取证：训练损失口径错位触发「全 0 吸引子」塌缩，放大了失败**：
    - 预算与收敛层面：`best_epoch` 中位数仅 **32**（均值 53.0），**26/87 折（30%）在 <20 epochs 就到验证最优**，随后 100 多轮验证损失上升（小样本严重过拟合）；`n_fit_windows` 与 `best_epoch` 正相关（r=0.33，训练窗口越少越早过拟合）。
    - 塌缩层面：有 **6 折**测试预测容量标幺标准差 **< 0.01**（最小 `1.8e-10`，预测完全恒常），按 `best_epoch <= 2` 计则有 **8 折**，**全部集中在 `station09`**（全部 8 折都在第 1–2 epoch 后验证损失恒定不变、200 轮空转后被迫选回 epoch 1–2 权重）。结果 `station09` 的 `matnet_fw` **nRMSE 高达 19.72%**（`lgbm_full` 在该站仅 **6.55%**、线性锚点仅 **6.27%**），该站 **68.2% 白天行预测为 0**、平均预测标幺仅 0.0017（真实均值 0.1565）。
-   - 单折过程诊断（`station09_2018-11`，cutoff 前数据实测）揭示了因果机制：训练目标是**含夜间 0 的全 96 步 MSE**，该折 `fit_y` 全天均值标幺仅 **0.0638**（夜间全 0、白天峰值有限），导致「预测全 0」天然就是极低的 MSE 吸引子（全 0 的 MSE≈真值平方均值）；初始模型输出偏高（ep1 预测上限 0.576）使梯度猛地把输出往 0 压，`lr=1e-3` 步长下 `ep2` 预测上限即从 0.576 掉到 0.086，`ep4` 掉到 0.0042，`ep5` 到 0.0003——输出在 **Sigmoid 负饱和区梯度消失**、网络锁死在恒 0 附近。而业务评估只看白天行，**训练 MSE 奖励夜间归零与压平低出力、测试却只考白天**，两者错位是塌缩的直接温床。其他站因白天均值标幺更高（如 `station00` 对应折 `fit_y` 均值 0.139）未陷入该陷阱，但普遍过拟合。
+   - 单折过程诊断（`station09_2018-11`，cutoff 前数据实测）揭示了因果机制：训练目标是**含夜间 0 的全 96 步 MSE**，该折 `fit_y` 全天均值标幺仅 **0.0638**（夜间全 0、白天峰值有限），导致「预测全 0」天然就是极低的 MSE 吸引子（全 0 的 MSE≈真值平方均值）；初始模型输出偏高（ep1 预测上限 0.576）使梯度猛地把输出往 0 压，`lr=1e-3` 步长下 `ep2` 预测上限即从 0.576 掉到 0.086，`ep4` 掉到 0.0042，`ep5` 到 0.0003——输出在 **Sigmoid 负饱和区梯度消失**、网络固定在恒 0 附近。而业务评估只看白天行，**训练 MSE 奖励夜间归零与压平低出力、测试却只考白天**，两者错位是塌缩的直接温床。其他站因白天均值标幺更高（如 `station00` 对应折 `fit_y` 均值 0.139）未陷入该陷阱，但普遍过拟合。
 3. **公平同子集检验（严格遵守报告 5.1 节同子集对比原则，不用不同行数直接比）**：训练塌缩固然是失败放大器，但必须回答「剔除塌缩后 MATNet 本身是否其实能打」。在固定剔除规则下的共同子集上重算全部模型与配对 bootstrap（2000 次、seed 20261222）：
-   - 剔除 6 个预测标幺 std < 0.01 的塌缩折后（**同一 81 折 / 98,178 行**）：`matnet_fw` **14.43%**、`linear_sw_cosz` **14.53%**、`lgbm_full` **13.25%**、`lgbm_phys` 13.84%。MATNet 相对线性锚点差 **−0.11 pp（95% CI −0.54~+0.29，跨 0 不显著，属打平）**，但相对 `lgbm_full` 仍显著落后 **+1.18 pp（CI +0.86~+1.47）**。
-   - 更宽口径剔除全部 8 个 `best_epoch <= 2` 折（恰等于去掉 `station09` 全站，**同一 79 折 / 96,023 行**）：`matnet_fw` **14.45%** vs `linear_sw_cosz` **14.68%**（差 −0.23 pp，CI −0.67~+0.18 仍打平）vs `lgbm_full` **13.38%**（MATNet 仍差 +1.07 pp，CI +0.76~+1.38）。
+   - 剔除 6 个预测标幺 std < 0.01 的塌缩折后（**同一 81 折 / 98,178 行**）：`matnet_fw` **14.43%**、`linear_sw_cosz` **14.53%**、`lgbm_full` **13.25%**、`lgbm_phys` 13.84%。MATNet 相对线性锚点差 **−0.11 pp（95% CI −0.54~+0.29，跨 0 不显著，属无显著差异）**，但相对 `lgbm_full` 仍显著落后 **+1.18 pp（CI +0.86~+1.47）**。
+   - 更宽口径剔除全部 8 个 `best_epoch <= 2` 折（恰等于去掉 `station09` 全站，**同一 79 折 / 96,023 行**）：`matnet_fw` **14.45%** vs `linear_sw_cosz` **14.68%**（差 −0.23 pp，CI −0.67~+0.18 仍无显著差异）vs `lgbm_full` **13.38%**（MATNet 仍差 +1.07 pp，CI +0.76~+1.38）。
    - **结论稳健**：即使完全排除塌缩事故，纯 NWP `fw`-only MATNet 的拟合能力也只相当于一个 2 特征线性模型，距 14 特征强树仍有约 1.1–1.2 pp 的显著差距。
 4. **文献对照与对改进阶段的结论性输入**：
    - 本结果**印证了文献阅读笔记（`projects/pv_pvod_day_ahead/literature/reading_notes/tortora-2026-matnet.md`）事前列出的四点不可比预警**：原文在 Hebei（PVOD `station00`）报的 RMSE 0.0763 来自**完美未来气象代理（零 NWP 误差）+ 1 h 分辨率含夜间零功率 + 跨站 zero-shot**，放到真实 WRF NWP + 严格业务 cutoff + 白天掩码 + 单站小样本从头训练下完全不成立。MATNet 原文自身也声明 33 维 `fw` 用实测记录替代存档预报是「controlled experimental proxy」（Tortora et al. 2026, *Front. Artif. Intell.*, `10.3389/frai.2026.1891798`），本实验正是把它的未来支路还原成真实预报后的结果。
@@ -148,7 +148,7 @@
 - XGBoost（3 seeds 预测均值）：**14.07%**（CI 13.54–14.62）；
 - OLS14（与 `lgbm_full` 同 14 特征线性回归）：**17.73%**（CI 16.39–19.00）。
 
-未在新框重跑、仅作历史或事后探索的项：DLinear 适配（旧 n=104,467 下 16.74%）、`p48` 与训练天数 gate（事后探索，不入主表）。撤回目录 `reports/main/`（0 h 泄漏缓冲）与 `reports/sensitivity/` 禁止引用。
+未在新框架重新运行、仅作历史或事后探索的项：DLinear 适配（旧 n=104,467 下 16.74%）、`p48` 与训练天数 gate（事后探索，不入主表）。撤回目录 `reports/main/`（0 h 泄漏缓冲）与 `reports/sensitivity/` 禁止引用。
 
 ### 4.5 我方自建的深度模型业务窗口适配对照（不与 NWP-only 主表混排名）
 
@@ -158,8 +158,8 @@
 
 **方法论与实验细节设计依据（参考优秀领域论文的对比实验设计）**：改进实验不临时在测试集上挑方案，统一遵守「预先声明全部受试变体并全部公布（含负结果与 CI 跨 0 项），主协议 87 折 / 105,083 白天框 / `train_cut` / 2000 次日块配对 bootstrap（seed 20261222）与统一 `[0, cap]` 后处理不变，自研改进变体不冒充文献原模型也不改动 7 主模型主表」的规则。具体实验细节设计参考以下已读全文的文献惯例：
 - **模块与输入消融范式**：Tao et al. 2024（PTFNet，*Applied Energy* 373:123825，`10.1016/j.apenergy.2024.123825`）的 **`Original`（14 特征）vs `Augmented`（+6 个物理/几何衍生特征）** 受控对比与组件消融（同时吸取其正文只列 7/10 基线的选择偏差教训，本报告**全量列出所有受试变体**）；Ouyang et al. 2025（MSTFCN，*Energy Informatics*，`10.1186/s42162-025-00531-7`）的 `Original` vs `Augmented` 消融与**多随机初始化重复验证**（原文 10 次取均值，本阶段预算内取 3 个固定 seeds `20261222/23/24` 且**每个 seed 同步重训基线做同 seed 配对**）；Liu et al. 2025（CDG，`10.1016/j.enbuild.2024.115212`）的分项机制拆解与 5 次独立重复思想。
-- **因果根因干预（failure analysis + fix validation）**：把 SOTA 的因果假设拆成「只改训练损失」与「训练+选模损失同时改」两臂，控制结构/超参/种子/窗口数组严格逐位不变（`window_construction_identical_to_baseline: true` 断言通过、`branch_equiv_diff=0.0`），证明效应来自哪一环，而不是事后讲故事。
-- 改进变体角色一律记为 `improvement_ablation_candidate`（自研机制组合），**不写入 `method_register.csv` 领域基线名额，不改动第 3 节主表 7 模型与 12.93% 主结果**；若未来晋升主模型须用户另行拍板并改协议配置。
+- **因果根因干预（failure analysis + fix validation）**：把 SOTA 的因果假设拆成「只改训练损失」与「训练+选模损失同时改」两组变体，控制结构/超参/种子/窗口数组严格逐位不变（`window_construction_identical_to_baseline: true` 断言通过、`branch_equiv_diff=0.0`），证明效应来自哪一环，而非事后解释。
+- 改进变体角色一律记为 `improvement_ablation_candidate`（自研机制组合），**不写入 `method_register.csv` 领域基线名额，不改动第 3 节主表 7 模型与 12.93% 主结果**；若未来晋升主模型须用户另行确认并改协议配置。
 
 #### 4.6.1 第一轮 A：MOS 校正、晴空目标与自适应融合的 2×2 + 融合消融（负结果边界）
 
@@ -183,35 +183,35 @@
   2. `blend` 的两个组分高度同源（都吃同一套 NWP GHI，误差强相关），缺少 AnEn 原文多 NWP 源的独立性；且内层验证段是训练期尾部 20% 天数，与目标月之间存在季节漂移（呼应 Bergmeir 2018 对非平稳序列内层验证外推的告诫与 Persson 2017 的验证-测试季节漂移实证），在内层验证学到的混合权重搬到目标月失效。
   - 结果目录（全部新建未覆盖旧结果）：`reports/improve_ablation_business_day_ahead/`、`reports/improve_ablation_seed_20261223/`、`reports/improve_ablation_seed_20261224/`，汇总在 `reports/improve_synthesis/`（脚本 `imp_deep.py`）。
 
-#### 4.6.2 SOTA 机理因果干预：白天掩码 MSE 两臂全量实验（证实塌缩根因，也暴露欠样本抖动本质）
+#### 4.6.2 SOTA 机理因果干预：白天掩码 MSE 两组变体全量实验（证实塌缩根因，也暴露欠样本抖动本质）
 
-**干预设计**：用 `projects/pv_pvod_day_ahead/mat_dayloss.py` 跑两臂全量 87 折（各写全新目录 `reports/matnet_train_only_business_day_ahead/` 与 `reports/matnet_train_and_val_business_day_ahead/`），与 4.3 节原版 `matnet_orig` 严格同一模型类、超参、batch=16、200 epochs、seed 20261222、学习率调度与 80/20 内层窗口（脚本启动时断言 `fit_x/fit_y/val_x/val_y` 与原版 `np.array_equal` 完全相等才运行）：
-- 臂 1 `train_only`：训练 loss 改为只在窗口内 `cosz > cos(85°)` 白天槽位求加权平均 MSE（`sum(mask·err²)/sum(mask)`），**选模验证 loss 仍用原版全 96 步 MSE**——分离纯训练损失的作用。
-- 臂 2 `train_and_val`：训练 loss 与内层验证选模 loss **同时**改为白天槽位 MSE（口径与主协议白天业务评估对齐）。
-- 三臂在**完全相同的 105,083 白天行**上直接配对 bootstrap（无需子集剔除）。跨臂对比脚本 `projects/pv_pvod_day_ahead/dayloss_eval.py`，结果在 `reports/dayloss_synthesis/`。
-- **补充臂 3 `mat_minmax`（目标 min-max 缩放，保留全 96 步 MSE）**：2026-12-25 在另一台 RTX 3070 Ti Laptop 上先行完成，现以独立脚本 `projects/pv_pvod_day_ahead/mat_minmax.py` 归档（不改动 `matnet_baseline.py` 原版代码）。它**不去掉夜间锚点**，只把训练目标从 `y/cap_mw`（容量标幺 Sigmoid）改为**截点前实测功率 min-max 缩放**（预测反变换回 MW 后同样 clip `[0, cap]`），输入 NWP 窗口与原版逐元素相等（脚本启动断言）。结果独立存放于 `reports/matnet_minmax_target_business_day_ahead/`。
+**干预设计**：用 `projects/pv_pvod_day_ahead/mat_dayloss.py` 运行两组变体的全量 87 折（各写全新目录 `reports/matnet_train_only_business_day_ahead/` 与 `reports/matnet_train_and_val_business_day_ahead/`），与 4.3 节原版 `matnet_orig` 严格同一模型类、超参、batch=16、200 epochs、seed 20261222、学习率调度与 80/20 内层窗口（脚本启动时断言 `fit_x/fit_y/val_x/val_y` 与原版 `np.array_equal` 完全相等才运行）：
+- 变体 1 `train_only`：训练 loss 改为只在窗口内 `cosz > cos(85°)` 白天槽位求加权平均 MSE（`sum(mask·err²)/sum(mask)`），**选模验证 loss 仍用原版全 96 步 MSE**——分离纯训练损失的作用。
+- 变体 2 `train_and_val`：训练 loss 与内层验证选模 loss **同时**改为白天槽位 MSE（口径与主协议白天业务评估对齐）。
+- 三个变体在**完全相同的 105,083 白天行**上直接配对 bootstrap（无需子集剔除）。跨变体对比脚本 `projects/pv_pvod_day_ahead/dayloss_eval.py`，结果在 `reports/dayloss_synthesis/`。
+- **补充变体 3 `mat_minmax`（目标 min-max 缩放，保留全 96 步 MSE）**：2026-12-25 在另一台 RTX 3070 Ti Laptop 上先行完成，现以独立脚本 `projects/pv_pvod_day_ahead/mat_minmax.py` 归档（不改动 `matnet_baseline.py` 原版代码）。它**不去掉夜间锚点**，只把训练目标从 `y/cap_mw`（容量标幺 Sigmoid）改为**截点前实测功率 min-max 缩放**（预测反变换回 MW 后同样 clip `[0, cap]`），输入 NWP 窗口与原版逐元素相等（脚本启动断言）。结果独立存放于 `reports/matnet_minmax_target_business_day_ahead/`。
 
-| MATNet 臂（同 105,083 白天行） | nRMSE_cap% (95% CI) | 相对 `matnet_orig` 配对差 pp（95% CI） | 塌缩折数（pred 标幺 std<0.01） | `station09` nRMSE | `station09` 平均预测标幺（真值 0.1565） |
+| MATNet 变体（同 105,083 白天行） | nRMSE_cap% (95% CI) | 相对 `matnet_orig` 配对差 pp（95% CI） | 塌缩折数（pred 标幺 std<0.01） | `station09` nRMSE | `station09` 平均预测标幺（真值 0.1565） |
 |---|---:|---|---:|---:|---:|
 | `matnet_orig`（全 96 步 MSE） | 14.98 (14.53–15.42) | — | 6 | 19.72% | 0.0017 |
-| 臂 1 `train_only`（仅训练白天掩码） | 15.69 (15.23–16.14) | **+0.71 (+0.45 ~ +0.96)**（显著变差） | **0** | **13.48%** | 0.1692 |
-| 臂 2 `train_and_val`（训练+选模白天掩码） | 14.99 (14.54–15.45) | +0.01（−0.24 ~ +0.25）（打平） | **0** | **13.20%** | 0.1668 |
-| 补充臂 3 `mat_minmax`（目标 min-max，全槽 MSE） | 14.27 (13.78–14.77) | 点值 −0.71（跨机未算配对 CI） | **0** | **7.10%** | 0.1303 |
+| 变体 1 `train_only`（仅训练白天掩码） | 15.69 (15.23–16.14) | **+0.71 (+0.45 ~ +0.96)**（显著变差） | **0** | **13.48%** | 0.1692 |
+| 变体 2 `train_and_val`（训练+选模白天掩码） | 14.99 (14.54–15.45) | +0.01（−0.24 ~ +0.25）（无显著差异） | **0** | **13.20%** | 0.1668 |
+| 补充变体 3 `mat_minmax`（目标 min-max，全槽 MSE） | 14.27 (13.78–14.77) | 点值 −0.71（跨机未算配对 CI） | **0** | **7.10%** | 0.1303 |
 
 **因果结论（三层分离，既有证实也有证伪）**：
 1. **证实（训练侧根因）**：4.3 节提出的「含夜间 MSE 导致低出力序列陷入全 0 吸引子」假说被因果干预**直接证实**——只改训练 MSE 的掩码（不动选模指标）就使塌缩折数从 **6 降到 0**，`station09` 平均预测从 0.0017 恢复到 0.169（夜间零值不再奖励全 0 输出，模型重新学习白天曲线，该站白天内层验证最优 MSE 降至约 0.0011–0.019 并正常选到 `best_ep` 16–67 而不再停在 1–2）。
-2. **证伪（整体精度假设）**：消除塌缩**并没有换来总体精度提升**。`train_and_val` 总体 14.99% 与原版 14.98% 完全打平；`train_only` 更显著恶化到 15.69%（训练要求白天非零、选模却仍惩罚夜间非零，出现「目标撕裂」，选出的 checkpoint 在两套标准之间妥协失真——所以**训练目标与选模标准必须对齐一致**这一一般原则在此得到印证）。分站看，`station09` 改善的约 6.2–6.5 pp 被 `station03`（13.60%→19.98%）、`station05`（12.84%→17.98%）、`station06`（9.49%→10.78%）等站的明显恶化抵消掉了。
+2. **证伪（整体精度假设）**：消除塌缩**并没有换来总体精度提升**。`train_and_val` 总体 14.99% 与原版 14.98% 完全无显著差异；`train_only` 更显著恶化到 15.69%（训练要求白天非零、选模却仍惩罚夜间非零，出现「目标撕裂」，选出的 checkpoint 在两套标准之间妥协失真——所以**训练目标与选模标准必须对齐一致**这一一般原则在此得到印证）。分站看，`station09` 改善的约 6.2–6.5 pp 被 `station03`（13.60%→19.98%）、`station05`（12.84%→17.98%）、`station06`（9.49%→10.78%）等站的明显恶化抵消掉了。
 3. **波形取证揭示深层瓶颈（为什么去掉夜间后别的站又变坏）**：这些变差的站预测均值与总标准差看似正常（如 `station03` 预测均值 0.40 / 标准差 0.25 对真值 0.375 / 0.26），但**日内相邻 15 min 预测差分标准差暴涨**——`station03` 的 `matnet_dayval` 差分 std 达 **0.104**，是真实曲线（0.074）的 **1.4 倍**、`lgbm_full`（0.036）的 **2.8 倍**（`station09` 干预后预测差分 std 0.071 也是真实 0.034 的 2.1 倍）；其代价是相关系数下降（`station03` corr 从 0.868 降到 0.704）。原因在于官方 `_fw_forward` 只取序列**最后一个 token 的隐向量**经 `fc2`（`Linear(d_model, 96)`）直接吐出 96 个独立标量，槽位之间缺乏局部卷积/序列平滑约束：含夜间 MSE 时大量零目标起了「零点锚定」压制高频噪声（代价是低出力站塌缩），去掉夜间锚定后在每折仅 24–267 个训练日块的小样本下，各槽位独立权重分别拟合训练噪声，产生**逐槽位过拟合的高频锯齿（超离散 overdispersion）**。
    - 与之对照，**`lgbm_full` 则处于相反的「欠离散」（underdispersion）状态**：`lgbm_full` 在 `station03/05/09` 的日内差分 std 仅为真实曲线的 **0.49 / 0.39 / 0.44 倍**（曲线明显比真实平滑），这与 Mayer & Gróf (2021) 指出的均值型预测模型方差低估（underdispersion）现象一致。
    - **文献与理论归纳**：这印证了 Dolara et al. (2015, `10.1016/j.solener.2015.06.017`) 与 Mayer & Gróf (2021, `10.1016/j.apenergy.2020.116239`) 的共同判断——**模型结构复杂度本身不是精度瓶颈，训练/标定数据量与输入信息才是**；在 663 万激活参数（完整模型实例 2,006 万参数）对 24–267 个训练日块的极端参数-样本比下，单改损失掩码无法突破深度网络的样本量极限（Bergmeir 2018 的小样本过拟合与非平稳验证逻辑同样适用）。
-4. **补充旁证（目标缩放臂，跨机非同批配对）**：`mat_minmax` 表明无需去掉夜间锚点，仅把目标改为截点前功率 min-max 缩放即可消除全部塌缩折（最小折标幺 std 由 `1.8e-10` 升至 **0.0524**），并把 `station09` 从 19.72% 修复到 **7.10%**（接近 `lgbm_full` 在该站的 6.55%），总体降至 **14.27%**（与 `lgbm_full` 差 **+1.34 pp [95% CI +1.05~+1.62]** 仍显著差；与 `linear_sw_cosz` 差 **+0.12 pp [−0.29~+0.51]** 打平）。机制与 4.3 节「全 0 吸引子」解释相容：min-max 按本站截点前功率极差拉伸了低出力站的目标动态范围，减轻了 Sigmoid 负饱和区梯度消失。注意该臂在 3070 Ti Laptop（2026-12-25）上训练，与 4.3/4.6.2 的 4080 SUPER（2026-12-26）硬件不同，本机暂无 `matnet_orig` 逐样本 parquet，故只报点值差 −0.71 pp、**不宣称相对原版的配对显著性**；其角色为 `target_scaling_ablation_not_primary`，不进主表也不替代 4.3 节原版 SOTA 锚点。
+4. **补充旁证（目标缩放变体，跨机非同批配对）**：`mat_minmax` 表明无需去掉夜间锚点，仅把目标改为截点前功率 min-max 缩放即可消除全部塌缩折（最小折标幺 std 由 `1.8e-10` 升至 **0.0524**），并把 `station09` 从 19.72% 修复到 **7.10%**（接近 `lgbm_full` 在该站的 6.55%），总体降至 **14.27%**（与 `lgbm_full` 差 **+1.34 pp [95% CI +1.05~+1.62]** 仍显著差；与 `linear_sw_cosz` 差 **+0.12 pp [−0.29~+0.51]** 无显著差异）。机制与 4.3 节「全 0 吸引子」解释相容：min-max 按本站截点前功率极差拉伸了低出力站的目标动态范围，减轻了 Sigmoid 负饱和区梯度消失。注意该变体在 3070 Ti Laptop（2026-12-25）上训练，与 4.3/4.6.2 的 4080 SUPER（2026-12-26）硬件不同，本机暂无 `matnet_orig` 逐样本 parquet，故只报点值差 −0.71 pp、**不宣称相对原版的配对显著性**；其角色为 `target_scaling_ablation_not_primary`，不进主表也不替代 4.3 节原版 SOTA 锚点。
 
 #### 4.6.3 第二轮（主线正向改进）：物理分解/转置 + 业务合法 NWP 上下文特征增强
 
 **承上启下的逻辑推理**：前两轮分别排除了「后处理纠偏」（MOS 显著有害）和「大深度模型单改损失掩码」（抖动且欠样本）两条路。但回看 Baseline 已证实的两个事实——(i) `lgbm_full` 相比只用 GHI+cosz 的 `lgbm_phys` 仍显著好 **0.56 pp**（多维输入信息红利仍在）；(ii) 深度序列模型唯一比逐行独立 LGBM 多使用的合法信息是**目标日 NWP 序列的相邻时效上下文**（`PTFNet/MSTFCN/CDG` 都用序列输入，而逐行 `lgbm_full` 只读单点 NWP）——就提出了一个干净可证伪的假设：**把组件倾斜面物理量与业务时点已可知的同一 WRF 预报文件内的邻时 NWP 信息显式做成物理/上下文特征，交给超参与训练流程完全不变、低方差抗过拟合的 LGBM，能否在不动模型复杂度的前提下拿到信息增益？**
 
 **实验设计与输入特征（完全对齐 PTFNet `Original vs Augmented` 与 2×2 因子范式）**：
-- 模型与训练零改动：所有特征集都用同一个 `pvc._fit_lgb`（主表 `lgbm` 段超参、`0.8` 时间顺序内层早停、再全量重训）与同一 `train_cut`。脚本内置自检：在 seed 20261222 下基准特征集 `f_base` 跑出的预测与主表 `lgbm_full` 最大绝对差为 **0.000e+00 MW**，证明唯一变量就是特征列。
+- 模型与训练零改动：所有特征集都用同一个 `pvc._fit_lgb`（主表 `lgbm` 段超参、`0.8` 时间顺序内层早停、再全量重训）与同一 `train_cut`。脚本内置自检：在 seed 20261222 下基准特征集 `f_base` 生成的预测与主表 `lgbm_full` 最大绝对差为 **0.000e+00 MW**，证明唯一变量就是特征列。
 - 2×2 因子特征组（`phys` 6 列与 `ctx` 5 列均写死在 `config.yaml` 的 `improve_feat` 段）：
   - **基线 `f_base`**（14 列）：主表 `FULL_FEATS`（7 NWP + 5 时间几何 + `cs_index` + `temp_cell`）。
   - **物理模块 `phys`（+6 列 = 20 特征，列数恰与 PTFNet 增强版相同）**：`nwp_dhi`（闭合散射 `max(GHI − DNI·cosz, 0)`，AnEn 2019 三辐照输入依据）、`nwp_diffuse_frac`（`DHI/max(GHI,10)`）、`nwp_beam_ratio`（`DNI/max(GHI,10)`）、`nwp_poa`（倾斜面辐照 POA）、`poa_cell_temp`（基于 POA 的 NOCT 电池温度）、`cos_aoi`（组件入射角余弦）。POA/倾角/`cos_aoi` 严格复用本仓库已核验的 `physical_chain.py` 几何与公式（解析 `metadata.csv` 的 `Array_Tilt`、南向 180°、Liu-Jordan 天空项 + 地面反照率 0.2 + 直射项、NOCT=45°C 从 `config.yaml` 既有 `physical_chain` 段显式读取），依据 Mayer & Gróf (2021)「分离与转置对链间误差贡献最大」和 PTFNet 的物理中间量增强实证。
@@ -241,7 +241,7 @@
 - **站点层面无显著副作用、多数显著改善**：主 seed 下 `f_phys_ctx` 在 **10 个站的 nRMSE 点值全部低于 `lgbm_full`**（改善 −0.004 ~ −0.462 pp），其中 **5 个站的配对 95% CI 显著小于 0**——`station06` −0.462（−0.684~−0.242）、`station00` −0.395（−0.589~−0.212）、`station03` −0.365（−0.524~−0.205）、`station04` −0.240（−0.463~−0.033）、`station02` −0.170（−0.341~−0.003）；其余 5 站 CI 跨 0（`station01/05/07/08/09`），**没有任何一个站显著变差**。87 折中折级 nRMSE 优于 `lgbm_full` 的有 **60 折（69.0%）**（优于线性锚点的有 63 折，72.4%）。
 - **缩小了「强云遮场景增益缺失」短板**：在 4.2 节 `lgbm_full` 对线性无显著优势的强云遮组（`cs_index < 0.4`），`f_phys_ctx` 达 **14.52%**，相对 `lgbm_full`（14.67%）配对改善 **−0.151 pp（95% CI −0.310 ~ −0.002，显著）**；其中单 `f_ctx` 在该组为 14.53%，说明**邻域 NWP 云团上下文在强云遮条件下补上了单点逐行特征看不到的云团平滑/边界信息**。过渡云况组改善 −0.187 pp（CI −0.275~−0.107）。
 - **未根除换季外推边界（如实记录）**：`2019-03` 池化月 nRMSE `f_phys_ctx` 为 **12.54%**（优于 `lgbm_full` 的 12.71%，但仍明显高于线性锚点的 **11.18%**）；`2019-01` 池化点值（10.00%）也略高于 `lgbm_full`（9.63%）。即特征增强带来了普遍而稳健的误差下降，但**跨季节 NWP 系统偏差漂移（Liu et al. 2025 CDG 指出的核心问题）导致树模型在个别换季月份不如线性锚点**这一结构性问题仍未解决，留作后续独立课题（如训练折内显式的季节/域加权微调机制），不在本轮继续加试刷分。
-- **迭代收敛纪律与未晋升声明**：第一轮负结果促使改向输入信息端设计第二轮，第二轮即取得跨种子一致显著的正结果，因此**在第 2 轮验证成立后主动收敛停止（远低于 10 轮上限），不在测试集上继续试探更多特征变体以防多重比较过拟合**。主表第 3 节仍保留 `lgbm_full`（12.93%）为当前正式主结果；`f_phys_ctx` 作为已验证的**改进候选特征集**记录在本节，是否正式晋升替代主模型由用户拍板后另立版本与核对。
+- **迭代收敛纪律与未晋升声明**：第一轮负结果促使改向输入信息端设计第二轮，第二轮即取得跨种子一致显著的正结果，因此**在第 2 轮验证成立后主动收敛停止（远低于 10 轮上限），不在测试集上继续试探更多特征变体以防多重比较过拟合**。主表第 3 节仍保留 `lgbm_full`（12.93%）为当前正式主结果；`f_phys_ctx` 作为已验证的**改进候选特征集**记录在本节，是否正式晋升替代主模型由用户确认后另立版本与核对。
 - **可追溯脚本与结果目录**：
   - 第 2 轮脚本：`projects/pv_pvod_day_ahead/imp_feat.py`（主运行）、`projects/pv_pvod_day_ahead/feat_deep.py`（多 seed 均值与分层 bootstrap）；
   - 第 2 轮结果目录：`projects/pv_pvod_day_ahead/reports/improve_feat_ablation/`（各 seed 的总体指标、bootstrap 与小汇总表；逐样本 `predictions.parquet` 只留本地），多 seed 均值与分层 bootstrap 汇总表在 `projects/pv_pvod_day_ahead/reports/improve_feat_summary/`。
@@ -286,12 +286,12 @@
 4. 主指标分母是铭牌容量而非开机/考核容量；DLinear、`p48`、训练天数 gate 等仍是旧框或事后探索，不与 105,083 主表混比；按 Yang et al. (2020)，`nrmse_cap_pct` 只在本框内排序有效，不跨文献/数据集直接比数字大小；
 5. 部分文献适配口径边界仍需留痕：AnEn 固定 Table III 参数已完成图片目视核对（2026-12-25），但仍属单站 EDAC 固定参数适配（4.1 节）；MATNet `fw`-only 属官方 `branch_ablation` 思想在 PVOD 字段/分辨率/时间切分下的深度适配，不能代表 MATNet 原论文在完美代理下的性能上界（4.3 节）。
 
-**下一步主线（已收敛为单数据集三阶段流水线，2026-12-26 拍板）**
+**下一步主线（已收敛为单数据集三阶段流水线，2026-12-26 确认）**
 1. 实验范围固定：**现阶段只在 PVOD v5（10 站、约一年）上做预测实验**；其余外部公开数据集已完成数据准备与画像备查（见第 9 节），不在本阶段做外部数据集对比实验。跨数据集泛化留待后续以独立 `projects/<case_name>/` 与独立协议单独验证。
 2. 路线 **baseline → SOTA → 改进** 三阶段依次执行并收敛完毕：
    - **baseline（已完成，见 4.1、4.2 节）**：7 主模型 + 3 非深度领域适配基线 + 方法对照分层整理与误差逻辑链已形成；Persson GBRT 经全文核实属 1–6 h 短临任务移出日前候选（4.1 节）。
-   - **SOTA（已完成，见 4.3、4.5 节）**：MATNet `fw`-only 真实 NWP 适配 87 折全量已完成（总体 14.98%，剔除塌缩折同子集 14.43% 与线性打平、落后 `lgbm_full` +1.18 pp）；Cross-Unet 含历史适配版（14.13%）单列 4.5 节作补充参照。
-   - **改进（已完成并收敛，见 4.6 节）**：第 1 轮后处理 MOS/晴空目标/融合（负结果与打平边界）与 MATNet 白天掩码根因干预（证实训练侧全 0 吸引子、揭示欠样本槽位抖动）已完成；第 2 轮物理分解/转置 + NWP 日内上下文特征增强取得显著且跨 3 seeds 一致的正结果（主种子 `f_phys_ctx` **12.75%**，配对改善 −0.185 pp），主动收敛不再追加测试集试探。
+   - **SOTA（已完成，见 4.3、4.5 节）**：MATNet `fw`-only 真实 NWP 适配 87 折全量已完成（总体 14.98%，剔除塌缩折同子集 14.43% 与线性差异不显著、落后 `lgbm_full` +1.18 pp）；Cross-Unet 含历史适配版（14.13%）单列 4.5 节作补充参照。
+   - **改进（已完成并收敛，见 4.6 节）**：第 1 轮后处理 MOS/晴空目标/融合（负结果与无显著差异边界）与 MATNet 白天掩码根因干预（证实训练侧全 0 吸引子、揭示欠样本槽位抖动）已完成；第 2 轮物理分解/转置 + NWP 日内上下文特征增强取得显著且跨 3 seeds 一致的正结果（主种子 `f_phys_ctx` **12.75%**，配对改善 −0.185 pp），主动收敛不再追加测试集试探。
 3. **后续待决策事项（尚未在主协议定稿中变更）**：
    - 是否将正式主模型从 `lgbm_full` 升级为 `f_phys_ctx`（25 特征增强版）：项目规则规定修改 7 个合法主模型或主结果需用户明确同意；若升级，建议按新主协议 tag 正式归档、更新第 3 节主表并同步 `AGENTS.md` 与登记文件。
    - 外部数据集后续使用边界：外部候选数据集只作数据准备与备查；未来若开启新数据集独立案例，须按第 9 节原则另行取得授权，配齐同期真实起报 NWP 并在独立 `projects/<case_name>/` 下制定独立协议。
@@ -305,12 +305,12 @@
 - 72 h 敏感性：`python -X utf8 projects/pv_pvod_day_ahead/pvod_forecast.py --tag embargo3_n105083 --embargo-hours 72`
 - 提前量分析：`python -X utf8 projects/pv_pvod_day_ahead/pvod_lead.py --tags business_day_ahead,embargo3_n105083`
 - 仓库自检：`python -X utf8 scripts/repo_check.py`
-- 三阶段流水线新增分析/实验脚本（脚本均位于 `projects/pv_pvod_day_ahead/`，以下命令在仓库根目录、已激活的项目 Python 环境（`>=3.13,<3.14`）中运行；各脚本对输出目录有**存在即拒绝覆盖**保护，重跑请传新 `--out-dir` 或新 `--tag`）：
+- 三阶段流水线新增分析/实验脚本（脚本均位于 `projects/pv_pvod_day_ahead/`，以下命令在仓库根目录、已激活的项目 Python 环境（`>=3.13,<3.14`）中运行；各脚本对输出目录有**存在即拒绝覆盖**保护，重新运行时请传新 `--out-dir` 或新 `--tag`）：
   - 基线整理与外生分层诊断：`python -X utf8 projects/pv_pvod_day_ahead/bl_diag.py --out-dir projects/pv_pvod_day_ahead/reports/<新目录>`
   - SOTA 汇总与同子集检验：`python -X utf8 projects/pv_pvod_day_ahead/sota_eval.py --out-dir <新目录>`、`python -X utf8 projects/pv_pvod_day_ahead/sota_sub.py --out-dir <新目录>`；MATNet 原版全量：`python -X utf8 projects/pv_pvod_day_ahead/matnet_baseline.py --out-dir <新目录>`（需本地有 `projects/pv_pvod_day_ahead/local_src/MATNet_src/model_core.py` 与基础 parquet）
-  - MATNet 白天掩码干预两臂：`python -X utf8 projects/pv_pvod_day_ahead/mat_dayloss.py --mask-mode train_only --out-dir <新目录>`（或 `train_and_val`），跨臂对比：`python -X utf8 projects/pv_pvod_day_ahead/dayloss_eval.py --out-dir <新目录>`
-  - MATNet 目标 min-max 缩放消融臂（非主结果）：`python -X utf8 projects/pv_pvod_day_ahead/mat_minmax.py --out-dir <新目录>`
-  - 改进第 1 轮因子与融合：`python -X utf8 projects/pv_pvod_day_ahead/imp_run.py --out-dir <新目录>`，深度与同 seed 多 seed 分析：`python -X utf8 projects/pv_pvod_day_ahead/imp_deep.py --out-dir <新目录>`（多 seed 输入目录需先以对应 `--seed` 跑 `imp_run.py`）
+  - MATNet 白天掩码干预两组变体：`python -X utf8 projects/pv_pvod_day_ahead/mat_dayloss.py --mask-mode train_only --out-dir <新目录>`（或 `train_and_val`），跨变体对比：`python -X utf8 projects/pv_pvod_day_ahead/dayloss_eval.py --out-dir <新目录>`
+  - MATNet 目标 min-max 缩放消融变体（非主结果）：`python -X utf8 projects/pv_pvod_day_ahead/mat_minmax.py --out-dir <新目录>`
+  - 改进第 1 轮因子与融合：`python -X utf8 projects/pv_pvod_day_ahead/imp_run.py --out-dir <新目录>`，深度与同 seed 多 seed 分析：`python -X utf8 projects/pv_pvod_day_ahead/imp_deep.py --out-dir <新目录>`（多 seed 输入目录需先以对应 `--seed` 运行 `imp_run.py`）
   - 改进第 2 轮特征增强（主推荐复现项）：`python -X utf8 projects/pv_pvod_day_ahead/imp_feat.py --out-dir <新目录>`，分层/集成汇总：`python -X utf8 projects/pv_pvod_day_ahead/feat_deep.py --input-dir <imp_feat输出目录> --out-dir <新目录>`
 - 文献综述：`projects/pv_pvod_day_ahead/literature/pv_forecasting_reviews_2024_2026_cn.md`；本报告详细数字以 `projects/pv_pvod_day_ahead/reports/*/summary.json` 与对应 CSV 为准。
 
@@ -327,7 +327,7 @@
 | **EnergyTS** | `EnergyEVA_Timeseries_Dataset.zip`（227.02 MB，MD5 通过）在数据采集机下载完成，含 4 个光伏子集 | 其中 `solar/pvod.parquet` 经数值取证（`energyts_provenance_check.json`）**就是 PVOD 自身切片的子集**：仅 **59 个站-月片段**（142,085 点），非完整连续电站序列；存在严重列名/单位陷阱（`ghi=nwp_globalirrad`，但 **`dhi` 实为 `nwp_directirrad`（DNI）**，跨子集 `ghi` 单位 W/m² 与 kW/m² 差千倍；`datetime` 为无时区 UTC 字符串需 +8 h）。拿它当「外部独立数据集验证」是同源自重复 |
 | **PVDAQ** | 抽样准备完成（总表 + 3 站/全年样本共约 21.75 MB；全库 CSV 约 1.22 TB 不全下） | **本身完全无 NWP**，做 NWP-based 须外配同期起报 GFS（免登录桶 `noaa-gfs-bdp-pds` 实测约 2021-06 起）并重做空间插值；1,860 个独立站中仅 **10 站 ≥1 MW**、1,456 站仅 2 个通道；逐站功率单位（W/kW）与 `calc_scale` 缩放（漏乘差 2000 倍）、时区格式混杂、`-99999` 哨兵与缺测（14201 GHI 缺 43.26%）使清洗工程独立成一套协议 |
 | **DKASC** | 仅第三方日聚合镜像 4 个 CSV（0.66 MB）；**官方 5 min 原始数据未下载** | 官方导出强制姓名/邮箱/**Google reCAPTCHA** 且限制未授权超 **5,000 cells** 分发，按规则未绕过；本身**无 NWP**，且 2018–2019 早期时段不在免登录 AWS GFS（2021-06 起）覆盖内；现有镜像为**日均功率**丢失日内曲线（自带 `Next Power` 仅可作标签） |
-| **MIPV-NWP-PINN** | `data.rar`（7.68 MB）已解包；6.25 GB FNL 与 3.65 GB WRF 大文件未拉 | 实测功率只有 **2020-06-02~07-30（约 879 h）**，按 30 训练天月滚动规则几乎无法成折；气象为 **FNL 分析场驱动的自跑 WRF 事后模拟**（非业务起报归档），`PVW` 单位标注不清 |
+| **MIPV-NWP-PINN** | `data.rar`（7.68 MB）已解包；6.25 GB FNL 与 3.65 GB WRF 大文件未拉 | 实测功率只有 **2020-06-02~07-30（约 879 h）**，按 30 训练天月滚动规则几乎无法成折；气象为 **FNL 分析场驱动的自行运行 WRF 事后模拟**（非业务起报归档），`PVW` 单位标注不清 |
 | **PIMBN** | 8.10 MB 代码/结果/权重包已下载；**设计矩阵与原始数据未在 Zenodo 公开** | 目标功率是由实测 GHI 经物理链推算的 **`irradiance-derived` 功率（非实测功率）**；`data_interim.zip`/`data_raw.zip` 公开记录缺失，无法核验与立基准 |
 | **SOLETE** | **未下载**：Figshare 脚本返回 HTTP 403，按反爬规则停手，待人工浏览器下载（60min 单文件仅 1.20 MB） | 仅 1 个 **10 kW** 微型阵列（与 MW 站差 3 个量级）、无 NWP，且 2018–2019 时段不在免登录 AWS GFS（2021-06 起）覆盖内；与 PVOD 不同量级不同任务口径 |
 | 其他排除项 | `PVOutput & DWD ICON-EU` restricted 需机构申请+商业订阅，跳过；`SDWPF` 气象为 ERA5 再分析，排除 | 权限受限或再分析非真实业务 NWP 预报 |

@@ -76,7 +76,7 @@ comparisons.
 - Coding converged after 4 rounds (R1 initial coding, R2 review fixes,
   R3-R4 consecutive clean rounds). Details per round in
   `reports/reviews/round_0*.md`; Chinese summary in `coding_summary_cn.md`.
-- Real-weight feasibility tests (smoke tests) on the 0.8B tier: route A extraction dim=1024
+- Real-weight feasibility tests on the 0.8B tier: route A extraction dim=1024
   (1 prompt 26 s including load); route C LoRA step steady 0.6 s, peak
   1.99 GB (first step 441.8 s due to Triton kernel compilation).
 - Formal full training has NOT been launched (waits for user approval).

@@ -5,7 +5,7 @@
 ## 1. 已落实的问题
 
 - **`film_fusion` 消融变体重复**：原先 `ABLATION_MAP['film_fusion']` 与完整模型默认
-  `site.inject_mode: film` 完全一致，属于重复臂。已从 `config.yaml`、`ABLATION_MAP`
+  `site.inject_mode: film` 完全一致，属于重复变体。已从 `config.yaml`、`ABLATION_MAP`
   及文档中移除；实验 2 现为：完整模型（FiLM）、`static_prompt`、`no_site`、
   `no_profile`、`no_llm`、`concat_fusion`，共 6 个变体（含完整模型基线）。
 - 文档与代码复核：`run_exp.py --list` 已反映；lint 0 issues。

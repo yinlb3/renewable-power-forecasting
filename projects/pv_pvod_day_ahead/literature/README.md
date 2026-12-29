@@ -39,7 +39,7 @@
 已入库的阅读笔记：
 
 - `projects/pv_pvod_day_ahead/literature/reading_notes/zhang-2026-cross-unet.md`：含官方完整补充材料
-  Note 2 的 NWP lead 窗口（+28 至 +54 h，每日 WRF 一跑、ECMWF 12 UTC
+  Note 2 的 NWP lead 窗口（+28 至 +54 h，每日运行一次 WRF、ECMWF 12 UTC
   初始化）正式核实结果。早期基于未下完 `.part` 的短摘文件与作废 `.part`
   残片均已清理移除，不再引用。
 - `projects/pv_pvod_day_ahead/literature/reading_notes/asghar-2024-ann-review.md`：Asghar 2024 综述阅读笔记。
@@ -148,12 +148,12 @@
 | 摘抄文件（均在 `projects/pv_pvod_day_ahead/literature/reading_notes/`） | 对应论文 | 实验角色与一句话定位 |
 |---|---|---|
 | `larson-2016-nwp-least-squares.md` | Larson 2016 `10.1016/j.renene.2016.01.039` | 非深度基线已完成统一协议适配（14.24%，95% CI 13.81–14.68）：仅 NWP GHI+θz 的 OLS（`x0=1`）可迁移；Table 3 功率 RMSE 按铭牌容量归一化；原文无 `[0,cap]` 裁剪记录，统一协议按 clip 适配 |
-| `zhang-2019-anen.md` | Zhang X 2019 `10.1109/TSTE.2018.2832634` | AnEn 已跑 14.343%；核对现有代码与 Eq.1–5 一致；Table III 参数在文本层为图片（`13.5` 检索为 0），已于 2026-12-25 渲染 PDF p.7 目视核对为 EDAC/NAM 行一致 |
+| `zhang-2019-anen.md` | Zhang X 2019 `10.1109/TSTE.2018.2832634` | AnEn 已运行，结果 14.343%；核对现有代码与 Eq.1–5 一致；Table III 参数在文本层为图片（`13.5` 检索为 0），已于 2026-12-25 渲染 PDF p.7 目视核对为 EDAC/NAM 行一致 |
 | `mayer-2021-physical-chains.md` | Mayer 2021 `10.1016/j.apenergy.2020.116239` | 物理链适配依据：32,400 链代号全表；原文 nRMSE 分母为白天均值（非容量！）；Simple 链与最优 nRMSE 链仅差 0.5 pp，支撑不做 32,400 测试集选优 |
 | `zhang-2015-baselines-targets.md` | Zhang J 2015 `10.1016/j.solener.2015.09.047` | 基线规范：DA 基线用 NWP/物理链，15MA–4HA 用云量持续；NRMSE by capacity 口径；备用成本置信区间定义不可与 bootstrap CI 混淆 |
 | `yang-2020-verification.md` | Yang D 2020 `10.1016/j.solener.2020.04.019` | 验证规范：nRMSE（含 capacity-normalized）不可跨场景比技巧（同变率/同框内比排名可用）；推荐 RMSE skill 与“气候态+晴空持续”凸组合参考 |
 | `bergmeir-2018-cv-validity.md` | Bergmeir 2018 `10.1016/j.csda.2017.11.003` | 时序 CV 规范：K-fold 无修改合法仅限纯自回归固定 p 嵌入且残差无序列相关（Ljung–Box 检验），欠拟合时低估误差；支撑主协议坚持时间截点 |
-| `zhang-2026-cross-unet.md` | Zhang Y 2026 `10.1038/s41467-026-73817-3`（含正式补充材料闭环） | Cross-Unet：正文明确原站号 0/4/7/8（S-1..4=station00/04/07/08）；代码默认 6 NWP+7 历史=13 通道且用 StandardScaler（论文与补充材料文字写 Min-Max）；补充材料 Note 2/10/11 与 Table 8 1-day 明细已回填（表内 MAE/MSE 经 `MSE/(1−R²)` 反推为归一化尺度非 MW 原值；S-1/2/3 对最强基线 R² 仅高 0.001–0.004）；16 h 间隙需显式对齐，CPU 先过 smoke 闸门 |
+| `zhang-2026-cross-unet.md` | Zhang Y 2026 `10.1038/s41467-026-73817-3`（含正式补充材料闭环） | Cross-Unet：正文明确原站号 0/4/7/8（S-1..4=station00/04/07/08）；代码默认 6 NWP+7 历史=13 通道且用 StandardScaler（论文与补充材料文字写 Min-Max）；补充材料 Note 2/10/11 与 Table 8 1-day 明细已回填（表内 MAE/MSE 经 `MSE/(1−R²)` 反推为归一化尺度非 MW 原值；S-1/2/3 对最强基线 R² 仅高 0.001–0.004）；16 h 间隙需显式对齐，CPU 先过试运行校验 |
 | `ouyang-2025-mstfcn.md` | Ouyang 2025 `10.1186/s42162-025-00531-7` | MSTFCN：Original 为过去 24 h LMD + 未来 24 h NWP→功率，L=T=96；**原文 p.4 明确 `chronologically` 7:1:2**（更正此前未写顺序记录）；nRMSE 分母为均值（0.379=37.9%）；ACC 逐日算再平均；10 次初始化均值；L=T 形状不变便于改时间戳迁移 |
 | `tao-2024-ptfnet.md` | Tao 2024 `10.1016/j.apenergy.2024.123825` | PTFNet：14 特征、增强加 6 个具体物理/太阳特征共 20；160 步输出截取最后 96 步提交（跳过前 16 h 间隙）+ 夜间 90° 置零后处理（我方框不采用 90°）；A100 20 epochs；超参表在补充材料 |
 | `liu-2025-cdg.md` | Liu M 2025 `10.1016/j.enbuild.2024.115212` | CDG：6 站 N=8 域；指标在容量标幺上按**全天 96 点（含夜间）**算（RMSE ~0.09 不可与白天 12.93% 直接比）；Table 1 日期为 UTC 日线索；M 是否含 power 原文有歧义；结构最复杂且无码，宜只作原设置参考 |

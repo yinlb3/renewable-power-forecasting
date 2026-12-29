@@ -111,7 +111,7 @@ PVOD 入口。**这三者都是通用时序模型，不是光伏领域论文基�
 ### 已执行结果记录（2026-12-22）
 
 - PatchTST：`blocked_cpu_smoke`（S-1=station00，1 epoch 20.1 min，未复现；
-  只跑 S-1 是因为 S-2 在论文 Table 1 为 station04 而仓库 `S-2.csv` 为
+  只运行 S-1 是因为 S-2 在论文 Table 1 为 station04 而仓库 `S-2.csv` 为
   station01，冲突未解决）。产物说明见同目录 `patchtst/README.md`。
 - XGBoost、Random Forest：`reproduced_unified`（87 折
   business_day_ahead，nRMSE 14.06/13.84 为当时 1 seed 历史记录），属方法
@@ -130,7 +130,7 @@ PVOD 入口。**这三者都是通用时序模型，不是光伏领域论文基�
   （不入 Git），优先对已抽取的 `.txt` 用 `outline` 和 `find`。
 - CPU 与线程规范（**2026-12-22 历史约束，现已废止**：现行规则允许全 CPU
   并行与 GPU 训练，见 `AGENTS.md`）：当时记录为最多 8 CPU 线程、禁用 CUDA；
-  深度模型正式跑之前先做单站 1 epoch smoke 记录耗时与依赖的做法仍建议保留。
+  深度模型正式运行之前先做单站 1 epoch 试运行并记录耗时与依赖的做法仍建议保留。
 - 引用数不是质量分；不能确认无泄漏的随机 7:1:2 切分不用于主比较。
 
 ### 参考链接
@@ -220,7 +220,7 @@ Mayer & Gróf（2021）物理模型链、Larson（2016）NWP 最小二乘。
     明确 `originally labeled 0, 4, 7, and 8`，S-1..S-4=`station00/
     04/07/08`）。S-2 映射已查清为官方仓库 CSV 命名错位，不再作为
     阻塞限制；但输入含历史功率+LMD 需另列非 NWP-only 表，且纯 CPU
-    训练须先过 1 折 1 epoch smoke 机时闸门。
+    训练须先过 1 折 1 epoch 试运行机时校验。
   - 第二顺位 **MATNet**：有官方源码（`arco-group/MATNet`）、日前
     多步；原文主数据为 Ausgrid（26 户聚合），且全文核实其未来天气
     支路 `fw` 用的是**未来真实气象记录构造的代理而非真实存档 NWP**

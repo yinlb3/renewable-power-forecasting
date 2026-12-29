@@ -1,6 +1,6 @@
-# PatchTST smoke（2026-12-22）
+# PatchTST 试运行（2026-12-22）
 
-状态：**只做了 1 个 epoch 的 smoke；没有可信的完整复现结果。**
+状态：**只做了 1 个 epoch 的试运行；没有可信的完整复现结果。**
 未写入 `projects/pv_pvod_day_ahead/reports/method_benchmark.csv`，不能把它当统一协议结果。
 
 ## 来源
@@ -13,17 +13,17 @@
   `projects/pv_pvod_day_ahead/local_src/zju_pv_power/dataset/All_dataset/`。S-1=station00，S-2=station01，
   S-3=station07，S-4=station08（从 CSV Location 列核对）。
   **但 2026 NC Table 1 的 S-2 坐标对应 station04，不是 station01**；
-  正文说选 0,4,7,8。仓库 S-2 与论文不一致；本 smoke 只用 S-1，
+  正文说选 0,4,7,8。仓库 S-2 与论文不一致；本次试运行只用 S-1，
   S-1 两边都对得上 station00，不受影响。
 - 本次 code diff 汇总在 `projects/pv_pvod_day_ahead/local_src/zju_pv_power/PATCHTST_LOCAL_CHANGES.md`。
 - Git 入库边界：上游代码快照与本地适配文件均只留本地 `local_src/zju_pv_power/`
   （Git 忽略，不入库）；上游数据压缩包
   `full_dataset.zip`、解压后的数据集和 `results/`、`test_results/`、
-  `img/` 只留本地（已被 `.gitignore` 排除），需重跑时从上游仓库获取
+  `img/` 只留本地（已被 `.gitignore` 排除），需重新运行时从上游仓库获取
   对应 commit 的压缩包解压到本地。日志 `logs/smoke_S1_e1.log` 同样只留
   本地（`.log` 被忽略），入库的指标摘要是本目录 `smoke_summary.json`。
 
-## 实际跑的命令（单站 S-1，1 epoch）
+## 实际运行的命令（单站 S-1，1 epoch）
 
 在已激活且满足根目录 `requirements.txt` 的环境中，进入本地代码目录
 后运行（跨平台命令，环境变量请按当前 shell 语法设置：PowerShell 用
@@ -35,8 +35,8 @@
 python -X utf8 run_patchtst_bda.py --station_name S-1 --root_path ./dataset/All_dataset/ --num_workers 0 --freq 15min
 ```
 
-本地运行日志在上游代码运行目录的 `logs/smoke_S1_e1.log`（不入 Git，重跑环境
-若无此文件需重跑生成）；入库指标摘要为本文件同目录的 `smoke_summary.json`
+本地运行日志在上游代码运行目录的 `logs/smoke_S1_e1.log`（不入 Git，重新运行时环境
+若无此文件需重新运行生成）；入库指标摘要为本文件同目录的 `smoke_summary.json`
 （仓库根相对路径
 `projects/pv_pvod_day_ahead/method_controls/patchtst/smoke_summary.json`）。
 
@@ -51,7 +51,7 @@ python -X utf8 run_patchtst_bda.py --station_name S-1 --root_path ./dataset/All_
   Val loss 0.96305（首个 epoch，inf→0.963）。
 - 1 epoch 后 test：反归一化后 MSE **1.0419 MW²**，MAE **0.7987 MW**，
   R² **0.561**（代码打印）。`drop_last=True`，实际评 2688 个窗口；
-  这只是训练不足的 smoke 数字，不能与已训练论文/基线比较。
+  这只是训练不足的试运行指标，不能与已训练论文/基线比较。
 - 产物（官方脚本输出）：`local_src/zju_pv_power/results/PatchTST/96/.../metrics.npy`
   等 7 个文件，以及 `test_results/.../*.png` 21 张；要复用时从该目录取。
 
@@ -64,11 +64,11 @@ python -X utf8 run_patchtst_bda.py --station_name S-1 --root_path ./dataset/All_
      项目规范为 8 CPU 线程，环境设 OMP_NUM_THREADS=8；
    - 把硬编码的 5 个 pred_len 循环改为读 `PVOD_PRED_LENS`（这里=96）；
    - 把硬编码 epoch=100/patience=10 改为读环境，
-     本次 smoke 用 1/1；
+     本次试运行用 1/1；
    - pandas 3 不接受 `15T`，命令行改为 `--freq 15min`（原 CLI 支持）；
    - `--num_workers 0` 避免 Windows worker 问题。
 3. 前两次失败：seaborn 缺包；`15T` 在 pandas 3 的 ValueError。
-   都已记录在 `logs/smoke_S1_e1.log` 的前部（最终文件已由重跑覆盖）。
+   都已记录在 `logs/smoke_S1_e1.log` 的前部（最终文件已由重新运行覆盖）。
 
 ## 停止原因和下一步
 

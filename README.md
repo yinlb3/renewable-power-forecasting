@@ -55,7 +55,7 @@ Cross-Unet with history, SOTA and improvement ablations) are in
   chain 19.05% (18.50-19.58).
 - MATNet `fw`-only pure-NWP adaptation: **14.98% (95% CI 14.53-15.42)** (6
   collapsed folds in `station09`; 14.43% vs `linear_sw_cosz` 14.53% on the
-  non-collapsed 98,178-row subset). Exploratory target min-max scaling arm
+  non-collapsed 98,178-row subset). Exploratory target min-max scaling variant
   (`mat_minmax.py`): **14.27% (13.78-14.77)**, 0 collapsed folds, not primary.
 - Validated improvement candidate (NOT yet promoted to the 7-model primary
   table): `f_phys_ctx` (25 features, unchanged LGBM settings) reaches **12.75%**

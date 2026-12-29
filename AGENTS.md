@@ -119,7 +119,7 @@ apply.
     `projects/pv_pvod_day_ahead/reports/matnet_minmax_target_business_day_ahead/`):
     **14.27% (95% CI 13.78-14.77)**, 0 collapsed folds, `station09` 7.10%,
     run on 2026-12-25 (3070 Ti Laptop) with pre-cutoff power min-max target
-    scaling and unchanged all-slot MSE. Exploratory target-scaling arm only
+    scaling and unchanged all-slot MSE. Exploratory target-scaling variant only
     (not primary; paired CI vs 14.98% not computed locally). Section 4.6.2.
   - Post-processing improvement attempts (MOS residual correction,
     clear-sky target, inner-val blend) are negative or non-significant
@@ -166,7 +166,7 @@ apply.
   - Root `.py` files: PVOD data/main/lead/plot scripts (plus
     `pvod_sensitivity.py` for withdrawn 0 h `main` outputs only), MATNet
     scripts (`matnet_baseline.py` canonical y/cap 14.98%,
-    `mat_dayloss.py` mask arms, `mat_minmax.py` target min-max ablation;
+    `mat_dayloss.py` mask variants, `mat_minmax.py` target min-max ablation;
     outputs under `projects/pv_pvod_day_ahead/reports/`) and the stage
     scripts (`bl_diag.py`, `sota_eval.py`, `sota_sub.py`, `dayloss_eval.py`,
     `imp_run.py`, `imp_deep.py`, `imp_feat.py`, `feat_deep.py`), all refusing
@@ -215,7 +215,7 @@ python -X utf8 scripts/paper_reader.py outline <txt-or-pdf>
 ```
 
 - Use an activated environment; never hardcode interpreter paths.
-- Long runs: progress every 10 folds or 5-10%, small smoke slice first.
+- Long runs: progress every 10 folds or 5-10%, small validation slice first.
 - After script/doc edits run `scripts/repo_check.py` (also checks relative
   Markdown links against the filesystem) and `--help` on edited CLIs.
 - `pvod_lead.py` and `embargo3_n105083` were rerun on 2026-12-24; only the
@@ -262,4 +262,13 @@ python -X utf8 scripts/paper_reader.py outline <txt-or-pdf>
   models from the primary script; reran primary on 105,083 rows; excluded
   third-party snapshots; consolidated documentation.
 
-Last Updated: 2026-12-29
+## 7. Terminology
+
+- Use "variant" for an experimental configuration; never use "arm". In
+  Chinese prose use "变体" or "实验组"; never use "臂".
+- Prefer formal academic wording in documents and comments: "运行/执行"
+  (not "跑"), "试运行/可行性验证" (not "冒烟", and not "smoke" as prose),
+  "无显著差异" (not "打平"), "固定" (not "锁死/钉住"), "模型规模"
+  (not "档位"). Keep code identifiers, paths and file names unchanged.
+
+Last Updated: 2026-12-30

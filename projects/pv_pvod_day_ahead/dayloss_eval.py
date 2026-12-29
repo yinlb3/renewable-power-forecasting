@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-26
-# Modified: 2026-12-28
+# Modified: 2026-12-30
 # @author yinlb
-"""Cross-arm paired comparison for MATNet daytime-mask intervention."""
+"""Cross-variant paired comparison for MATNet daytime-mask intervention."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ core_boot = _load_mod('cb_dayloss', CORE_DIR / 'bootstrap.py')
 
 
 def main() -> None:
-    """Compare orig, train_only and train_and_val arms on primary frame."""
+    """Compare orig, train_only and train_and_val variants on primary frame."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         '--matnet-dir', type=Path,
@@ -86,9 +86,9 @@ def main() -> None:
             on=['station', 'valid_bjt'], how='left', validate='one_to_one')
         fs = pd.read_csv(d / 'fold_summary.csv')
         fold_summaries[label] = fs
-    arm_cols = ['matnet_orig', 'matnet_dayloss_only', 'matnet_dayval']
-    if len(merged) != n_expected or merged[arm_cols].isna().any().any():
-        raise AssertionError('cross-arm merge incomplete')
+    variant_cols = ['matnet_orig', 'matnet_dayloss_only', 'matnet_dayval']
+    if len(merged) != n_expected or merged[variant_cols].isna().any().any():
+        raise AssertionError('cross-variant merge incomplete')
 
     models = ['lgbm_full', 'linear_sw_cosz', 'matnet_orig',
               'matnet_dayloss_only', 'matnet_dayval']
@@ -98,14 +98,14 @@ def main() -> None:
         merged, n_boot, boot_seed, models,
         bases=['matnet_orig', 'lgbm_full'])
 
-    # Collapse and station09 diagnostics per arm.
-    arm_rows = []
+    # Collapse and station09 diagnostics per variant.
+    variant_rows = []
     for m in models:
         pcap = merged[m] / merged['cap_mw']
         fstd = pcap.groupby(merged['fold']).std()
         s09 = merged.loc[merged['station'] == 'station09']
         fs = fold_summaries.get(m)
-        arm_rows.append({
+        variant_rows.append({
             'model': m,
             'nrmse': float(100 * np.sqrt(np.mean(
                 ((merged[m] - merged['y']) / merged['cap_mw']) ** 2))),
@@ -120,9 +120,9 @@ def main() -> None:
             'median_best_epoch': (
                 float(fs['best_epoch'].median()) if fs is not None else np.nan),
         })
-    arm_df = pd.DataFrame(arm_rows)
+    variant_df = pd.DataFrame(variant_rows)
 
-    # Station summary for three MATNet arms + lgbm_full.
+    # Station summary for three MATNet variants + lgbm_full.
     st_rows = []
     for stn, g in merged.groupby('station'):
         r = {'station': stn, 'n': len(g)}
@@ -133,7 +133,7 @@ def main() -> None:
         st_rows.append(r)
     st_df = pd.DataFrame(st_rows)
 
-    # Same-subset check excluding originally collapsed folds for all arms.
+    # Same-subset check excluding originally collapsed folds for all variants.
     fstd_orig = (merged['matnet_orig'] / merged['cap_mw']).groupby(
         merged['fold']).std()
     keep_folds = set(fstd_orig[fstd_orig >= std_max].index)
@@ -146,7 +146,7 @@ def main() -> None:
     ov.to_csv(args.out_dir / 'metrics_overall.csv', index=False)
     ci.to_csv(args.out_dir / 'bootstrap_nrmse.csv', index=False)
     contrast.to_csv(args.out_dir / 'bootstrap_contrast.csv', index=False)
-    arm_df.to_csv(
+    variant_df.to_csv(
         args.out_dir / 'collapse_and_st09_comparison.csv', index=False)
     st_df.to_csv(args.out_dir / 'station_comparison.csv', index=False)
     sub_ov.to_csv(
@@ -157,16 +157,16 @@ def main() -> None:
         'n_noncollapsed_folds_used_for_subset_check': int(len(keep_folds)),
         'same_subset_nrmse': (
             sub_ov.set_index('model')['nrmse_cap_pct'].to_dict()),
-        'collapse_diagnostics': arm_rows,
+        'collapse_diagnostics': variant_rows,
     }
     (args.out_dir / 'dayloss_summary.json').write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + '\n',
         encoding='utf-8')
     print(ov.round(4).to_string(index=False), flush=True)
     print(contrast.round(4).to_string(index=False), flush=True)
-    print(arm_df.round(4).to_string(index=False), flush=True)
+    print(variant_df.round(4).to_string(index=False), flush=True)
     print(st_df.round(3).to_string(index=False), flush=True)
-    print('Wrote cross-arm comparison to', args.out_dir, flush=True)
+    print('Wrote cross-variant comparison to', args.out_dir, flush=True)
 
 
 if __name__ == '__main__':

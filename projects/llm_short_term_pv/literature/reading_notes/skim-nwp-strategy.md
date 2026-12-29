@@ -15,7 +15,7 @@
   - “The proposed model with DirRec strategy or MISMO strategy outperforms the one with Recursive strategy.”
   - “The hybrid model outperforms than the BP model and ARIMA model.”
 - **核心机制（仅据 Highlights 归纳）**：在太阳能辐射多步预测中，把预测按策略拆为递归型（Recursive，逐步把前步输出回传）、DirRec（直接多步/分方向）与多输入多输出（MISMO），公开 Highlights 明确给出 DirRec/MISMO 优于 Recursive 的结论。
-- **机制借鉴与差异化启示**：用户提出的「思路二：1d 训练、推理依次跑 7 次出 7d」**只有在各次日块之间不回传上一段的预测功率（每次只喂入同一起报在该日块的真实 NWP）时，才属于直接分块推理（block-wise direct），而不是误差累积型的 Recursive**！如果第 2 次推理把第 1 次预测的功率拼回输入，就会落入文献中表现更差的递归回传陷阱。
+- **机制借鉴与差异化启示**：用户提出的「思路二：1d 训练、推理依次运行 7 次输出 7d」**只有在各次日块之间不回传上一段的预测功率（每次只喂入同一起报在该日块的真实 NWP）时，才属于直接分块推理（block-wise direct），而不是误差累积型的 Recursive**！如果第 2 次推理把第 1 次预测的功率拼回输入，就会落入文献中表现更差的递归回传陷阱。
 
 ### S2 IEEE Access｜Nelega R, Greu D I, Jecan E, Rednic V, Zamfirescu C. Prediction of Power Generation of a Photovoltaic Power Plant Based on Neural Networks[J]. IEEE Access, 2023, 11: 20713-20724. DOI: 10.1109/ACCESS.2023.3249484
 
@@ -167,5 +167,5 @@
   - 模型基于两个关键组件：“(i) **segmentation of time series into subseries-level patches** which are served as input tokens to Transformer; (ii) **channel-independence** where each channel contains a single univariate time series that **shares the same embedding and Transformer weights** across all the series.”（把时间序列切成子序列级 patch 作为 Transformer 输入 token；各通道共享同一嵌入与 Transformer 权重。）
   - Patching 设计的三重好处（原文直引）：“Patching design naturally has three-fold benefit: **local semantic information is retained** in the embedding; **computation and memory usage of the attention maps are quadratically reduced** given the same look-back window; and **the model can attend longer history**.”（局部语义保留在嵌入里；相同上下文窗口下注意力图计算与显存平方级下降；模型能关注更长上下文。）
 - **机制借鉴与差异化启示**：**直接澄清「切 7 段进共享权重」和「直接 7d 进模型做全局注意力」并不是非此即彼的对立面**：
-  1. **真正过时的/没必要的**是把 7 天切成 7 段后**各段独立跑完就各自出预测、段与段之间不做任何全局注意力交互**——段间天气过程关联被人为切断；
+  1. **真正过时的/没必要的**是把 7 天切成 7 段后**各段独立完成预测、段与段之间不做任何全局注意力交互**——段间天气过程关联被人为切断；
   2. **不过时、恰是主流的做法**是 PatchTST 式的「**共享权重的局部 patch 嵌入投影（分段共享权重）→ 全部 patch token 一起送入同一个 Transformer 做全局自注意力（直接 7d 上下文全局交互）**」。也就是说「共享局部嵌入压缩」与「全局 7d 注意力」是**前后衔接的两步**，共享投影负责把 672 个 15 min 点压成少量高语义 token（例如 patch=24 步即 6h 时只有 28 个 token，注意力矩阵极小、计算几乎免费），全局注意力负责在完整 7d 上下文上直接建模依赖。7d 上下文在现代模型里完全不长，用户「直接 7d 进模型注意力不难」的判断成立。

@@ -274,8 +274,8 @@ def _comparison_rows(disk: dict, ets: dict) -> list[dict]:
             'target': 'PVW（最大值约79，单位标注不清kW/W）',
             'resolution': '1 h',
             'span': '2020-06-01~2020-07-31(仅约2个月,功率表879行缺5.57%)',
-            'weather_nature': '作者自跑WRF(FNL分析场驱动边界,roll 6/24/72/120h表)',
-            'has_nwp': '有自跑WRF气象（事后驱动模拟性质，非官方业务起报归档）',
+            'weather_nature': '作者自行运行WRF(FNL分析场驱动边界,roll 6/24/72/120h表)',
+            'has_nwp': '有自行运行WRF气象（事后驱动模拟性质，非官方业务起报归档）',
             'nwp_issue_time': '文件名标roll时长，表内只有目标Time列无run_time',
             'geo_meta': 'WRF文件名带经纬度，功率站容量未在表中给出',
             'key_usage_diff_vs_pvod': (

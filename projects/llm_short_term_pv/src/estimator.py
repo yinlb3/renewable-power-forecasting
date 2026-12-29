@@ -59,23 +59,24 @@ class RunTimeEstimator:
             rates[key] = self._rate(r)
 
         # Count entries per experiment from the static plan when available.
-        arms = {}
+        labels_by_exp = {}
         try:
             from .experiments import build_plan
             plan = build_plan(self._cfg)
             for eid, spec in plan.items():
-                arms[f'exp{eid}'] = [e['label'] for e in spec['entries']]
+                labels_by_exp[f'exp{eid}'] = [
+                    e['label'] for e in spec['entries']]
         except (KeyError, ValueError):
-            arms = {}
+            labels_by_exp = {}
 
-        per_arm = {}
+        per_variant = {}
         for model, rate in rates.items():
             # Scale observed epoch cost to full epochs and 3-seed repetition.
             full_fit = rate['sec_per_epoch'] * full_epochs * full_seeds
             full_pred = rate['predict_sec_per_sample'] * max(
                 int(timing.loc[timing['model'] == model, 'n_test_samples']
                     .max()), 1) * full_seeds
-            per_arm[model] = {
+            per_variant[model] = {
                 'full_train_seconds': round(full_fit, 1),
                 'full_predict_seconds': round(full_pred, 1),
                 'peak_vram_gb': round(float(timing.loc[
@@ -83,13 +84,13 @@ class RunTimeEstimator:
             }
 
         exp_totals = {}
-        for exp, labels in arms.items():
+        for exp, labels in labels_by_exp.items():
             if not labels:
                 continue
             sec = 0.0
             for lb in labels:
                 base = lb.replace('_nwp', '').replace('_hist', '')
-                hit = per_arm.get(lb) or per_arm.get(base)
+                hit = per_variant.get(lb) or per_variant.get(base)
                 if hit:
                     sec += hit['full_train_seconds'] + hit[
                         'full_predict_seconds']

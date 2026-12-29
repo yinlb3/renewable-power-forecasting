@@ -1,18 +1,18 @@
 # LLM 短期光伏功率预测：研究方案与文献依据（唯一同步蓝本）
 
-- **最后更新**：2026-12-29（随对话拍板持续同步更新的唯一文档，旧方案与旧报告已并入并剔除过时内容）
+- **最后更新**：2026-12-29（随讨论确认持续同步更新的唯一文档，旧方案与旧报告已并入并剔除过时内容）
 - **子项目目录**：`projects/llm_short_term_pv`（已完成更名迁移并回收旧 `llm_power_forecast` 目录与旧业务时间设计模块）
-- **执行状态**：**实验前代码准备已完成并通过本地验证（含真实 `transformers 5.27.1` 的 Qwen3.5 接口测试，未跑正式实验）**。用户已用 conda 安装 `transformers 5.27.1`（实测对原有 `torch 2.15.0+cu134` CUDA 及 numpy/pandas/pyarrow 无影响）；`run_demo.py --real-hf` **10/10 测试组全过**，包含真实随机初始化 `qwen3_5` 文本主干网络提取（跳过视觉塔）、冻结前向/反传与原生 LoRA（同时匹配全注意力 `q/k/v_proj` 与 DeltaNet `in_proj_qkv` 层）梯度验证；非深度模型对比代码已全部剔除。注意：未安装 `causal-conv1d`/`flash-linear-attention` 时 transformers 对 DeltaNet 层回退到较慢、易 OOM 的纯 PyTorch 参考实现（已实测）；现已装 `triton-windows 3.9.0 + flash-linear-attention 0.6.2`，B/C 速度/显存仍需按档位 smoke 实测。路线 A 当前改为本地 HF `safetensors` 离线前向提特征（llama.cpp HTTP 接口仅保留兼容，本机无 GGUF 部署，不受该内核影响）。`run_demo.py` 头部旧说明里的 “Qwen3.5-4B” 仅指当时测试权重；模型档位不锁死，当前编码目标档位为 `Qwen3.5-4B`。
+- **执行状态**：**实验前代码准备已完成并通过本地验证（含真实 `transformers 5.27.1` 的 Qwen3.5 接口测试，未运行正式实验）**。用户已用 conda 安装 `transformers 5.27.1`（实测对原有 `torch 2.15.0+cu134` CUDA 及 numpy/pandas/pyarrow 无影响）；`run_demo.py --real-hf` **10/10 测试组全过**，包含真实随机初始化 `qwen3_5` 文本主干网络提取（跳过视觉塔）、冻结前向/反传与原生 LoRA（同时匹配全注意力 `q/k/v_proj` 与 DeltaNet `in_proj_qkv` 层）梯度验证；非深度模型对比代码已全部剔除。注意：未安装 `causal-conv1d`/`flash-linear-attention` 时 transformers 对 DeltaNet 层回退到较慢、易 OOM 的纯 PyTorch 参考实现（已实测）；现已装 `triton-windows 3.9.0 + flash-linear-attention 0.6.2`，B/C 速度/显存仍需按模型规模试运行实测。路线 A 当前改为本地 HF `safetensors` 离线前向提特征（llama.cpp HTTP 接口仅保留兼容，本机无 GGUF 部署，不受该内核影响）。`run_demo.py` 头部旧说明里的 “Qwen3.5-4B” 仅指当时测试权重；模型规模不固定，当前编码目标规模为 `Qwen3.5-4B`。
 - **机器分工**：本机（RTX 3070 Ti Laptop 8GB）只做编码、静态检查与合成小数据 demo；正式实验在训练机（RTX 4080 SUPER 16GB，实测空闲约 12.16 GiB，安全训练预算按 ≤11.1 GiB 控制）运行。环境装包一律由用户处理，agent 不安装任何包。
 
 ---
 
-## 1. 已拍板决策总表
+## 1. 已确认决策总表
 
-| 决策项 | 当前拍板结论 | 备注 |
+| 决策项 | 当前结论 | 备注 |
 |---|---|---|
 | 数据基准 | **PVOD v5**（10 个光伏站，15 min，河北区域，中国业务真实写照） | cutoff 机制已获用户确认（「数据集就是这么设计的」）；不在模型里做业务时间对齐设计创新 |
-| 模型档位 | **不锁死具体模型档位：核心是 LLM+NWP 范式，LLM 主干网络由 `model.model_name_or_path` 配置选择**；A/B/C 三条路线内部必须同基座、同切分 | 本轮编码目标为 **Qwen3.5-4B**（权重已备）：除完整真实权重训练可行性验证外的工作均可完成，可行性验证按 8GB 本机显存条件部分完成/记录跳过；2B、0.8B 为可切换的替代档位。参考方法文献本身也未限定该模型，模型档位是算力与配置选择，不是方法前提 |
+| 模型规模 | **不固定具体模型规模：核心是 LLM+NWP 范式，LLM 主干网络由 `model.model_name_or_path` 配置选择**；A/B/C 三条路线内部必须同基座、同切分 | 本轮编码目标为 **Qwen3.5-4B**（权重已备）：除完整真实权重训练可行性验证外的工作均可完成，可行性验证按 8GB 本机显存条件部分完成/记录跳过；2B、0.8B 为可切换的替代规模。参考方法文献本身也未限定该模型，模型规模是算力与配置选择，不是方法前提 |
 | 路线顺序 | **A（离线 GGUF 提特征）→ B（PyTorch 冻结主干网络端到端）→ C（B + 原生 LoRA）** | 三路线共用同一基座版本、同一切分、同一套指标与深度模型基线 |
 | 统一切分 | **时间顺序比例切分，两个切点参数 `pos1`、`pos2`（默认 `0.7`、`0.8` 即 7:1:2）** | 写入 `config.yaml` 的 `split` 段，非硬编码；A/B/C 与所有对比基线完全共用 |
 | 对比范围 | **非深度学习训练模型一律不进实验对比、不重训、不评估** | 只对比深度学习模型（深度网络基线、Time-LLM、我们的 A/B/C 模型及 NoLLM 消融） |
@@ -20,7 +20,7 @@
 | 跨站共享与局地信息 | **确认采用跨站共享模型（单独训违背大模型思路），同时把站点局地信息融入模型作为关键特征** | 用户强调：站点局地信息对预报的影响不亚于实时变化的气象信息，设计见 6.2 节 |
 | 成文视角 | **问题驱动 + 独立命名新方法** | 葛彦硕等论文只放 Related Work 作共性瓶颈证据之一与学习参考，不写「在某篇论文上提高」 |
 | 业务推理与训练策略 | **业务推理：每次起报都必须能输出完整 7 天（168 h，672 个 15 min 点）功率预报；重叠时段的不同起报预报都合法、都保留不覆盖** | 用户明确的正确滚动业务逻辑（见 2.3 节） |
-| 7d 与开放框架 | **推理业务保证每次起报可出完整 7d；模型架构不一次性锁死（用户要求「多看看、别一下定死」）**：采用业务接口固定、数值编码主干网络与 LLM 情景支路可插拔的开放框架 | 当前工作默认从直接 7d 上下文进统一模型起步（`strategy.train_mode: 'joint_7d'`，仅为初始工作配置非定稿）；同时须正视 2026 最新 TSFM 前沿撞车风险与基线升级（见 2.5 节） |
+| 7d 与开放框架 | **推理业务保证每次起报可出完整 7d；模型架构不一次性固定（用户要求「多看看、别一下定死」）**：采用业务接口固定、数值编码主干网络与 LLM 情景支路可插拔的开放框架 | 当前工作默认从直接 7d 上下文进统一模型起步（`strategy.train_mode: 'joint_7d'`，仅为初始工作配置非定稿）；同时须正视 2026 最新 TSFM 前沿撞车风险与基线升级（见 2.5 节） |
 
 ---
 
@@ -57,7 +57,7 @@ cutoff 就是**「做这次预测的那一刻」**。站在这一刻往后看：
   - 在 PVOD 上离线评估时，**直接各日块对齐其业务起报算精度是 100% 无泄漏的**（也可对应为每个起报在 lead 28–51.75 h 段内的评估，或按统一起报批次对齐各日块）；
   - 若要在离线表格中严格报告「每次起报完整 7 天（lead 0–168 h）的真实误差」，需要额外提供**按同一批次起报完整保留 168 h 的 NWP 预报序列**（部署实时推理时气象部门直接下发该起报 7 天 NWP，完全没有这个问题）。本阶段默认以 PVOD 现成的无泄漏评估协议进行定量主评估，7d 推理输出功能在代码中完整实现并用合成/真实接口 demo 验证。
 
-### 2.4 从两种训练—推理思路到「直接 7d 上下文进统一模型」（开放演进讨论归档，不作锁死）
+### 2.4 从两种训练—推理思路到「直接 7d 上下文进统一模型」（开放演进讨论归档，不作固定结论）
 
 #### 1. 概念基础与两个原始思路（已归档的共识）
 
@@ -65,7 +65,7 @@ cutoff 就是**「做这次预测的那一刻」**。站在这一刻往后看：
 - **最初两种思路（保留为概念对照与可选消融）**：
   - 思路一：**训练 7d → 推理 7d 一一对应**（1 个样本 = 一次起报的 7 天 NWP → 对应 7 天功率，共 $N$ 个起报样本）。
   - 思路二：**只用最近 1d 训练 → 推理依次推理 7 次出 7d**（只用离真实气象最接近、信噪比最高的近端 1d NWP 训练；推理时每块只看该起报当块的 NWP 独立输出）。
-- **「迭代误差大」的准确含义**：文献批评的是**带功率回传的递归（Recursive）**——把上一步预测功率 `ŷ` 喂回去当输入推下一步，形成误差传递放大回路。依次跑 7 次本身不产生迭代误差，只有回传预测功率才产生；故硬约束 `autoregressive_power_feedback: false`（配置改为 `true` 直接报错）。同时 S1（Wu & Wang）中胜出的 MISMO 属于思路一多输出家族——那篇文献只证明「递归回传差」，不能用来证明思路二优于思路一。
+- **「迭代误差大」的准确含义**：文献批评的是**带功率回传的递归（Recursive）**——把上一步预测功率 `ŷ` 喂回去当输入推下一步，形成误差传递放大回路。依次运行 7 次本身不产生迭代误差，只有回传预测功率才产生；故硬约束 `autoregressive_power_feedback: false`（配置改为 `true` 直接报错）。同时 S1（Wu & Wang）中胜出的 MISMO 属于思路一多输出家族——那篇文献只证明「递归回传差」，不能用来证明思路二优于思路一。
 
 #### 2. 关于「共享模型样本 ×7 vs 7 个提前量误差分布不一致」的权衡澄清
 
@@ -86,7 +86,7 @@ cutoff 就是**「做这次预测的那一刻」**。站在这一刻往后看：
    - 7 天 = 672 个 15 min 点，按 patch 切 token 后只有 **几十个 token**（例如 patch 长 24 步 = 6 h、步长 24，得到 **28 个 token**；注意力矩阵仅 $28\times28=784$ 个权重元素！即便 16 步 patch 也只有 42 个 token）。对现代 Transformer（以及 4B Qwen3.5 本身的注意力）来说，几十到几百 token 的注意力开销微乎其微，算力完全支撑。
    - 直接 7d 上下文进模型做全局注意力，能直接建模**跨日天气系统演变**（例如锋面云系连续 2–3 天移动对相邻日出力的影响），不被人为切段割裂。
 2. **关键辨析：「共享权重处理分段」≠「各段独立互不相通」（PatchTST 摘要为证）**：
-   - **确实没必要、该淘汰的做法**：把 7 天切成 7 段后，每段**各自独立跑完就输出、段间不做全局注意力交互**（上下文被硬切断）。在这个意义上，用户说这种分段方式已不合适是**对的**。
+   - **确实没必要、该淘汰的做法**：把 7 天切成 7 段后，每段**各自独立完成预测即输出、段间不做全局注意力交互**（上下文被硬切断）。在这个意义上，用户说这种分段方式已不合适是**对的**。
    - **没有过时、恰是现代主流的做法（PatchTST，ICLR 2023，笔记 S15）**：摘要明确写了两步——先“segmentation of time series into subseries-level patches ... as input tokens to Transformer”（切 patch 作输入 token），再进同一个 Transformer 做注意力，且各序列**共享嵌入与 Transformer 权重**。其摘要给出 patching 的三重好处原文：“**local semantic information is retained** in the embedding; **computation and memory usage of the attention maps are quadratically reduced** given the same look-back window; and **the model can attend longer history**.”
    - 也就是说：**「共享权重的局部 patch 嵌入投影」负责压缩 token 数、保留局部 15 min 语义；「全局自注意力」负责直接看全 7d 上下文做关联**。这两步是**前后搭档关系，不是非此即彼的对立面**！现代模型正是用共享局部嵌入把长上下文变轻，再用注意力看全全局。
 3. **当前候选 7d 工作骨架（作为起步基线结构，开放可替换，非定稿）**：
@@ -114,20 +114,20 @@ cutoff 就是**「做这次预测的那一刻」**。站在这一刻往后看：
 | S10 | Kendall et al., CVPR 2018（CCF-A 顶会，非 SCI；arXiv:1705.07115） | 完整摘要：任务损失相对权重影响大，按任务不确定性加权可胜过各任务独立模型 | 若做共享分段样本混合训练，可用不确定性加权隔离噪声异质（知识储备，主骨架暂不依赖） |
 | S13 | Lim et al., IJCAI 2019（CCF-A 顶会，非 SCI；arXiv:1912.09363） | 完整摘要：静态协变量、已知未来输入、历史序列分开处理并做门控特征筛选 | 支撑站点局地静态特征与未来 NWP 分路编码再门控融合 |
 
-#### 5. 思路一唯一待拍板前提：7d 训练输入 NWP 来源二选一
+#### 5. 思路一唯一待确认前提：7d 训练输入 NWP 来源二选一
 
 已只读核查本地数据：PVOD 每行 `nwp_*` 只存业务窗口（lead 28–51.75 h）值；本地 FETS 虽含标准 `run_time` + `lead_hours`（0–239 h）的逐起报 ECMWF 文件，但仅覆盖 2025-08 至 2025-10 欧美站点，与 FETS 功率时段（2020–2024）不重叠；GEFCom2014 与 EnergyEVA 也不是连续长时段逐起报 7 天 NWP。**本地现成数据中没有能直接给 PVOD 配对训练「严格单次起报 7d」的长时段 NWP 表。**
 
 | 选项 | 配置 `strategy.full_horizon_nwp_source` | 7d 训练输入来源 | 优缺点与评估协议要求 |
 |---|---|---|---|
-| **选项 B（默认，零下载立即可跑）** | `'pvod_window_stack'` | 用 PVOD 连续 7 天各行现成 `nwp_*` 组成 7d 输入，输出对应 7d 功率 | 零下载、训练与推理输入结构同构；但第 2–7 块来自后续每天业务起报的修订预报，**代表「滚动更新窗口 NWP 的 7d 联合映射」，正文须如实声明，不能写成严格单次起报孤立原始 NWP** |
+| **选项 B（默认，零下载立即可用）** | `'pvod_window_stack'` | 用 PVOD 连续 7 天各行现成 `nwp_*` 组成 7d 输入，输出对应 7d 功率 | 零下载、训练与推理输入结构同构；但第 2–7 块来自后续每天业务起报的修订预报，**代表「滚动更新窗口 NWP 的 7d 联合映射」，正文须如实声明，不能写成严格单次起报孤立原始 NWP** |
 | **选项 A（业务物理最纯，需额外准备）** | `'external_runs'`（同时填 `full_horizon_nwp_path`） | 另配带明确 `run_time`/`init` 起报时刻的完整 168h 公开历史预报档案，抽取 PVOD 10 站经纬度 15 min 序列与 `y` 配对 | 严格单次起报 7d 业务含义（训练与推理零批次混入）；需断点续传下载公开起报预报（非 ERA5 再分析），并请你确认外部 NWP 输入在根 AGENTS 单数据集边界下的定义（功率真值仍 100% 为 PVOD） |
 
 当前配置（已写入 `config.yaml` 与 `src/config.py` 强校验，`--check-plan` 通过）：
 
 ```yaml
 strategy:
-  train_mode: 'joint_7d'                # 初始工作默认：直接 7d 进统一模型（非锁死；可选 'shared_blocks'/'nearest_1d'）
+  train_mode: 'joint_7d'                # 初始工作默认：直接 7d 进统一模型（非固定；可选 'shared_blocks'/'nearest_1d'）
   infer_mode: 'joint_7d'                # 推理对每次起报直接给出完整 7d
   infer_horizon_hours: 168              # 7 天 = 168 h
   autoregressive_power_feedback: false  # 硬禁功率回传（防递归误差累积）
@@ -171,18 +171,18 @@ strategy:
    - **训练—推理窗口参数化**：`strategy` 段 `train_mode`/`infer_mode`/`context_patch_*` 全部保留为可配参数（当前值仅为初始工作默认，代码按配置读取，不写死分支）。
 3. **差异化定位与对比基线重定位（防撞车核心）**：
    - **我们的独特站位**：不打「跨站共享 + 7d 上下文」（2026 已被 VOLT / Chen 等做热），而是研究**「语言大模型的中文天气情景与物理语义理解，能否作为传统数值 TSFM 之外的高阶条件信息提升 NWP 驱动的功率预测」**——即把**文本 LLM 的先验知识（对阴晴云变、锋面过程、季节辐射物理规律的语言级理解）**与**数值时序表征**融合，并用 **A（离线文本特征）→ B（端到端软提示）→ C（LoRA 领域适配）** 递进回答「语言先验如何注入才有效」。这与 VOLT/Chronos-2 处理纯数值协变量（非自然语言情景理解）形成了**机制上的本质区分**。
-   - **对比基线池（只限深度模型，动态升级，不写死老基线）**：保留 PatchTST 与 Time-LLM（标明经典代表），**增加 1 个现代跨变量深度基线（如 iTransformer 类跨变量注意力）与 1 个轻量预训练/协变量深度模型对照**；并在同协议下加入 **NoLLM 同构编码器**（最关键对照变体）。是否额外加入公开协变量 TSFM（如 Chronos-2 权重）作为对比基线，由用户拍板后准备权重并在同切分评估（见第 10 节待确认项）；无论是否加跑，Related Work 必须讨论 Chronos-2 / VOLT / 分布式 PV 预训练等 2025–2026 前沿并明确我们的文本情景差异化边界。
+   - **对比基线池（只限深度模型，动态升级，不写死老基线）**：保留 PatchTST 与 Time-LLM（标明经典代表），**增加 1 个现代跨变量深度基线（如 iTransformer 类跨变量注意力）与 1 个轻量预训练/协变量深度模型对照**；并在同协议下加入 **NoLLM 同构编码器**（最关键对照变体）。是否额外加入公开协变量 TSFM（如 Chronos-2 权重）作为对比基线，由用户确认后准备权重并在同切分评估（见第 10 节待确认项）；无论是否增加运行，Related Work 必须讨论 Chronos-2 / VOLT / 分布式 PV 预训练等 2025–2026 前沿并明确我们的文本情景差异化边界。
 ---
 
 ## 3. GGUF 能否用、下载程序与环境准备
 
 ### 3.1 路线 A 的特征来源与 B/C 为什么不能直接用 GGUF？
 
-- **路线 A（当前做法，不依赖 GGUF/llama.cpp）**：本地已无 llama.cpp/GGUF 部署；路线 A 改为用 `transformers` 从本地 HF `safetensors` 目录（`D:/models/Qwen3.5-2B`，或配置的其它档位）离线前向提取中文情景提示的句向量，写入与下游兼容的 `.npz` 缓存（`extract_feat.py` 新增 HF 后端，P5 实现；原 llama.cpp HTTP 接口仅作兼容保留，本轮不启用）。提取是纯前向、不反传，显存压力远小于 B/C。
+- **路线 A（当前做法，不依赖 GGUF/llama.cpp）**：本地已无 llama.cpp/GGUF 部署；路线 A 改为用 `transformers` 从本地 HF `safetensors` 目录（`D:/models/Qwen3.5-2B`，或配置的其它模型规模）离线前向提取中文情景提示的句向量，写入与下游兼容的 `.npz` 缓存（`extract_feat.py` 新增 HF 后端，P5 实现；原 llama.cpp HTTP 接口仅作兼容保留，本轮不启用）。提取是纯前向、不反传，显存压力远小于 B/C。
 - **路线 B / C 不能直接在 PyTorch 训练里用 `.gguf`**：`.gguf` 是 llama.cpp 推理专用打包格式，PyTorch 的自动求导（反向传播）没法读它来算梯度。**B/C 需要的是 Hugging Face 格式的原始权重（`.safetensors`）**：
   - 路线 B：加载 HF 冻结权重（BF16 或 bitsandbytes int8/NF4 量化加载，冻结权重本身不更新，但梯度穿过它更新前端的软提示/适配器），或配量化主干网络做 QLoRA；
   - 路线 C：在 B 的 HF 冻结权重上加我们原生 PyTorch 实现的 LoRA 旁路（不需要装 `peft`）。
-- **模型版本一致性**：A/B/C 严格横向对比必须统一在**同一基座模型档位**（同一权重版本、同一分词器）下进行，具体档位由 `model.model_name_or_path` 配置选定（当前工作档位 `Qwen3.5-2B`，4B 可选）；切换档位需 A/B/C 一起切并重跑，不跨档混比；模型档位选择不是方法前提，范式核心是 LLM+NWP。
+- **模型版本一致性**：A/B/C 严格横向对比必须统一在**同一基座模型规模**（同一权重版本、同一分词器）下进行，具体模型由 `model.model_name_or_path` 配置选定（当前工作模型 `Qwen3.5-2B`，4B 可选）；切换模型需 A/B/C 一起切并重新运行，不跨模型规模混比；模型规模选择不是方法前提，范式核心是 LLM+NWP。
 
 ### 3.2 已写好的权重下载程序（可直接同步开始下载）
 
@@ -213,24 +213,24 @@ python -X utf8 fetch_model.py --repo Qwen/Qwen3.5-4B --out-dir D:/models/Qwen3.5
   ```
 - **无需安装 `peft`**（LoRA 用纯 PyTorch 实现）。
 
-### 3.4 Qwen3.5 系列 A/B/C 显存估算（16GB 档位 4B 与 8GB 本机 2B）
+### 3.4 Qwen3.5 系列 A/B/C 显存估算（16GB 显存 4B 与 8GB 本机 2B）
 
 安全预算基准：实测 `nvidia-smi` 总显存 16,376 MiB、已占 3,596 MiB、空闲 12,450 MiB（12.16 GiB）；按「空闲再留 1 GiB」算，预算 **≤11.1 GiB**。
 
 | 路线 | 主干网络与上下文设置 | 估算总显存 | 结论 |
 |---|---|---|---|
-| A（离线提特征：当前 HF 本地 / 可选 llama.cpp） | `D:/models/Qwen3.5-2B`（或配置档位）前向，句向量序列 ≤128 token | 2B 前向权重约 4.6GB，提特征+下游训练均在 8GB 内；4B 见下表 | 当前 8GB 本机可跑；4B 可走 HF 或兼容的 llama.cpp |
-| B（HF 冻结 + 前端反传） | int8 冻结约 4.5 GiB + batch 4 × 128 token 激活约 2 GiB + 运行时 ≈ **8 GiB**；若 NF4 量化约 **6 GiB** | **8 GiB（int8）/ ~6 GiB（NF4）** | 稳进预算（需先 smoke 验证 bitsandbytes 对 Gated DeltaNet 混合层的量化兼容） |
+| A（离线提特征：当前 HF 本地 / 可选 llama.cpp） | `D:/models/Qwen3.5-2B`（或配置模型）前向，句向量序列 ≤128 token | 2B 前向权重约 4.6GB，提特征+下游训练均在 8GB 内；4B 见下表 | 当前 8GB 本机可运行；4B 可走 HF 或兼容的 llama.cpp |
+| B（HF 冻结 + 前端反传） | int8 冻结约 4.5 GiB + batch 4 × 128 token 激活约 2 GiB + 运行时 ≈ **8 GiB**；若 NF4 量化约 **6 GiB** | **8 GiB（int8）/ ~6 GiB（NF4）** | 稳进预算（需先试运行验证 bitsandbytes 对 Gated DeltaNet 混合层的量化兼容） |
 | B（不量化备选） | BF16 权重 ~8 GiB + 梯度检查点激活 ~1 GiB + 运行时 | 约 **10–10.5 GiB** | 不开量化也能进 11.1 GiB（须开梯度检查点） |
 | C（B + 原生 LoRA） | 同 B 的主干网络设置，LoRA 旁路只增加少量浮点参数与梯度 | 比 B 多约 **0.2–0.5 GiB** | 稳进预算 |
 
-注意：Qwen3.5-4B 官方结构为 32 层（8 组「3 Gated DeltaNet + 1 Gated Attention」）、hidden 2560、FFN 9216、词表 248,320（tied 嵌入矩阵本身约 0.64B 参数）。`bitsandbytes` 只量化标准线性层，GDN 混合层量化兼容性须在训练机做 1 步 smoke 实测，不行就用 BF16 + 梯度检查点备选。
+注意：Qwen3.5-4B 官方结构为 32 层（8 组「3 Gated DeltaNet + 1 Gated Attention」）、hidden 2560、FFN 9216、词表 248,320（tied 嵌入矩阵本身约 0.64B 参数）。`bitsandbytes` 只量化标准线性层，GDN 混合层量化兼容性须在训练机做 1 步试运行实测，不行就用 BF16 + 梯度检查点备选。
 
-**本轮编码目标档位：Qwen3.5-4B**（权重已备，BF16 权重 9.32GB；本机 8GB 显存下除完整真实权重训练可行性验证外的工作均可完成，4B 可行性验证可完成前向/接口等部分项，训练步按显存条件记录跳过）。**可选小档位：Qwen3.5-2B**（2.27B 参数，BF16 权重约 4.55GB，显存空闲约 7.46GB）：路线 A 纯前向可跑；路线 B/C 权重放得下，余量约 2.9GB，预计 batch 1–2 + 梯度检查点 + FLA（Gated DeltaNet 内核）可跑通，单步秒数与峰值显存以可行性验证实测为准；若需更轻可退到 Qwen3.5-0.8B。模型档位通过 `model.model_name_or_path` 切换，不改变 A/B/C 三种方案的定义。
+**本轮编码目标模型：Qwen3.5-4B**（权重已备，BF16 权重 9.32GB；本机 8GB 显存下除完整真实权重训练可行性验证外的工作均可完成，4B 可行性验证可完成前向/接口等部分项，训练步按显存条件记录跳过）。**可选小规模模型：Qwen3.5-2B**（2.27B 参数，BF16 权重约 4.55GB，显存空闲约 7.46GB）：路线 A 纯前向可运行；路线 B/C 权重放得下，余量约 2.9GB，预计 batch 1–2 + 梯度检查点 + FLA（Gated DeltaNet 内核）可通过验证，单步秒数与峰值显存以可行性验证实测为准；若需更轻可退到 Qwen3.5-0.8B。模型规模通过 `model.model_name_or_path` 切换，不改变 A/B/C 三种方案的定义。
 
 ---
 
-## 4. 统一训练/验证/测试切分（用户拍板：两切点比例切分，默认 7:1:2）
+## 4. 统一训练/验证/测试切分（用户确认：两切点比例切分，默认 7:1:2）
 
 ### 4.1 参数化规则（已写入 `config.yaml`）
 
@@ -291,7 +291,7 @@ split:
 - **只保留深度学习训练模型的对比阵容（全部在同一 `split` 切分、同一训练/验证/测试行、同一套 `core` 指标下评估）**：
   1. **PatchTST 与 Time-LLM**（保留为经典代表参照，明确标注各自年份与适配设置，不作为唯一对标对象）；
   2. **现代跨变量深度基线（如 iTransformer / 跨变量注意力类）**（补上 2024–2026 跨变量深度预测主力梯队，回应多 NWP 强耦合场景）；
-  3. **可选的现代协变量感知时序基础模型（TSFM，候选 Chronos-2）**——需用户拍板同意下载对应公开权重并安装相应推理依赖后，在相同合法输入与统一指标下评估（其输入输出接口与 PVOD 业务时点对齐规则先写明再跑）；若暂不跑权重，也必须至少在 Related Work 讨论 Chronos-2 / VOLT 类协变量 TSFM 并明确我们的文本情景差异化边界；
+  3. **可选的现代协变量感知时序基础模型（TSFM，候选 Chronos-2）**——需用户确认同意下载对应公开权重并安装相应推理依赖后，在相同合法输入与统一指标下评估（其输入输出接口与 PVOD 业务时点对齐规则先写明再运行）；若暂不运行权重，也必须至少在 Related Work 讨论 Chronos-2 / VOLT 类协变量 TSFM 并明确我们的文本情景差异化边界；
   4. **NoLLM 同构编码器对照**（把我们的 LLM 支路换成普通 Transformer 编码器、其余骨架与参数量对齐——验证语言先验独立贡献的关键对照变体）；
   5. **我们的方法（路线 A / B / C）**。
 - **输入角色分表规则继续遵守**：`NWP-only`（只用目标段 NWP/几何特征）与 `NWP+历史功率`（额外用 cutoff 前合法历史功率）分开列、分开排名，不把含历史输入的模型与 NWP-only 模型混排。
@@ -341,15 +341,15 @@ split:
 
 ### 6.3 路线 A（先做）：离线提取中文情景特征缓存 → 纯 PyTorch 训下游
 
-- 当前无 llama.cpp/GGUF 部署，按正常路径走本地 HF `safetensors`：在 `extract_feat.py` 增加 HF 本地离线后端（`local_files_only`、跳过视觉塔、纯前向），从 `D:/models/Qwen3.5-2B`（或配置的其它档位）提取中文情景提示句向量；原 llama.cpp `/v1/embeddings` HTTP 接口与配置键保留兼容，不删除、本轮不启用。
-- 按提示文本哈希与模型指纹存为缓存文件（支持断点续跑、`--limit` 小样本、不覆盖已有缓存；遇到错误立即停止记录）。**提取先跑 3–5 条小样本 smoke**。
+- 当前无 llama.cpp/GGUF 部署，按正常路径走本地 HF `safetensors`：在 `extract_feat.py` 增加 HF 本地离线后端（`local_files_only`、跳过视觉塔、纯前向），从 `D:/models/Qwen3.5-2B`（或配置的其它模型规模）提取中文情景提示句向量；原 llama.cpp `/v1/embeddings` HTTP 接口与配置键保留兼容，不删除、本轮不启用。
+- 按提示文本哈希与模型指纹存为缓存文件（支持断点续运行、`--limit` 小样本、不覆盖已有缓存；遇到错误立即停止记录）。**提取先做 3–5 条小样本试运行**。
 - 提完关闭 LLM 前向，用纯 PyTorch 训练「数值编码 + 缓存 LLM 情景特征 + 预测头」。路线 A 训练阶段不装 `transformers`，快且稳；本机可用随机合成向量做完整流程 demo 测试。
 
 ### 6.4 路线 B（次做）：PyTorch 冻结 HF 主干网络，端到端反传训软提示与适配器
 
-- 用 `transformers >= 5.0` 从配置的本地 HF 目录加载模型（当前目标档位 `Qwen3.5-4B` 对应 `D:/models/Qwen3.5-4B`；可选 2B 档位 `D:/models/Qwen3.5-2B`），**只取纯语言模型部分**（跳过视觉编码器模块，避免视觉塔参数占显存；权重键在 `model.language_model.*` 下），冻结全部参数并置 `eval()`；调用 `from_pretrained` 时显式 `use_kernels=False`，避免离线时联网拉 Hub 插件。
+- 用 `transformers >= 5.0` 从配置的本地 HF 目录加载模型（当前目标模型 `Qwen3.5-4B` 对应 `D:/models/Qwen3.5-4B`；可选 2B 模型 `D:/models/Qwen3.5-2B`），**只取纯语言模型部分**（跳过视觉编码器模块，避免视觉塔参数占显存；权重键在 `model.language_model.*` 下），冻结全部参数并置 `eval()`；调用 `from_pretrained` 时显式 `use_kernels=False`，避免离线时联网拉 Hub 插件。
 - 中文提示经 tokenizer 后送入模型嵌入层得到文本嵌入，与可学习的软提示向量拼接后经 `inputs_embeds` 送入冻结 LLM；反传时梯度穿过冻结 LLM 回到软提示、适配器与预测头（LLM 原权重不更新）。
-- 配置项已在 `config.yaml` 预留：`model.llm_mode`（`cache` / `hf_frozen` / `hf_lora` 对应 A/B/C）、`model.quant_bits`（16/8/4）、`model.gradient_checkpointing`。当前 2B 档位显存可容纳 BF16，默认 `quant_bits: 16` + `gradient_checkpointing: true`；4B 档位在 8GB 卡上才需考虑 8/4-bit 量化（bitsandbytes 在 Gated DeltaNet 混合层与 Windows 上的训练兼容性需实测）。
+- 配置项已在 `config.yaml` 预留：`model.llm_mode`（`cache` / `hf_frozen` / `hf_lora` 对应 A/B/C）、`model.quant_bits`（16/8/4）、`model.gradient_checkpointing`。当前 2B 模型显存可容纳 BF16，默认 `quant_bits: 16` + `gradient_checkpointing: true`；4B 模型在 8GB 卡上才需考虑 8/4-bit 量化（bitsandbytes 在 Gated DeltaNet 混合层与 Windows 上的训练兼容性需实测）。
 
 ### 6.5 路线 C（后做）：在 B 基础上加原生纯 PyTorch LoRA
 
@@ -366,7 +366,7 @@ split:
 - 主文献精读：[literature/reading_notes/ge-2025-cov-time-llm.md](literature/reading_notes/ge-2025-cov-time-llm.md)；粗读分组笔记：[literature/reading_notes/skim-zh-pku.md](literature/reading_notes/skim-zh-pku.md)（47 篇北大核心）、[literature/reading_notes/skim-en-sci.md](literature/reading_notes/skim-en-sci.md)（37 篇英文期刊）、[literature/reading_notes/skim-llm-methods.md](literature/reading_notes/skim-llm-methods.md)（7 篇顶会方法参考）、[literature/reading_notes/skim-nwp-strategy.md](literature/reading_notes/skim-nwp-strategy.md)（NWP 多步策略与 7d 上下文补充粗读 15 条）、[literature/reading_notes/skim-tsfm-2026.md](literature/reading_notes/skim-tsfm-2026.md)（2025–2026 TSFM 与协变量前沿补充粗读 11 条，只读篇关摘/Highlights，单列统计不计入原 91 篇分母）。文献层级标准：中文均为北大核心 2023；英文以 SCI 二区及以上为核心论据（*Wind Energy Science* 为 ESCI/JCR Q3 不计核心论据）；ICLR/ICML/NeurIPS/AAAI/KDD 注明 CCF-A 顶会而非 SCI；专项补充笔记中的 arXiv 预印本与非二区期刊已单独标注用途。
 
 成文提炼出**独立于单篇论文的三个共性研究问题**（葛彦硕文只作为证据之一，不称母模型）：
-1. **NWP 主导与「历史/未来拼接、跨变量交互粗糙」的矛盾**：葛彦硕等原文表 2 中 Time-LLM 垫底（MAE 43.60 / RMSE 83.41 MW），其协变量注意力将 480 步时间轴压扁后 softmax，热力图权重 0.17–0.24 近均匀；阴雨场景历史惯性大的模型预测偏大、过度追未来气象的模型偏小波动（原文图 6c）。
+1. **NWP 主导与「历史/未来拼接、跨变量交互粗糙」的矛盾**：葛彦硕等原文表 2 中 Time-LLM 表现最差（MAE 43.60 / RMSE 83.41 MW），其协变量注意力将 480 步时间轴压扁后 softmax，热力图权重 0.17–0.24 近均匀；阴雨场景历史惯性大的模型预测偏大、过度追未来气象的模型偏小波动（原文图 6c）。
 2. **LLM 预训练权重独立贡献存疑**：Tan et al.（NeurIPS 2024）消融去掉 LLM 常不降反升；Zheng et al.（KDD 2025）质疑重编程模态对齐；王艺衡、杨强综述（《中国电力》2026）明确指出纯数值任务语言预训练独立贡献仍需验证。正面证据来自 CiK（ICML 2025，文本提供数值外关键上下文时 LLM 有效）与马敏涵等（《中国电力》2026，自然语言模板编码外生变量 + 冻结主干网络有效）——所以必须设 **NoLLM 与随机初始化对照**。
 3. **避开已拥挤路线（防撞车结论）**：不把「数值转字符串硬-软混合 prompt 指令微调」「固定先验知识 prefix（CMLLM）」「频域超球面对齐」当主创新旗号；聚焦 **NWP 数值上下文 + 高阶中文天气情景提示 + 前端适配（软提示/LoRA）+ 严格的 LLM 贡献分析**，方法独立命名（候选见第 8.2 节）。
 
@@ -391,10 +391,10 @@ split:
 |---|---|---|---|
 | 实验 1：深度基线对比（Deep-Baseline Comparison） | 检验方法相对主流深度时序/LLM 基线是否有增益 | PatchTST、CrossVar（跨变量注意力）、Time-LLM 式原型重编程深度基线（纯 PyTorch 实现，代码如实标注非官方逐字源码）、我们的模型（NWP-only 与 NWP+历史**分开列表**） | nRMSE_cap（主）、RMSE_MW、MAE_MW、nMAE_cap、R²，bootstrap 95% CI 与配对差、DM p 值，按配置 seed 的均值±标准差 |
 | 实验 2：消融与 LLM 贡献分析（Ablation and LLM-Contribution Analysis） | 回答各模块贡献与「LLM 本身有没有用」，并验证局地信息贡献 | 完整模型（FiLM）；去掉中文动态情景提示（换 `static_text`）；打乱提示对照（`shuffled_prompt`）；去掉站点局地特征（验证局地信息影响）；训练画像特征开关；`concat` 注入对比；NoLLM 同参数量 Transformer 编码器 | 配对 bootstrap CI + `rel_diff_pct` + DM p 值（NoLLM 追平则如实报告） |
-| 实验 3：方案 A/B/C 精度—效率权衡（含随机初始化提示特征/主干网络对照） | 比较离线特征缓存、冻结主干网络适配与 LoRA 微调三种方案的精度与计算代价 | 汇总方案 A、B、C 与随机初始化提示特征（`random_features_a`）/主干网络对照在**同一基座档位**（当前目标档位 `Qwen3.5-4B`，由 `model.model_name_or_path` 配置）与相同切分下的结果（整合前阶段产物，不重复训） | 精度对比 + 训练/推理墙钟时间 + 实测峰值显存表 |
+| 实验 3：方案 A/B/C 精度—效率权衡（含随机初始化提示特征/主干网络对照） | 比较离线特征缓存、冻结主干网络适配与 LoRA 微调三种方案的精度与计算代价 | 汇总方案 A、B、C 与随机初始化提示特征（`random_features_a`）/主干网络对照在**同一基座模型规模**（当前目标模型 `Qwen3.5-4B`，由 `model.model_name_or_path` 配置）与相同切分下的结果（整合前阶段产物，不重复训） | 精度对比 + 训练/推理墙钟时间 + 实测峰值显存表 |
 | 实验 4：NWP 条件分层评估（NWP-Condition Stratified Evaluation；零额外训练） | 看强云遮/高波动场景是否更受益 | 直接复用实验 1–3 已存预测，按 NWP 云况/晴空指数分层统计 | 各分层 nRMSE 与配对 CI |
 
-（原方案里的 LGBM、线性 OLS、物理链、AnEn 等非深度对比臂全部删去；业务时间对齐实验也全部删去。）
+（原方案里的 LGBM、线性 OLS、物理链、AnEn 等非深度对比基线全部删去；业务时间对齐实验也全部删去。）
 
 ### 8.2 项目名称、多层级与「短期/光伏」命名
 
@@ -427,8 +427,8 @@ split:
 
 ### 9.1 数据与权重路径约定
 
-- **PVOD 数据统一放根目录 `data/pvod/` 共享（2026-12-29 起执行）**：`core/` 只放共享代码不放数据；PVOD 原始 zip、解压 CSV 与整理后的 parquet 统一放在仓库根目录 `data/pvod/`（Git 忽略），两个子项目的 `config.yaml` 均以显式相对路径指向 `data/pvod/pvod_15min.parquet` 与 `data/pvod/raw/PVOD_v1.0/metadata.csv`（只读引用同一份数据，子项目不再跨目录持有副本）。训练机用同一 SHA-256 的官方 V5 zip 跑一遍现成的 `projects/pv_pvod_day_ahead/prepare_data.py` 即可生成相同结构到 `data/pvod/`（或直接拷贝整个 `data/pvod/` 过去）。路径在配置里写成显式键，不在 Markdown 中做指向 gitignored 文件的链接。
-- **权重下载位置**：本地模型目录（本轮编码目标档位 `D:/models/Qwen3.5-4B`；可选小档位 `D:/models/Qwen3.5-2B`）；若下在本仓库根目录的 `local_models/` 下，`.gitignore` 已经加入 `/local_models/` 忽略，不会误提交。
+- **PVOD 数据统一放根目录 `data/pvod/` 共享（2026-12-29 起执行）**：`core/` 只放共享代码不放数据；PVOD 原始 zip、解压 CSV 与整理后的 parquet 统一放在仓库根目录 `data/pvod/`（Git 忽略），两个子项目的 `config.yaml` 均以显式相对路径指向 `data/pvod/pvod_15min.parquet` 与 `data/pvod/raw/PVOD_v1.0/metadata.csv`（只读引用同一份数据，子项目不再跨目录持有副本）。训练机用同一 SHA-256 的官方 V5 zip 运行一遍现成的 `projects/pv_pvod_day_ahead/prepare_data.py` 即可生成相同结构到 `data/pvod/`（或直接拷贝整个 `data/pvod/` 过去）。路径在配置里写成显式键，不在 Markdown 中做指向 gitignored 文件的链接。
+- **权重下载位置**：本地模型目录（本轮编码目标模型 `D:/models/Qwen3.5-4B`；可选小模型 `D:/models/Qwen3.5-2B`）；若下在本仓库根目录的 `local_models/` 下，`.gitignore` 已经加入 `/local_models/` 忽略，不会误提交。
 
 ### 9.2 实验前代码已就绪清单与正式实验运行步骤
 
@@ -438,17 +438,17 @@ split:
 - `src/prompting.py`：中文提示全部从 `prompt` 配置读取、零硬编码；`src/site.py` 解析 PVOD 站点倾角/容配比/逆变器等局地特征并计算真太阳时/POA。
 - `src/encoders.py` 三种可插拔数值编码器（`patch_attn` / `cross_var_attn` / `gdn_ssm`），`src/models.py` 零初始化门控 FiLM / `concat` 融合，`src/lora.py` 原生 LoRA（`weight` 属性返回融合有效权重，兼顾模块调用与 `F.linear` 函数式路径不被静默绕过），`src/backbones.py` 路线 A 缓存（全局缓存行号索引防错位）/ 路线 B 冻结 HF 软提示 / 路线 C 冻结 HF + LoRA（transformers 懒加载，跳过视觉塔）。
 - `src/trainer.py`（细粒度 tqdm 进度条、白天掩码损失、早停、AMP）、`src/metrics_eval.py`（动态按路径加载 `core/metrics.py` 与 `core/bootstrap.py`，复用融合扩展后的 nMAE、相对变化率与 DM p 值，按 `day` 日期聚类 bootstrap）与 `src/experiments.py` + `src/runner.py` + `run_exp.py`（实验 1–4，拒绝覆盖已有输出）。
-- `extract_feat.py`（离线特征提取、断点合并到新文件、`--limit` smoke、`--mock` 离线自测）与 `core` 向后兼容指标融合（默认返回键与数值零变化）。
+- `extract_feat.py`（离线特征提取、断点合并到新文件、`--limit` 小样本试运行、`--mock` 离线自测）与 `core` 向后兼容指标融合（默认返回键与数值零变化）。
 - `temp/` 一次性文件已清理（回收站），复用的 `gguf_meta.py` 已迁入子项目根目录（只读 32 MiB 头部省内存）。
 
-**正式跑实验的步骤（用户备好环境后执行）**：
-1. **路线 A（最快，本机即可先出结果）**：本地 HF 权重备好（当前目标档位 `D:/models/Qwen3.5-4B`）→ 用 `extract_feat.py` 新增的 HF 本地后端先 `--limit 5` 可行性验证 → 再完整提取生成 `.npz` 缓存（参数键以 P5 实现为准）→ 在本地 `config.local.yaml` 里设 `model.llm_mode: 'cache'` 与 `model.cache_npz_path` 指向该缓存 → 跑 `run_exp.py --exp 1,2,4 --run-dir <新目录>`。原 llama.cpp HTTP 接口保留兼容，不需要 GGUF/llama.cpp 服务。
-2. **路线 B/C**：用户装 `transformers>=5.0`（可选 `bitsandbytes`）并备好 HF `.safetensors` 权重路径（`model.model_name_or_path` 设本地 HF 目录，`local_files_only=True` 不联网加载）→ 先运行 `run_demo.py --real-hf` 验证微型随机 `qwen3_5` 真实接口 → 将 `model.llm_mode` 分别切为 `'hf_frozen'`（B）和 `'hf_lora'`（C），或填 `experiments.exp3.modes` 跑实验 3 横向汇总；正式实验在训练机或清理后台显存后的本机 GPU 运行（`training.device: 'cuda'`）。
+**正式运行实验的步骤（用户备好环境后执行）**：
+1. **路线 A（最快，本机即可先出结果）**：本地 HF 权重备好（当前目标模型 `D:/models/Qwen3.5-4B`）→ 用 `extract_feat.py` 新增的 HF 本地后端先 `--limit 5` 可行性验证 → 再完整提取生成 `.npz` 缓存（参数键以 P5 实现为准）→ 在本地 `config.local.yaml` 里设 `model.llm_mode: 'cache'` 与 `model.cache_npz_path` 指向该缓存 → 运行 `run_exp.py --exp 1,2,4 --run-dir <新目录>`。原 llama.cpp HTTP 接口保留兼容，不需要 GGUF/llama.cpp 服务。
+2. **路线 B/C**：用户装 `transformers>=5.0`（可选 `bitsandbytes`）并备好 HF `.safetensors` 权重路径（`model.model_name_or_path` 设本地 HF 目录，`local_files_only=True` 不联网加载）→ 先运行 `run_demo.py --real-hf` 验证微型随机 `qwen3_5` 真实接口 → 将 `model.llm_mode` 分别切为 `'hf_frozen'`（B）和 `'hf_lora'`（C），或填 `experiments.exp3.modes` 运行实验 3 横向汇总；正式实验在训练机或清理后台显存后的本机 GPU 运行（`training.device: 'cuda'`）。
 
 ### 9.3 编码与复核状态（2026-12-30，R1–R4 已收敛）
 
-- 实验 1（深度基线对比）：`ours_nwp` / `ours_hist` 两种输入设置独立条目；`include_history_power` 以窗口起点业务截点前历史功率 + 掩码实现（按臂重建数据集，截点后不可见）；按配置 seed 聚合与 CI/配对差/DM 输出齐备。
-- 实验 2（消融与 LLM 贡献分析）：补齐 `no_profile`、`concat_fusion` 与 `shuffled_prompt`（`prompt.control` 确定性置换提示；完整模型默认即 FiLM，不再重复设 `film_fusion` 变体）；`no_llm` 通过 `TransformerParamMatcher` 按参考缓存分支预算匹配可训练参数量（1024 维缓存实测差 6 个参数）；全臂在 `config.yaml` 显式列出（只含缓存/数值臂）。
+- 实验 1（深度基线对比）：`ours_nwp` / `ours_hist` 两种输入设置独立条目；`include_history_power` 以窗口起点业务截点前历史功率 + 掩码实现（按变体重建数据集，截点后不可见）；按配置 seed 聚合与 CI/配对差/DM 输出齐备。
+- 实验 2（消融与 LLM 贡献分析）：补齐 `no_profile`、`concat_fusion` 与 `shuffled_prompt`（`prompt.control` 确定性置换提示；完整模型默认即 FiLM，不再重复设 `film_fusion` 变体）；`no_llm` 通过 `TransformerParamMatcher` 按参考缓存分支预算匹配可训练参数量（1024 维缓存实测差 6 个参数）；全部变体在 `config.yaml` 显式列出（只含缓存/数值变体）。
 - 实验 3（方案 A/B/C 精度—效率权衡）：方案 A/B/C 与随机初始化提示特征（`random_features_a`，`model.cache_random_init`）/主干网络对照归入同一实验（`experiments.exp3.random_controls`）；`src/artifacts.py` 实现阶段产物校验与复用；`src/estimator.py` 用可行性验证计时外推并写 `reports/estimates/`；逐 run 输出训练/推理墙钟与峰值显存。
 - 路线 A：`extract_feat.py --backend hf_local` 支持本地 HF 模型离线提特征（保留 llama.cpp HTTP 兼容），输出与缓存加载链路兼容。
 - 实验 4（NWP 条件分层评估）：复用实验 1 预测的分层统计入口与输出保持可用。
@@ -459,5 +459,5 @@ split:
 ## 10. 待确认的小事项（均已写成配置开关，不阻塞代码）
 
 1. **7d 训练输入 NWP 来源（正式论文评估设置选择）**：默认 `full_horizon_nwp_source: 'pvod_window_stack'`（PVOD 连续 7 日窗口 `nwp_*` 堆叠，正文如实写为滚动窗口 NWP 设定）；若论文主表要声称严格「单次起报原始 168h NWP」，切为 `'external_runs'` 并填 `paths.external_nwp_parquet` 指向带 `run_time/valid_time` 的完整逐起报预报表（代码已支持）。
-2. **现代协变量 TSFM 是否补入实验对比**：代码当前深度基线为 PatchTST、CrossVar 与 Time-LLM 式原型重编程基线；若你想加跑公开 Chronos-2 权重做同协议基线，确认后再补适配器（需用户下载权重与依赖）。
+2. **现代协变量 TSFM 是否补入实验对比**：代码当前深度基线为 PatchTST、CrossVar 与 Time-LLM 式原型重编程基线；若你想增加运行公开 Chronos-2 权重做同协议基线，确认后再补适配器（需用户下载权重与依赖）。
 3. **方法名称（后置）**：等首批实验结果出来后按最终有效机制定正式方法名（不提前绑死）。
