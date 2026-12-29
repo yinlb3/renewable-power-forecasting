@@ -147,10 +147,14 @@ def validate_config(cfg: dict) -> None:
         raise ValueError('training batch_size, epochs and patience >= 1.')
     if len(tr['seeds']) < 1:
         raise ValueError('training.seeds must not be empty.')
+    if float(tr['warmup_ratio']) < 0.0:
+        raise ValueError('training.warmup_ratio must be >= 0.')
 
     art = cfg['experiments']['artifacts']
     if not isinstance(art['source_dirs'], list):
         raise ValueError('experiments.artifacts.source_dirs must be a list.')
+    if not isinstance(cfg['metrics']['dm_enabled'], bool):
+        raise ValueError('metrics.dm_enabled must be boolean.')
     est = cfg['estimates']
     if est['enabled'] and not str(est['out_dir']):
         raise ValueError('estimates.out_dir required when enabled.')

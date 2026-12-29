@@ -90,7 +90,7 @@ def compute_overall(merged: pd.DataFrame, models: list[str],
     else:
         ci_df, con_df = pd.DataFrame(), pd.DataFrame()
     dm_rows = []
-    if primary in present:
+    if bool(cfg['metrics']['dm_enabled']) and primary in present:
         for m in present:
             if m == primary:
                 continue

@@ -82,7 +82,8 @@ class Trainer:
             num_workers=int(t_cfg['num_workers']), drop_last=False,
         )
 
-    def _train_epoch(self, loader, opt, scaler_amp, bar) -> float:
+    def _train_epoch(self, loader, opt, scaler_amp, bar,
+                     lr_sched=None) -> float:
         self._model.train()
         tot_loss, n_seen = 0.0, 0
         n_batches = max(len(loader), 1)
@@ -111,6 +112,8 @@ class Trainer:
                 scaler_amp.update()
             else:
                 opt.step()
+            if lr_sched is not None:
+                lr_sched.step()
             tot_loss += float(loss.detach().item()) * int(xb['x'].shape[0])
             n_seen += int(xb['x'].shape[0])
             if bar is not None:
@@ -159,6 +162,17 @@ class Trainer:
         scaler_amp = torch.amp.GradScaler('cuda', enabled=self._use_amp)
         epochs = int(t_cfg['epochs'])
         patience = int(t_cfg['patience'])
+        warmup_ratio = float(t_cfg['warmup_ratio'])
+        batch_size = int(t_cfg['batch_size'])
+        steps_per_epoch = max((len(train_ds) + batch_size - 1)
+                              // batch_size, 1)
+        warmup_steps = int(round(
+            warmup_ratio * epochs * steps_per_epoch))
+        lr_sched = None
+        if warmup_steps > 0:
+            def _lr_lambda(step: int) -> float:
+                return min(1.0, float(step + 1) / float(warmup_steps))
+            lr_sched = torch.optim.lr_scheduler.LambdaLR(opt, _lr_lambda)
         best_loss, best_ep, bad = float('inf'), -1, 0
         best_state = None
         tr_hist, va_hist = [], []
@@ -167,7 +181,8 @@ class Trainer:
                         ], True)), f'{desc} ep{ep}')
             train_loader = self._loader(train_ds, t_cfg['batch_size'], True)
             try:
-                tr_loss = self._train_epoch(train_loader, opt, scaler_amp, bar)
+                tr_loss = self._train_epoch(
+                    train_loader, opt, scaler_amp, bar, lr_sched)
             finally:
                 if bar is not None:
                     bar.close()

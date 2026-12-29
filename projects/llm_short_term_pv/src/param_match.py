@@ -10,11 +10,12 @@ import torch.nn as nn
 class TransformerParamMatcher:
     """Build a Transformer encoder stack near a target parameter count."""
 
-    def __init__(self, d_model: int, nhead: int, max_layers: int = 2
-    ) -> None:
+    def __init__(self, d_model: int, nhead: int, max_layers: int = 2,
+                 dropout: float = 0.0) -> None:
         self._d = int(d_model)
         self._nhead = int(nhead)
         self._max_layers = max(int(max_layers), 1)
+        self._dropout = float(dropout)
 
     @staticmethod
     def _layer_params(d_model: int, nhead: int, ffn: int) -> int:
@@ -55,7 +56,7 @@ class TransformerParamMatcher:
         diff, layers, ffn = best
         layer = nn.TransformerEncoderLayer(
             d_model=self._d, nhead=self._nhead, dim_feedforward=ffn,
-            dropout=0.0, batch_first=True,
+            dropout=self._dropout, batch_first=True,
         )
         enc = nn.TransformerEncoder(
             layer, num_layers=layers, enable_nested_tensor=False)
@@ -71,4 +72,4 @@ class TransformerParamMatcher:
     def copy(self) -> 'TransformerParamMatcher':
         """Return an independent matcher with the same architecture bounds."""
         return TransformerParamMatcher(
-            self._d, self._nhead, self._max_layers)
+            self._d, self._nhead, self._max_layers, self._dropout)

@@ -1,0 +1,26 @@
+{
+  "basis": {
+    "source_dir": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\reports\\smoke\\R4_estimate_demo",
+    "full_epochs": 1,
+    "full_seeds": 3,
+    "note": "Linear extrapolation from smoke timing; early stopping and data loading may shorten real runs."
+  },
+  "per_model": {
+    "patchtst": {
+      "full_train_seconds": 8.4,
+      "full_predict_seconds": 0.0,
+      "peak_vram_gb": 0.0
+    },
+    "ours_nwp": {
+      "full_train_seconds": 0.3,
+      "full_predict_seconds": 0.0,
+      "peak_vram_gb": 0.0
+    }
+  },
+  "per_experiment_seconds": {
+    "exp1": 8.7,
+    "exp2": 0.0,
+    "exp3": 0.0
+  },
+  "total_seconds": 8.7
+}

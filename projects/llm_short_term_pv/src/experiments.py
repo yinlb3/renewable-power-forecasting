@@ -9,8 +9,8 @@ from .registry import DEEP_MODEL_KEYS, NON_DL_TOKENS
 
 ABLATION_MAP = {
     'static_prompt': {'prompt': {'kind': 'static'}},
-    'no_site': {'site': {'use_local_features': False}},
-    'no_profile': {'site': {'use_profile': False}},
+    'no_site': {'site': {'use_local_features': False},
+                'prompt': {'use_site_context': False}},
     'no_llm': {'model': {'llm_mode': 'none'}},
     'concat_fusion': {'site': {'inject_mode': 'concat'}},
     'shuffled_prompt': {'prompt': {'control': 'shuffled'}},

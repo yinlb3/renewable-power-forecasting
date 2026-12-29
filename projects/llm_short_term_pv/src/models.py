@@ -89,7 +89,8 @@ class NwpLlmForecaster(nn.Module):
                     + self._count_params(self._head)
                     + self._count_params(self._site_proj))
             target_extra = self._estimate_cache_side_params(cfg, site_dim)
-            matcher = TransformerParamMatcher(d, nhead, max_layers)
+            matcher = TransformerParamMatcher(
+                d, nhead, max_layers, float(m_cfg['dropout']))
             enc, info = matcher.build(target_extra)
             info['base_params'] = base
             info['target_total'] = base + target_extra
@@ -98,7 +99,7 @@ class NwpLlmForecaster(nn.Module):
             return enc
         layer = nn.TransformerEncoderLayer(
             d_model=d, nhead=nhead, dim_feedforward=4 * d,
-            batch_first=True, dropout=0.0,
+            batch_first=True, dropout=float(m_cfg['dropout']),
         )
         return nn.TransformerEncoder(
             layer, num_layers=max_layers, enable_nested_tensor=False)

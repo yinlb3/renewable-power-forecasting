@@ -1,0 +1,35 @@
+{
+  "tag": "exp1",
+  "label": "ours_nwp",
+  "seed": 20261222,
+  "columns": [
+    "station",
+    "day",
+    "slot",
+    "y",
+    "cap_mw",
+    "cs_index",
+    "lead_day",
+    "ours_nwp"
+  ],
+  "rows": 283,
+  "hist": {
+    "best_epoch": 1,
+    "best_val_loss": 0.024388283491134644,
+    "train_loss": [
+      0.02251648556973253
+    ],
+    "val_loss": [
+      0.024388283491134644
+    ],
+    "fit_seconds": 0.09078410000074655,
+    "fit_peak_vram_gb": 0.0,
+    "predict_seconds": 0.002896200050599873,
+    "predict_peak_vram_gb": 0.0,
+    "epochs_ran": 1,
+    "n_train_samples": 28,
+    "n_test_samples": 4,
+    "trainable_params": 9089,
+    "total_params": 9089
+  }
+}

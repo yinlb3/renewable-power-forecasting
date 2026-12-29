@@ -409,10 +409,15 @@ def _test_runner_demo(cfg: dict) -> None:
     runner = ExperimentRunner(dc, bundle=b, allow_demo_toy=True)
     summary = runner.run([1, 2, 3, 4], out_dir, seeds=[int(cfg['seed'])])
     assert sorted(summary.keys()) == ['exp1', 'exp2', 'exp3', 'exp4']
-    for fname in [
+    expected = [
         'exp1_metrics_overall.csv', 'exp1_contrasts.csv',
-        'exp1_dm.csv', 'exp4_by_lead_day.csv', 'run_summary.json'
-    ]:
+        'exp4_by_lead_day.csv', 'run_summary.json'
+    ]
+    if bool(cfg['metrics']['dm_enabled']):
+        expected.append('exp1_dm.csv')
+    else:
+        assert not (out_dir / 'exp1_dm.csv').exists()
+    for fname in expected:
         assert (out_dir / fname).is_file(), f'Missing runner output {fname}'
     try:
         runner.run([1], out_dir, seeds=[int(cfg['seed'])])

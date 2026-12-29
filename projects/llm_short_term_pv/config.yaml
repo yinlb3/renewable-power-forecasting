@@ -24,7 +24,7 @@ data:
   cov_scales:
     - 1000.0
     - 1000.0
-    - 1000.0
+    - 40.0
     - 100.0
     - 20.0
     - 360.0
@@ -70,13 +70,11 @@ target:
 site:
   use_local_features: true
   use_poa: true
-  use_profile: true
   surface_azimuth_deg: 180.0
   albedo: 0.2
   noct_c: 45.0
   noct_ref_c: 20.0
   noct_ref_wm2: 800.0
-  profile_quantile: 0.95
   inject_mode: 'film'
 
 prompt:
@@ -85,21 +83,22 @@ prompt:
   use_site_context: true
   static_text: '日前与短期光伏预测：结合目标气象预报趋势与天气情景判断出力，避免单纯沿用历史惯性。'
   dynamic_template: >-
-    情景：{regime}；辐照水平{rad_level:.2f}，波动{var_ratio:.2f}，
-    爬坡{ramp_ratio:.2f}。结合气象预报连续变化判断光伏出力水平与趋势。
+    气象输入统计：未来7天NWP平均晴空指数{rad_level:.2f}，辐照波动系数{var_ratio:.2f}，
+    平均爬坡系数{ramp_ratio:.2f}。天气情景：{regime}。任务：根据上述气象预报情景，
+    预测该场站未来7天（168小时）的光伏出力水平和变化趋势。
   site_context_template: >-
-    场站背景：北纬{lat:.2f}度、东经{lon:.2f}度，装机{cap_mw:.1f}兆瓦，
-    组件朝南、倾角{tilt:.0f}度，容配比{dc_ac_ratio:.2f}。
+    场站背景：北纬{lat:.2f}°、东经{lon:.2f}°，装机容量{cap_mw:.1f} MW，
+    组件朝南、倾角{tilt:.0f}°，容配比{dc_ac_ratio:.2f}。
   regime_phrases:
     overcast_low_irradiance: '阴天弱辐照情景，出力受云量压制且上限偏低'
     fluctuating_cloud_ramp: '云量变化剧烈情景，出力波动与快速爬坡风险高'
     stable_high_irradiance: '晴朗稳定高辐照情景，出力接近晴空包络且平滑'
     moderate_mixed_irradiance: '中等辐照多云交替情景，需关注间歇性云量遮挡'
   thresholds:
-    rad_high: 0.7
-    rad_low: 0.25
-    var_high: 0.3
-    ramp_high: 0.12
+    rad_high: 0.2527
+    rad_low: 0.1937
+    var_high: 1.5592
+    ramp_high: 0.0897
   max_text_tokens: 128
 
 model:
@@ -115,12 +114,12 @@ model:
   context_patch_len: 24
   context_patch_stride: 24
   gate_init: 0.0
-  model_name_or_path: 'Qwen/Qwen3.5-4B'
+  model_name_or_path: 'D:/models/Qwen3.5-0.8B'
   quant_bits: 16
   gradient_checkpointing: true
   soft_prompt_tokens: 8
   lora_rank: 8
-  lora_alpha: 16.0
+  lora_alpha: 8.0
   lora_dropout: 0.0
   lora_target_substrings:
     - 'q_proj'
@@ -139,12 +138,17 @@ training:
   device: 'cuda'
   seeds:
     - 20261222
+    - 261230
+    - 27
+    - 823
+    - 9102
   batch_size: 8
   eval_batch_size: 32
   epochs: 30
   patience: 6
   learning_rate: 0.0003
-  weight_decay: 0.00001
+  warmup_ratio: 0.03
+  weight_decay: 0.0
   amp: false
   num_workers: 0
   clip_grad_norm: 1.0
@@ -152,12 +156,14 @@ training:
 metrics:
   n_boot: 2000
   boot_seed: 20261222
+  dm_enabled: false
   dm_lag: 7
   cs_strata_edges:
     - 0.0
-    - 0.4
-    - 0.75
-    - 2.0
+    - 0.2858
+    - 0.5744
+    - 0.6856
+    - 1.5
 
 experiments:
   exp1:
@@ -171,7 +177,6 @@ experiments:
     ablations:
       - 'static_prompt'
       - 'no_site'
-      - 'no_profile'
       - 'no_llm'
       - 'concat_fusion'
       - 'shuffled_prompt'
@@ -194,8 +199,8 @@ estimates:
   out_dir: 'projects/llm_short_term_pv/reports/estimates'
 
 extract:
-  backend: 'http'
-  hf_model_path: ''
+  backend: 'hf_local'
+  hf_model_path: 'D:/models/Qwen3.5-0.8B'
   hf_device: 'cuda'
   hf_dtype: 'auto'
   hf_pooling: 'mean'

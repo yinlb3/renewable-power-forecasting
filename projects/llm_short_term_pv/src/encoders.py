@@ -100,8 +100,7 @@ class CrossVarEncoder(nn.Module):
         vtok = self._var_in(xt)
         vh = self._var_enc(vtok)
         rec = self._var_head(vh).transpose(1, 2)
-        loc = self._local_proj(x)
-        return self._norm(loc + 0.1 * self._local_proj(rec))
+        return self._norm(self._local_proj(rec))
 
     def copy(self):
         return copy.deepcopy(self)

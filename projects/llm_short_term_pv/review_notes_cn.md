@@ -7,7 +7,9 @@
 - **`film_fusion` 消融变体重复**：原先 `ABLATION_MAP['film_fusion']` 与完整模型默认
   `site.inject_mode: film` 完全一致，属于重复变体。已从 `config.yaml`、`ABLATION_MAP`
   及文档中移除；实验 2 现为：完整模型（FiLM）、`static_prompt`、`no_site`、
-  `no_profile`、`no_llm`、`concat_fusion`，共 6 个变体（含完整模型基线）。
+  `no_llm`、`concat_fusion`、`shuffled_prompt`，共 6 个变体（含完整模型基线）。
+- **`no_profile` 已删除**：训练段画像特征未实现，三篇参考文献也无可引用定义；
+  `use_profile`、`profile_quantile` 已从配置移除，正式实验不含该消融变体。
 - 文档与代码复核：`run_exp.py --list` 已反映；lint 0 issues。
 
 ## 2. 待讨论/待决策（不影响本轮 coding 已完成状态）

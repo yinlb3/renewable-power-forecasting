@@ -1,0 +1,14 @@
+{
+  "summary": {
+    "exp1": {
+      "title": "Deep baseline main comparison",
+      "models": [
+        "patchtst",
+        "ours_nwp"
+      ],
+      "seeds": [
+        20261222
+      ]
+    }
+  }
+}

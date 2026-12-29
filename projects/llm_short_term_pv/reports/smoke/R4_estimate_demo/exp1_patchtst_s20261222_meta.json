@@ -1,0 +1,35 @@
+{
+  "tag": "exp1",
+  "label": "patchtst",
+  "seed": 20261222,
+  "columns": [
+    "station",
+    "day",
+    "slot",
+    "y",
+    "cap_mw",
+    "cs_index",
+    "lead_day",
+    "patchtst"
+  ],
+  "rows": 283,
+  "hist": {
+    "best_epoch": 1,
+    "best_val_loss": 0.17754769325256348,
+    "train_loss": [
+      0.12047975191048213
+    ],
+    "val_loss": [
+      0.17754769325256348
+    ],
+    "fit_seconds": 2.794488099985756,
+    "fit_peak_vram_gb": 0.0,
+    "predict_seconds": 0.001555299968458712,
+    "predict_peak_vram_gb": 0.0,
+    "epochs_ran": 1,
+    "n_train_samples": 28,
+    "n_test_samples": 4,
+    "trainable_params": 56096,
+    "total_params": 56096
+  }
+}

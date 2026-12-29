@@ -328,7 +328,7 @@ split:
 1. **真太阳时与局地几何动态特征**：在各站经纬度基础上计算太阳方位角 `sin_az/cos_az`、入射角余弦 `cos_aoi`、**真太阳时时角（或地方太阳时 sin/cos 周期编码）**作为附加时间特征，修正统一北京时钟抹平的东西经度相位差。
 2. **站点专属倾斜面辐照 POA 与电池温度特征**（复用项目已核对的 `imp_feat.py`/`physical_chain.py` 闭合公式，写本模块函数、常数走 `site` 配置）：按各站倾角 `tilt`（正南 180°）由 NWP 的 `nwp_globalirrad`（GHI）和 `nwp_directirrad`（DNI）计算 `dhi = max(GHI - DNI*cosz, 0)`、`poa = DNI*max(cos_aoi,0) + dhi*(1+cosβ)/2 + GHI*albedo*(1-cosβ)/2`；再基于 POA 算倾斜面电池温度 `tcell_poa = T_air + (NOCT - 20)/800 * POA`（可选加风速修正项，系数写配置）。POA 与 `poa_cell_temp` 直接代表该站组件实际接收的能量与温度状态，比水平 GHI 更贴合物理出力。
 3. **静态设备/电气属性向量**：`lat`、`lon`（归一化）、`tilt`、`dc_ac_ratio`（容配比）、`inv_rated_kw`（log 归一化）、`mps`（每串块数）、`is_mono_si` 二值标记，拼成每站固定的静态数值向量。
-4. **训练段拟合的「站点运行画像」向量（严格防泄漏，默认开启、可消融）**：只用**训练段**的 `y/cap_mw` 与 NWP/太阳几何关系，离线统计并冻结各站的静态运行画像（例如：高晴空指数样本下的功率标幺上分位包络即站点实际可达容量上限、低辐照段转化斜率、午间平台削顶比例等，能间接吸收积灰水平、限电习惯、地形遮挡、组件衰减等元数据没写的局地特性）。**测试样本只查训练期冻结画像表，绝不用测试期功率重算**；该模块在配置中设独立开关 `use_profile_features`，并在实验 2 中强制做「有/无画像特征」消融验证真实增益。
+4. **训练段拟合的「站点运行画像」向量（严格防泄漏，默认开启、可消融）**：只用**训练段**的 `y/cap_mw` 与 NWP/太阳几何关系，离线统计并冻结各站的静态运行画像（例如：高晴空指数样本下的功率标幺上分位包络即站点实际可达容量上限、低辐照段转化斜率、午间平台削顶比例等，能间接吸收积灰水平、限电习惯、地形遮挡、组件衰减等元数据没写的局地特性）。**测试样本只查训练期冻结画像表，绝不用测试期功率重算**；（2026-12-30 决定：该画像特征未实现，正式方案删除 `use_profile`/`profile_quantile`/`no_profile`，不再作为消融变体。）
 5. **中文提示中的站点局地背景段（LLM 文本通道）**：在 `config.yaml` 新增配置模板 `prompt.site_context_template`（中文，不硬编码），例如 `'该光伏电站位于北纬{lat:.2f}度、东经{lon:.2f}度，装机容量{cap_mw:.1f}兆瓦，组件朝南安装、倾角{tilt:.0f}度，额定容配比{dc_ac_ratio:.2f}。'`，渲染后与天气情景提示拼接成完整提示文本。这样 LLM 在编码天气情景时同时拿到站点物理背景（路线 A 中同站文本固定，哈希缓存自动复用，不增加离线提特征次数）。
 6. **融合方式：对比「简单拼接 concat」与「FiLM 条件调制」**：简单拼接直接把站点向量拼到特征尾部；**FiLM 条件调制**则用站点局地向量生成缩放/平移参数（`scale, shift`）去调制气象特征编码的隐藏表示，让不同倾角、纬度、容配比的站点对同一份 NWP 气象有不同的响应曲线（呼应「局地信息影响不亚于气象信息」）。在消融实验中对比 `concat` vs `FiLM`，用数据决定哪种注入更有效。
 
@@ -448,7 +448,7 @@ split:
 ### 9.3 编码与复核状态（2026-12-30，R1–R4 已收敛）
 
 - 实验 1（深度基线对比）：`ours_nwp` / `ours_hist` 两种输入设置独立条目；`include_history_power` 以窗口起点业务截点前历史功率 + 掩码实现（按变体重建数据集，截点后不可见）；按配置 seed 聚合与 CI/配对差/DM 输出齐备。
-- 实验 2（消融与 LLM 贡献分析）：补齐 `no_profile`、`concat_fusion` 与 `shuffled_prompt`（`prompt.control` 确定性置换提示；完整模型默认即 FiLM，不再重复设 `film_fusion` 变体）；`no_llm` 通过 `TransformerParamMatcher` 按参考缓存分支预算匹配可训练参数量（1024 维缓存实测差 6 个参数）；全部变体在 `config.yaml` 显式列出（只含缓存/数值变体）。
+- 实验 2（消融与 LLM 贡献分析）：补齐 `concat_fusion` 与 `shuffled_prompt`（`no_profile` 因无实现已从正式方案删除）（`prompt.control` 确定性置换提示；完整模型默认即 FiLM，不再重复设 `film_fusion` 变体）；`no_llm` 通过 `TransformerParamMatcher` 按参考缓存分支预算匹配可训练参数量（1024 维缓存实测差 6 个参数）；全部变体在 `config.yaml` 显式列出（只含缓存/数值变体）。
 - 实验 3（方案 A/B/C 精度—效率权衡）：方案 A/B/C 与随机初始化提示特征（`random_features_a`，`model.cache_random_init`）/主干网络对照归入同一实验（`experiments.exp3.random_controls`）；`src/artifacts.py` 实现阶段产物校验与复用；`src/estimator.py` 用可行性验证计时外推并写 `reports/estimates/`；逐 run 输出训练/推理墙钟与峰值显存。
 - 路线 A：`extract_feat.py --backend hf_local` 支持本地 HF 模型离线提特征（保留 llama.cpp HTTP 兼容），输出与缓存加载链路兼容。
 - 实验 4（NWP 条件分层评估）：复用实验 1 预测的分层统计入口与输出保持可用。

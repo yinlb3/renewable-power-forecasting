@@ -1,0 +1,35 @@
+{
+  "tag": "exp3",
+  "label": "route_hf_lora",
+  "seed": 20261222,
+  "columns": [
+    "station",
+    "day",
+    "slot",
+    "y",
+    "cap_mw",
+    "cs_index",
+    "lead_day",
+    "route_hf_lora"
+  ],
+  "rows": 3077,
+  "hist": {
+    "best_epoch": 1,
+    "best_val_loss": 0.02182972989976406,
+    "train_loss": [
+      0.037148836839558746
+    ],
+    "val_loss": [
+      0.02182972989976406
+    ],
+    "fit_seconds": 13.543703599949367,
+    "fit_peak_vram_gb": 3.442095616,
+    "predict_seconds": 0.20359569997526705,
+    "predict_peak_vram_gb": 1.612616704,
+    "epochs_ran": 1,
+    "n_train_samples": 203,
+    "n_test_samples": 9,
+    "trainable_params": 1644353,
+    "total_params": 754037377
+  }
+}
