@@ -490,7 +490,7 @@ def _pvod_anchor() -> dict:
     """Collect measured PVOD baseline timings and frame sizes (no refit)."""
     a = {}
     df = pd.read_parquet(
-        ROOT / 'projects/pv_pvod_day_ahead/data' / 'pvod_15min.parquet'
+        ROOT / 'data/pvod/pvod_15min.parquet'
     )
     a['raw_rows'] = int(len(df))
     a['stations'] = int(df['station'].nunique())

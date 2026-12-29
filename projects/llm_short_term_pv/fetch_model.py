@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-29
-# Modified: 2026-12-29
+# Modified: 2026-12-30
 # @author yinlb
 """Model weight downloader using native curl.exe with HF metadata checks.
 
@@ -30,6 +30,8 @@ Usage examples:
       --max-retries 20 --stall-seconds 45
   python fetch_model.py --repo unsloth/Qwen3.5-4B-GGUF --gguf-only \
       --pattern "*Q4_K_M*.gguf" --out-dir D:/models/Qwen3.5-4B-GGUF
+  python fetch_model.py --repo Qwen/Qwen3.5-2B --endpoint modelscope \
+      --out-dir D:/models/Qwen3.5-2B
 """
 
 from __future__ import annotations
@@ -49,20 +51,46 @@ from urllib.request import Request, getproxies, urlopen
 
 USER_AGENT = 'renewable-power-forecasting-model-fetcher'
 TEXT_EXTS = ('.json', '.jinja', '.txt')
-DEFAULT_ENDPOINTS = ('https://huggingface.co',)
-MIRRORS = {'hf-mirror': 'https://hf-mirror.com'}
+PRESET_ENDPOINTS = {
+    'hf': 'https://huggingface.co',
+    'hf-mirror': 'https://hf-mirror.com',
+    'modelscope': 'https://www.modelscope.cn',
+}
+DEFAULT_ENDPOINTS = (PRESET_ENDPOINTS['hf'],)
+MIRRORS = {'hf-mirror': PRESET_ENDPOINTS['hf-mirror']}
 
 
 def _resolve_endpoints(endpoint: str, mirror: str) -> list[str]:
-    """Build endpoint priority list: --endpoint > --mirror > official."""
+    """Build endpoint priority list: --endpoint > --mirror > official.
+
+    --endpoint accepts a URL or a preset name: hf, hf-mirror, modelscope.
+    """
     if endpoint:
-        return [endpoint]
+        ep = endpoint.strip()
+        key = ep.lower()
+        if key in PRESET_ENDPOINTS:
+            base = PRESET_ENDPOINTS[key]
+            if key == 'hf-mirror':
+                return [base, DEFAULT_ENDPOINTS[0]]
+            return [base]
+        if ep.startswith(('http://', 'https://')):
+            return [ep.rstrip('/')]
+        raise RuntimeError(f'Unknown endpoint name or URL: {endpoint}')
     if mirror:
-        m_base = MIRRORS.get(mirror, mirror.rstrip('/'))
-        if m_base.startswith(('http://', 'https://')):
-            return [m_base, DEFAULT_ENDPOINTS[0]]
-        raise RuntimeError(f'Unknown mirror name or URL: {mirror}')
+        key = mirror.strip().lower()
+        m_base = PRESET_ENDPOINTS.get(key, mirror.rstrip('/'))
+        if not m_base.startswith(('http://', 'https://')):
+            raise RuntimeError(f'Unknown mirror name or URL: {mirror}')
+        if key == 'modelscope':
+            return [m_base]
+        return [m_base, DEFAULT_ENDPOINTS[0]]
     return list(DEFAULT_ENDPOINTS)
+
+
+def _endpoint_source(endpoints: list[str]) -> str:
+    """Detect repository protocol from the selected endpoint URL."""
+    base = (endpoints[0] if endpoints else '').lower()
+    return 'modelscope' if 'modelscope.cn' in base else 'hf'
 
 
 class FetchBlockedError(RuntimeError):
@@ -108,6 +136,42 @@ def _fetch_repo_tree(repo: str, endpoints: list[str],
                     'path': item['path'],
                     'size': size,
                     'sha256': sha,
+                })
+            print(f'Metadata source: {base} ({len(out)} files)', flush=True)
+            return out
+        except FetchBlockedError:
+            raise
+        except Exception as exc:
+            last_err = exc
+            print(f'Metadata endpoint {base} failed ({exc})', flush=True)
+    raise RuntimeError(f'All metadata endpoints failed: {last_err}')
+
+
+def _fetch_modelscope_tree(repo: str, endpoints: list[str],
+                           timeout_s: int) -> list[dict]:
+    """Query a ModelScope repo file list with per-file SHA-256 values."""
+    bases = (list(endpoints) if endpoints
+             else [PRESET_ENDPOINTS['modelscope']])
+    last_err = None
+    for base in bases:
+        url = (
+            f'{base.rstrip("/")}/api/v1/models/{repo}'
+            '/repo/files?Recursive=true'
+        )
+        try:
+            data = _http_json(url, timeout_s)
+            files = (data.get('Data') or {}).get('Files')
+            if not isinstance(files, list):
+                raise RuntimeError(f'Unexpected file list for {repo}')
+            out = []
+            for item in files:
+                rel = item.get('Path') or item.get('Name') or ''
+                if not rel:
+                    continue
+                out.append({
+                    'path': rel,
+                    'size': int(item.get('Size') or 0),
+                    'sha256': item.get('Sha256'),
                 })
             print(f'Metadata source: {base} ({len(out)} files)', flush=True)
             return out
@@ -374,7 +438,7 @@ def _download_one(entry: dict, endpoints: list[str], repo: str, out_dir: Path,
                   curl_exe: str, connect_timeout: int, stall_seconds: int,
                   max_retries: int, use_proxy: bool = True,
                   check_head: bool = True,
-                  timeout_s: int = 30) -> str:
+                  timeout_s: int = 30, source: str = 'hf') -> str:
     """Download one file with HEAD check, .part resume and failover."""
     rel_path = entry['path']
     dest = out_dir / rel_path
@@ -442,7 +506,10 @@ def _download_one(entry: dict, endpoints: list[str], repo: str, out_dir: Path,
     last_msg = ''
     for attempt in range(1, max_attempts + 1):
         base = endpoints[(attempt - 1) % len(endpoints)].rstrip('/')
-        url = f'{base}/{repo}/resolve/main/{rel_path}'
+        if source == 'modelscope':
+            url = f'{base}/{repo}/resolve/master/{rel_path}'
+        else:
+            url = f'{base}/{repo}/resolve/main/{rel_path}'
         done_mb = part.stat().st_size / 1e6 if part.exists() else 0.0
         print(
             f'  [try {attempt}/{max_attempts}] {rel_path} from {base} '
@@ -490,7 +557,8 @@ def main() -> int:
     )
     parser.add_argument(
         '--endpoint', type=str, default='',
-        help='Optional single base URL; overrides --mirror and default HF.',
+        help='Source URL or preset name: hf, hf-mirror, modelscope; '
+             'overrides --mirror and default HF.',
     )
     parser.add_argument(
         '--mirror', type=str, default='',
@@ -559,10 +627,15 @@ def main() -> int:
     except RuntimeError as exc:
         print(f'Invalid endpoint option: {exc}', flush=True)
         return 1
-    print(f'Endpoints in order: {endpoints}', flush=True)
+    source = _endpoint_source(endpoints)
+    print(f'Source: {source}; endpoints in order: {endpoints}', flush=True)
 
     try:
         if args.preset_qwen35_4b:
+            if source == 'modelscope':
+                raise RuntimeError(
+                    '--preset-qwen35-4b is HF-only; omit it for ModelScope.'
+                )
             if args.gguf_only or args.include_gguf:
                 print('WARNING: preset manifest has no GGUF entries; use '
                       'API tree (omit --preset-qwen35-4b) for GGUF repos.',
@@ -573,7 +646,10 @@ def main() -> int:
             print('Using preset 11-file manifest (zero API calls).', flush=True)
         else:
             t_s = int(args.timeout_s)
-            tree = _fetch_repo_tree(args.repo, endpoints, t_s)
+            if source == 'modelscope':
+                tree = _fetch_modelscope_tree(args.repo, endpoints, t_s)
+            else:
+                tree = _fetch_repo_tree(args.repo, endpoints, t_s)
             selected = _select_needed_files(
                 tree, include_gguf=args.include_gguf,
                 gguf_only=args.gguf_only, patterns=args.pattern,
@@ -612,8 +688,10 @@ def main() -> int:
                 entry, endpoints, args.repo, out_dir, curl_path,
                 int(args.connect_timeout), int(args.stall_seconds),
                 int(args.max_retries), not args.no_proxy,
-                check_head=not args.no_head_check,
+                check_head=(not args.no_head_check
+                            and source != 'modelscope'),
                 timeout_s=int(args.timeout_s),
+                source=source,
             )
             summary.append({'path': entry['path'], 'status': st})
     except FetchBlockedError as exc:

@@ -189,8 +189,10 @@ apply.
     `cross_unet_review_pack/` (publisher review dossier plus local helper
     scripts in its `scripts/` subdir; never commit any of these).
 - `projects/llm_short_term_pv/`: self-contained subproject folder for
-  LLM-based short-term PV power forecasting (Qwen3.5-4B routes A/B/C, PVOD v5
-  aligned business NWP windows, 7d inference horizon capability). Holds
+  LLM-based short-term PV power forecasting (Qwen3.5 LLM+NWP routes A/B/C on
+  PVOD v5 aligned business NWP windows, 7d inference horizon capability; LLM
+  model size configurable via `model.model_name_or_path`, current target
+  model Qwen3.5-4B; 2B and 0.8B selectable via config). Holds
   `README.md`, `research_plan_cn.md` (single Chinese blueprint), `config.yaml`,
   `run_exp.py`, `extract_feat.py`, `run_demo.py` and `src/`; experiment-preparation
   code and synthetic/local-slice tests verified, formal LLM experiments not

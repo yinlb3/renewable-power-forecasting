@@ -1,8 +1,11 @@
 # LLM-Based Short-Term PV Power Forecasting
 
-Experiment-ready codebase for Qwen3.5-4B short-term PV power forecasting on
-PVOD v5 (with 7-day per-run inference capability and train-window strategy
-switches). Non-deep-learning models are excluded from comparisons.
+Experiment-ready codebase for Qwen3.5 LLM-based (LLM+NWP paradigm; model
+size configurable via `model.model_name_or_path`, current target model
+`Qwen3.5-4B`; 2B and 0.8B selectable via config) short-term PV power
+forecasting on PVOD v5 (with 7-day per-run inference capability and
+train-window strategy switches). Non-deep-learning models are excluded from
+comparisons.
 
 ## Authoritative plan and contents
 

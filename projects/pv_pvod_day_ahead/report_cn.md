@@ -25,7 +25,7 @@
 
 - **数据**：PVOD v5，ScienceDB DOI [10.11922/sciencedb.01094](https://doi.org/10.11922/sciencedb.01094)；`PVODdatasets_v1.0.zip`（7,983,824 bytes，sha256 `0f726b42235bf99a2c118a3cb7544722150489b01af3a2853a7c9778b538883e`）。10 个光伏站、15 min 分辨率、北京时间 2018-07-01 至 2019-06-13；原始 271,968 行，去重后 **271,967 行**（缺 1.19% 时隙；station03/05 覆盖仅 153/101 天）。
 - **质量边界**：station04 有 1,578 行功率超过 20 MW 铭牌（最高 26.77 MW）；多站出现 `lmd_diffuseirrad > lmd_totalirrad`。LMD 实测气象只用于质检，**不作为模型输入**。
-- **数据读取原则**：所有自研实验统一读取本地整理后的 PVOD parquet（`projects/pv_pvod_day_ahead/data/pvod_15min.parquet`），按 `valid_bjt`（UTC+8）对齐，不依赖第三方打包 CSV 的命名或标签。
+- **数据读取原则**：所有自研实验统一读取本地整理后的 PVOD parquet（根目录共享路径 `data/pvod/pvod_15min.parquet`，本地 Git 忽略），按 `valid_bjt`（UTC+8）对齐，不依赖第三方打包 CSV 的命名或标签。
 - **28 h 业务时间链**：目标日 `D` 使用的 WRF 由 `D−2` 12 UTC（北京 `D−2` 20:00）初值起报，预报场约 `D−1` 02:00 BJT 到数，`D−1` 08:00–09:00 BJT 业务使用，覆盖 `D` 日全日。按起报初始化算 lead 为 28–51.75 h（官方 NWP 说明窗口 +28 至 +54 h）；按业务使用时点算是标准日前预报，二者不矛盾。
 - **合法性按业务使用时点 `D−1` 08:00 BJT 判定**：对目标日白天时段，`t−24h` 功率对应 `D−1` 白天同一时刻，届时尚未观测，不能作为输入或 persistence 基线。因此全部含 `persist` 的模型与 persistence 基线**永久撤回**；`t−48h` 功率虽已观测，也仅作探索标记、不进主模型。
 

@@ -154,7 +154,7 @@ def _test_core_compat() -> None:
 
 def _test_site_and_prompt(cfg: dict) -> None:
     meta_path = resolve_path(
-        'projects/pv_pvod_day_ahead/data/raw/PVOD_v1.0/metadata.csv')
+        'data/pvod/raw/PVOD_v1.0/metadata.csv')
     if meta_path.is_file():
         cap_map = {}
         import pandas as pd

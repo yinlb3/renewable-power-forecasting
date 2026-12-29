@@ -31,7 +31,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
 ZJU_ROOT = ROOT / 'projects/pv_pvod_day_ahead/local_src/zju_pv_power'
-DEFAULT_PARQUET = ROOT / 'projects/pv_pvod_day_ahead/data/pvod_15min.parquet'
+DEFAULT_PARQUET = ROOT / 'data/pvod/pvod_15min.parquet'
 LOG_DIR = ROOT / 'projects/pv_pvod_day_ahead/logs/cu_gate'
 
 

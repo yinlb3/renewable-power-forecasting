@@ -2,7 +2,7 @@
 
 - **最后更新**：2026-12-29（随对话拍板持续同步更新的唯一文档，旧方案与旧报告已并入并剔除过时内容）
 - **子项目目录**：`projects/llm_short_term_pv`（已完成更名迁移并回收旧 `llm_power_forecast` 目录与旧业务时间设计模块）
-- **执行状态**：**实验前代码准备已完成并通过本地验证（含真实 `transformers 5.27.1` 的 Qwen3.5 接口测试，未跑正式实验）**。用户已用 conda 安装 `transformers 5.27.1`（实测对原有 `torch 2.15.0+cu134` CUDA 及 numpy/pandas/pyarrow 无影响）；`run_demo.py --real-hf` **10/10 测试组全过**，包含真实随机初始化 `qwen3_5` 文本主干提取（跳过视觉塔）、冻结前向/反传与原生 LoRA（同时匹配全注意力 `q/k/v_proj` 与 DeltaNet `in_proj_qkv` 层）梯度验证；非深度模型对比代码已全部剔除。注意：未安装 `causal-conv1d`/`flash-linear-attention` 时 transformers 对 DeltaNet 层回退到较慢的纯 PyTorch 参考实现（结果正确，B/C 正式训练速度需先 smoke 实测），路线 A 走 llama.cpp GGUF 不受影响。
+- **执行状态**：**实验前代码准备已完成并通过本地验证（含真实 `transformers 5.27.1` 的 Qwen3.5 接口测试，未跑正式实验）**。用户已用 conda 安装 `transformers 5.27.1`（实测对原有 `torch 2.15.0+cu134` CUDA 及 numpy/pandas/pyarrow 无影响）；`run_demo.py --real-hf` **10/10 测试组全过**，包含真实随机初始化 `qwen3_5` 文本主干提取（跳过视觉塔）、冻结前向/反传与原生 LoRA（同时匹配全注意力 `q/k/v_proj` 与 DeltaNet `in_proj_qkv` 层）梯度验证；非深度模型对比代码已全部剔除。注意：未安装 `causal-conv1d`/`flash-linear-attention` 时 transformers 对 DeltaNet 层回退到较慢、易 OOM 的纯 PyTorch 参考实现（已实测）；现已装 `triton-windows 3.9.0 + flash-linear-attention 0.6.2`，B/C 速度/显存仍需按档位 smoke 实测。路线 A 当前改为本地 HF `safetensors` 离线前向提特征（llama.cpp HTTP 接口仅保留兼容，本机无 GGUF 部署，不受该内核影响）。`run_demo.py` 头部旧说明里的 “Qwen3.5-4B” 仅指当时测试权重；模型档位不锁死，当前编码目标档位为 `Qwen3.5-4B`。
 - **机器分工**：本机（RTX 3070 Ti Laptop 8GB）只做编码、静态检查与合成小数据 demo；正式实验在训练机（RTX 4080 SUPER 16GB，实测空闲约 12.16 GiB，安全训练预算按 ≤11.1 GiB 控制）运行。环境装包一律由用户处理，agent 不安装任何包。
 
 ---
@@ -12,7 +12,7 @@
 | 决策项 | 当前拍板结论 | 备注 |
 |---|---|---|
 | 数据基准 | **PVOD v5**（10 个光伏站，15 min，河北区域，中国业务真实写照） | cutoff 机制已获用户确认（「数据集就是这么设计的」）；不在模型里做业务时间对齐设计创新 |
-| 模型档位 | **先按 4B 实验（Qwen3.5-4B）**，完整跑通 A→B→C | 系列在 Qwen3.5 中选（Qwen4 目前开源仅 35B-A3B 稀疏 MoE，不适合 16GB 做 B/C 反传） |
+| 模型档位 | **不锁死具体模型档位：核心是 LLM+NWP 范式，LLM 主干由 `model.model_name_or_path` 配置选择**；A/B/C 三条路线内部必须同基座、同切分 | 本轮编码目标为 **Qwen3.5-4B**（权重已备）：除完整真实权重训练冒烟外的工作均可完成，冒烟按 8GB 本机显存条件部分完成/记录跳过；2B、0.8B 为可切换的替代档位。参考方法文献本身也未限定该模型，模型档位是算力与配置选择，不是方法前提 |
 | 路线顺序 | **A（离线 GGUF 提特征）→ B（PyTorch 冻结主干端到端）→ C（B + 原生 LoRA）** | 三路线共用同一基座版本、同一切分、同一套指标与深度模型基线 |
 | 统一切分 | **时间顺序比例切分，两个切点参数 `pos1`、`pos2`（默认 `0.7`、`0.8` 即 7:1:2）** | 写入 `config.yaml` 的 `split` 段，非硬编码；A/B/C 与所有对比基线完全共用 |
 | 对比范围 | **非深度学习训练模型一律不进实验对比、不重训、不评估** | 只对比深度学习模型（深度网络基线、Time-LLM、我们的 A/B/C 模型及 NoLLM 消融） |
@@ -176,13 +176,13 @@ strategy:
 
 ## 3. GGUF 能否用、下载程序与环境准备
 
-### 3.1 已有 GGUF 满足什么？B/C 为什么不能直接用 GGUF？
+### 3.1 路线 A 的特征来源与 B/C 为什么不能直接用 GGUF？
 
-- **路线 A 直接满足**：用你已部署的非 MTP `Qwen3.5-4B-Q8_0.gguf`（文件 4.18 GiB），在 llama.cpp 服务里设小上下文 `-c 1024` 或 `-c 2048`、开启 embeddings 接口即可离线提取中文情景提示的句向量。上下文 2048 时 KV 缓存只占约 **0.25 GiB**（4 KV 头 × 256 维 × 32 层 × 2 份 × 2 字节 × 2048 ≈ 134 MiB），提特征总显存约 **5.5–6.5 GiB**；提完关掉 LLM 服务，训练下游模块只占 1–2 GiB。
+- **路线 A（当前做法，不依赖 GGUF/llama.cpp）**：本地已无 llama.cpp/GGUF 部署；路线 A 改为用 `transformers` 从本地 HF `safetensors` 目录（`D:/models/Qwen3.5-2B`，或配置的其它档位）离线前向提取中文情景提示的句向量，写入与下游兼容的 `.npz` 缓存（`extract_feat.py` 新增 HF 后端，P5 实现；原 llama.cpp HTTP 接口仅作兼容保留，本轮不启用）。提取是纯前向、不反传，显存压力远小于 B/C。
 - **路线 B / C 不能直接在 PyTorch 训练里用 `.gguf`**：`.gguf` 是 llama.cpp 推理专用打包格式，PyTorch 的自动求导（反向传播）没法读它来算梯度。**B/C 需要的是 Hugging Face 格式的原始权重（`.safetensors`）**：
   - 路线 B：加载 HF 冻结权重（BF16 或 bitsandbytes int8/NF4 量化加载，冻结权重本身不更新，但梯度穿过它更新前端的软提示/适配器），或配量化主干做 QLoRA；
   - 路线 C：在 B 的 HF 冻结权重上加我们原生 PyTorch 实现的 LoRA 旁路（不需要装 `peft`）。
-- **模型版本一致性**：A/B/C 严格横向对比统一用 post-trained `Qwen3.5-4B`（你的 GGUF 对应 HF `Qwen/Qwen3.5-4B`），避免「基座不同」和「训练方式不同」混在一起。
+- **模型版本一致性**：A/B/C 严格横向对比必须统一在**同一基座模型档位**（同一权重版本、同一分词器）下进行，具体档位由 `model.model_name_or_path` 配置选定（当前工作档位 `Qwen3.5-2B`，4B 可选）；切换档位需 A/B/C 一起切并重跑，不跨档混比；模型档位选择不是方法前提，范式核心是 LLM+NWP。
 
 ### 3.2 已写好的权重下载程序（可直接同步开始下载）
 
@@ -204,7 +204,7 @@ python -X utf8 fetch_model.py --repo Qwen/Qwen3.5-4B --out-dir D:/models/Qwen3.5
 
 ### 3.3 训练机 Python 环境依赖（请你自行安装，agent 不代装）
 
-- **路线 A**：只需现有 `torch`、`numpy`、`pandas`、`pyarrow`、`PyYAML` 环境，不装 `transformers`。
+- **路线 A（HF 本地离线提特征）**：用 `ml` 环境已有的 torch、transformers、safetensors 对本地 HF 目录做前向提特征；**下游小网络训练**不加载 transformers；llama.cpp HTTP 兼容接口不再要求，本机无 GGUF 部署。
 - **路线 B/C**：Qwen3.5 的 `model_type` 为 `qwen3_5`，官方模型卡要求 **`transformers >= 5.0`**。建议在训练机中你自管的 conda 环境里执行（命令供你自行复制运行）：
   ```bash
   python -m pip install -U "transformers>=5.0" safetensors accelerate
@@ -213,18 +213,20 @@ python -X utf8 fetch_model.py --repo Qwen/Qwen3.5-4B --out-dir D:/models/Qwen3.5
   ```
 - **无需安装 `peft`**（LoRA 用纯 PyTorch 实现）。
 
-### 3.4 Qwen3.5-4B 在 16GB 机器上的 A/B/C 显存估算
+### 3.4 Qwen3.5 系列 A/B/C 显存估算（16GB 档位 4B 与 8GB 本机 2B）
 
 安全预算基准：实测 `nvidia-smi` 总显存 16,376 MiB、已占 3,596 MiB、空闲 12,450 MiB（12.16 GiB）；按「空闲再留 1 GiB」算，预算 **≤11.1 GiB**。
 
 | 路线 | 主干与上下文设置 | 估算总显存 | 结论 |
 |---|---|---|---|
-| A（GGUF 离线提特征） | 现成 Q8_0 GGUF，`-c 2048`（句向量序列 ≤128 token） | 提特征约 **5.5–6.5 GiB**；下游训练 **1–2 GiB** | 稳进预算 |
+| A（离线提特征：当前 HF 本地 / 可选 llama.cpp） | `D:/models/Qwen3.5-2B`（或配置档位）前向，句向量序列 ≤128 token | 2B 前向权重约 4.6GB，提特征+下游训练均在 8GB 内；4B 见下表 | 当前 8GB 本机可跑；4B 可走 HF 或兼容的 llama.cpp |
 | B（HF 冻结 + 前端反传） | int8 冻结约 4.5 GiB + batch 4 × 128 token 激活约 2 GiB + 运行时 ≈ **8 GiB**；若 NF4 量化约 **6 GiB** | **8 GiB（int8）/ ~6 GiB（NF4）** | 稳进预算（需先 smoke 验证 bitsandbytes 对 Gated DeltaNet 混合层的量化兼容） |
 | B（不量化备选） | BF16 权重 ~8 GiB + 梯度检查点激活 ~1 GiB + 运行时 | 约 **10–10.5 GiB** | 不开量化也能进 11.1 GiB（须开梯度检查点） |
 | C（B + 原生 LoRA） | 同 B 的主干设置，LoRA 旁路只增加少量浮点参数与梯度 | 比 B 多约 **0.2–0.5 GiB** | 稳进预算 |
 
 注意：Qwen3.5-4B 官方结构为 32 层（8 组「3 Gated DeltaNet + 1 Gated Attention」）、hidden 2560、FFN 9216、词表 248,320（tied 嵌入矩阵本身约 0.64B 参数）。`bitsandbytes` 只量化标准线性层，GDN 混合层量化兼容性须在训练机做 1 步 smoke 实测，不行就用 BF16 + 梯度检查点备选。
+
+**本轮编码目标档位：Qwen3.5-4B**（权重已备，BF16 权重 9.32GB；本机 8GB 显存下除完整真实权重训练冒烟外的工作均可完成，4B 冒烟可完成前向/接口等部分项，训练步按显存条件记录跳过）。**可选小档位：Qwen3.5-2B**（2.27B 参数，BF16 权重约 4.55GB，显存空闲约 7.46GB）：路线 A 纯前向可跑；路线 B/C 权重放得下，余量约 2.9GB，预计 batch 1–2 + 梯度检查点 + FLA（Gated DeltaNet 内核）可跑通，单步秒数与峰值显存以冒烟实测为准；若需更轻可退到 Qwen3.5-0.8B。模型档位通过 `model.model_name_or_path` 切换，不改变 A/B/C 方法定义。
 
 ---
 
@@ -337,17 +339,17 @@ split:
 
 > 备注（关于离散可学习站嵌入）：如需在已见 10 站内部进一步吸收未观测个性，可增加可选低维 station embedding（配置开关默认关闭）；但跨新站零样本泛化场景必须关闭它、只用上述连续物理特征与冻结画像，避免模型靠背站 ID 走捷径。
 
-### 6.3 路线 A（先做）：离线 GGUF 提中文情景特征缓存 → 纯 PyTorch 训下游
+### 6.3 路线 A（先做）：离线提取中文情景特征缓存 → 纯 PyTorch 训下游
 
-- 在 16GB 机器上用 llama.cpp 加载你已有的 `Qwen3.5-4B-Q8_0.gguf`，参数建议：`-ngl 99 -c 2048 --embeddings`（其余 pooling 参数以你部署包支持为准；端口默认 `8080`）。
-- 用脚本离线请求 `/v1/embeddings` 获取中文提示句向量，按提示文本哈希与模型指纹存为缓存文件（请求遇 401/403/429/超时就停不重试；支持断点续跑且不覆盖已有缓存文件）。**下载或提取都先跑 3–5 条小样本 smoke**。
-- 提完关闭 LLM 服务，用纯 PyTorch 训练「数值编码 + 缓存 LLM 情景特征 + 预测头」。路线 A 训练阶段不装 `transformers`，快且稳；本机可用随机合成向量做完整流程 demo 测试。
+- 当前无 llama.cpp/GGUF 部署，按正常路径走本地 HF `safetensors`：在 `extract_feat.py` 增加 HF 本地离线后端（`local_files_only`、跳过视觉塔、纯前向），从 `D:/models/Qwen3.5-2B`（或配置的其它档位）提取中文情景提示句向量；原 llama.cpp `/v1/embeddings` HTTP 接口与配置键保留兼容，不删除、本轮不启用。
+- 按提示文本哈希与模型指纹存为缓存文件（支持断点续跑、`--limit` 小样本、不覆盖已有缓存；遇到错误立即停止记录）。**提取先跑 3–5 条小样本 smoke**。
+- 提完关闭 LLM 前向，用纯 PyTorch 训练「数值编码 + 缓存 LLM 情景特征 + 预测头」。路线 A 训练阶段不装 `transformers`，快且稳；本机可用随机合成向量做完整流程 demo 测试。
 
 ### 6.4 路线 B（次做）：PyTorch 冻结 HF 主干，端到端反传训软提示与适配器
 
-- 用 `transformers >= 5.0` 从下载好的 `D:/models/Qwen3.5-4B` 加载 HF 模型，**只取纯语言模型部分**（跳过视觉编码器模块，避免视觉塔参数占显存；权重键在 `model.language_model.*` 下），冻结全部参数并置 `eval()`。
+- 用 `transformers >= 5.0` 从配置的本地 HF 目录加载模型（当前目标档位 `Qwen3.5-4B` 对应 `D:/models/Qwen3.5-4B`；可选 2B 档位 `D:/models/Qwen3.5-2B`），**只取纯语言模型部分**（跳过视觉编码器模块，避免视觉塔参数占显存；权重键在 `model.language_model.*` 下），冻结全部参数并置 `eval()`；调用 `from_pretrained` 时显式 `use_kernels=False`，避免离线时联网拉 Hub 插件。
 - 中文提示经 tokenizer 后送入模型嵌入层得到文本嵌入，与可学习的软提示向量拼接后经 `inputs_embeds` 送入冻结 LLM；反传时梯度穿过冻结 LLM 回到软提示、适配器与预测头（LLM 原权重不更新）。
-- 配置项已在 `config.yaml` 预留：`model.llm_mode`（`cache` / `hf_frozen` / `hf_lora` 对应 A/B/C）、`model.quant_bits`（16/8/4）、`model.gradient_checkpointing`。优先试 `quant_bits: 8`（int8）；若 `bitsandbytes` 在 Gated DeltaNet 混合层不兼容则切 `quant_bits: 16` + `gradient_checkpointing: true`。
+- 配置项已在 `config.yaml` 预留：`model.llm_mode`（`cache` / `hf_frozen` / `hf_lora` 对应 A/B/C）、`model.quant_bits`（16/8/4）、`model.gradient_checkpointing`。当前 2B 档位显存可容纳 BF16，默认 `quant_bits: 16` + `gradient_checkpointing: true`；4B 档位在 8GB 卡上才需考虑 8/4-bit 量化（bitsandbytes 在 Gated DeltaNet 混合层与 Windows 上的训练兼容性需实测）。
 
 ### 6.5 路线 C（后做）：在 B 基础上加原生纯 PyTorch LoRA
 
@@ -389,7 +391,7 @@ split:
 |---|---|---|---|
 | 实验 1：主对标 | 检验方法相对主流深度时序/LLM 基线是否有增益 | PatchTST、CrossVar（跨变量注意力）、Time-LLM 式原型重编程深度基线（纯 PyTorch 实现，代码如实标注非官方逐字源码）、我们的模型（NWP-only 与 NWP+历史**分开列表**） | nRMSE_cap（主）、RMSE_MW、MAE_MW、nMAE_cap、R²，bootstrap 95% CI 与配对差、DM p 值，3 seed 均值±标准差 |
 | 实验 2：机制与 LLM 归因消融 | 回答各模块贡献与「LLM 本身有没有用」，并验证局地信息贡献 | 完整模型；去掉中文动态情景提示（换 `static_text`）；去掉站点局地特征（验证局地信息影响）；训练画像特征开关；`concat` vs `FiLM` 局地注入对比；NoLLM 同参数量 Transformer 编码器；B/C 随机初始化主干对照 | 同 3 seed 配对 bootstrap CI + `rel_diff_pct` + DM p 值（NoLLM 追平则如实报告） |
-| 实验 3：A vs B vs C 路线性价比对比 | 离线特征 → 冻结端到端 → LoRA 哪档值得投入 | 汇总 A、B、C 在相同 `Qwen3.5-4B`、相同切分下的结果（整合前阶段产物，不重复训） | 精度对比 + 训练/推理墙钟时间 + 实测峰值显存表 |
+| 实验 3：A vs B vs C 路线性价比对比 | 离线特征 → 冻结端到端 → LoRA 哪档值得投入 | 汇总 A、B、C 在**同一基座档位**（当前目标档位 `Qwen3.5-4B`，由 `model.model_name_or_path` 配置）与相同切分下的结果（整合前阶段产物，不重复训） | 精度对比 + 训练/推理墙钟时间 + 实测峰值显存表 |
 | 实验 4：NWP 复杂场景分层检验（零额外训练） | 看强云遮/高波动场景是否更受益 | 直接复用实验 1–3 已存预测，按 NWP 云况/晴空指数分层统计 | 各分层 nRMSE 与配对 CI |
 
 （原方案里的 LGBM、线性 OLS、物理链、AnEn 等非深度对比臂全部删去；业务时间对齐实验也全部删去。）
@@ -425,8 +427,8 @@ split:
 
 ### 9.1 数据与权重路径约定
 
-- **PVOD 数据不迁移到公共目录**：`core/` 只放共享代码不放数据；本机配置直接指向现有的 `projects/pv_pvod_day_ahead/data/pvod_15min.parquet`（14.4 MB，只读不复制）。训练机用同一 SHA-256 的官方 V5 zip 跑一遍现成的 `projects/pv_pvod_day_ahead/prepare_data.py` 即可生成完全相同的 parquet（或直接把 14.4 MB parquet 拷过去）。数据路径在配置里写成显式键，不写进 Markdown 链接指向 gitignored 文件。
-- **权重下载位置**：建议放在训练机本地模型目录（例如 `D:/models/Qwen3.5-4B`）；若下在本仓库根目录的 `local_models/` 下，`.gitignore` 已经加入 `/local_models/` 忽略，不会误提交。
+- **PVOD 数据统一放根目录 `data/pvod/` 共享（2026-12-29 起执行）**：`core/` 只放共享代码不放数据；PVOD 原始 zip、解压 CSV 与整理后的 parquet 统一放在仓库根目录 `data/pvod/`（Git 忽略），两个子项目的 `config.yaml` 均以显式相对路径指向 `data/pvod/pvod_15min.parquet` 与 `data/pvod/raw/PVOD_v1.0/metadata.csv`（只读引用同一份数据，子项目不再跨目录持有副本）。训练机用同一 SHA-256 的官方 V5 zip 跑一遍现成的 `projects/pv_pvod_day_ahead/prepare_data.py` 即可生成相同结构到 `data/pvod/`（或直接拷贝整个 `data/pvod/` 过去）。路径在配置里写成显式键，不在 Markdown 中做指向 gitignored 文件的链接。
+- **权重下载位置**：本地模型目录（本轮编码目标档位 `D:/models/Qwen3.5-4B`；可选小档位 `D:/models/Qwen3.5-2B`）；若下在本仓库根目录的 `local_models/` 下，`.gitignore` 已经加入 `/local_models/` 忽略，不会误提交。
 
 ### 9.2 实验前代码已就绪清单与正式实验运行步骤
 
@@ -440,7 +442,7 @@ split:
 - `temp/` 一次性文件已清理（回收站），复用的 `gguf_meta.py` 已迁入子项目根目录（只读 32 MiB 头部省内存）。
 
 **正式跑实验的步骤（用户备好环境后执行）**：
-1. **路线 A（最快，本机即可先出结果）**：用户在 llama.cpp 服务加载非 MTP `Qwen3.5-4B` GGUF（`-c 2048 --embeddings`）→ 先 `extract_feat.py --from-pvod --limit 5 --out <新文件>` 冒烟 → 再完整 `extract_feat.py --from-pvod --out <新缓存.npz>` → 在本地 `config.local.yaml` 里设 `model.llm_mode: 'cache'` 与 `model.cache_npz_path` 指向该缓存 → 跑 `run_exp.py --exp 1,2,4 --run-dir <新目录>`。
+1. **路线 A（最快，本机即可先出结果）**：本地 HF 权重备好（当前目标档位 `D:/models/Qwen3.5-4B`）→ 用 `extract_feat.py` 新增的 HF 本地后端先 `--limit 5` 冒烟 → 再完整提取生成 `.npz` 缓存（参数键以 P5 实现为准）→ 在本地 `config.local.yaml` 里设 `model.llm_mode: 'cache'` 与 `model.cache_npz_path` 指向该缓存 → 跑 `run_exp.py --exp 1,2,4 --run-dir <新目录>`。原 llama.cpp HTTP 接口保留兼容，不需要 GGUF/llama.cpp 服务。
 2. **路线 B/C**：用户装 `transformers>=5.0`（可选 `bitsandbytes`）并备好 HF `.safetensors` 权重路径（`model.model_name_or_path` 设本地 HF 目录，`local_files_only=True` 不联网加载）→ 先运行 `run_demo.py --real-hf` 验证微型随机 `qwen3_5` 真实接口 → 将 `model.llm_mode` 分别切为 `'hf_frozen'`（B）和 `'hf_lora'`（C），或填 `experiments.exp3.modes` 跑实验 3 横向汇总；正式实验在训练机或清理后台显存后的本机 GPU 运行（`training.device: 'cuda'`）。
 
 ---

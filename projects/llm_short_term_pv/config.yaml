@@ -2,8 +2,8 @@
 seed: 20261222
 
 paths:
-  pvod_parquet: 'projects/pv_pvod_day_ahead/data/pvod_15min.parquet'
-  pvod_metadata: 'projects/pv_pvod_day_ahead/data/raw/PVOD_v1.0/metadata.csv'
+  pvod_parquet: 'data/pvod/pvod_15min.parquet'
+  pvod_metadata: 'data/pvod/raw/PVOD_v1.0/metadata.csv'
   external_nwp_parquet: ''
   report_root: 'projects/llm_short_term_pv/reports'
 

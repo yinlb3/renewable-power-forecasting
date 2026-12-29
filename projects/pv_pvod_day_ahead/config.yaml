@@ -2,10 +2,10 @@
 seed: 20261222
 
 paths:
-  raw_dir: 'projects/pv_pvod_day_ahead/data/raw/PVOD_v1.0'
-  metadata: 'projects/pv_pvod_day_ahead/data/raw/PVOD_v1.0/metadata.csv'
-  raw_zip: 'projects/pv_pvod_day_ahead/data/raw/PVODdatasets_v1.0.zip'
-  processed: 'projects/pv_pvod_day_ahead/data/pvod_15min.parquet'
+  raw_dir: 'data/pvod/raw/PVOD_v1.0'
+  metadata: 'data/pvod/raw/PVOD_v1.0/metadata.csv'
+  raw_zip: 'data/pvod/raw/PVODdatasets_v1.0.zip'
+  processed: 'data/pvod/pvod_15min.parquet'
   predictions: 'projects/pv_pvod_day_ahead/data/pvod_forecast_predictions.parquet'
   reports: 'projects/pv_pvod_day_ahead/reports'
   logs: 'projects/pv_pvod_day_ahead/logs'

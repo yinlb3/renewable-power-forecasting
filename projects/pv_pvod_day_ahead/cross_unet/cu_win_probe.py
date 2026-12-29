@@ -259,7 +259,7 @@ def main() -> None:
     device = torch.device('cuda' if use_cuda else 'cpu')
     torch.set_num_threads(8)
     df = pd.read_parquet(
-        ROOT / 'projects/pv_pvod_day_ahead/data' / 'pvod_15min.parquet'
+        ROOT / 'data/pvod/pvod_15min.parquet'
     )
     main_df = pd.read_parquet(cft.MAIN_PRED)
     fm = pd.read_csv(cft.FOLD_CSV)

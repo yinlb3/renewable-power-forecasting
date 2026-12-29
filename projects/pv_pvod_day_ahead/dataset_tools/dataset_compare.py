@@ -39,7 +39,7 @@ def _match_energyts_pvod() -> dict:
     with zipfile.ZipFile(zp) as z:
         pv = pd.read_parquet(io.BytesIO(z.read('solar/pvod.parquet')))
     lmd = pd.read_parquet(
-        ROOT / 'projects/pv_pvod_day_ahead/data/pvod_15min.parquet',
+        ROOT / 'data/pvod/pvod_15min.parquet',
         columns=[
             'station', 'valid_bjt', 'nwp_globalirrad', 'nwp_directirrad',
             'power', 'cap_mw',

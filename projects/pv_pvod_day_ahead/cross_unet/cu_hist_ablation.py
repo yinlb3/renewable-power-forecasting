@@ -329,7 +329,7 @@ def main() -> None:
     fm = pd.read_csv(FOLD_CSV)
     main_df = pd.read_parquet(MAIN_PRED)
     df = pd.read_parquet(
-        ROOT / 'projects/pv_pvod_day_ahead/data' / 'pvod_15min.parquet'
+        ROOT / 'data/pvod/pvod_15min.parquet'
     )
 
     # Deterministic fold selection: all stations available + 2 extra.

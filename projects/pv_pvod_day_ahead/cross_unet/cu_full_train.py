@@ -475,7 +475,7 @@ def main() -> None:
     parser.add_argument(
         '--parquet', type=Path,
         default=(
-            ROOT / 'projects/pv_pvod_day_ahead/data' / 'pvod_15min.parquet'
+            ROOT / 'data/pvod/pvod_15min.parquet'
         ),
     )
     parser.add_argument('--out-dir', type=Path, default=DEFAULT_OUT)

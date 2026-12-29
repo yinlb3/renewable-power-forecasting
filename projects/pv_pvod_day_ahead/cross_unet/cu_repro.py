@@ -264,7 +264,7 @@ def _eval_official_and_day(exp: object, model: object,
         'pred_mw': preds_s.reshape(-1),
         'true_mw': trues_s.reshape(-1),
     })
-    pq_path = ROOT / 'projects/pv_pvod_day_ahead/data/pvod_15min.parquet'
+    pq_path = ROOT / 'data/pvod/pvod_15min.parquet'
     cols = ['station', 'date_time_utc', 'power', 'cosz', 'cap_mw']
     pq = pd.read_parquet(pq_path, columns=cols)
     pq = pq.loc[pq['station'] == pq_station]

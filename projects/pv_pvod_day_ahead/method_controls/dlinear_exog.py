@@ -32,7 +32,7 @@ import torch
 from torch import nn
 
 ROOT = Path(__file__).resolve().parents[3]
-PROCESSED = ROOT / 'projects/pv_pvod_day_ahead/data/pvod_15min.parquet'
+PROCESSED = ROOT / 'data/pvod/pvod_15min.parquet'
 FOLDS = (
     ROOT / 'projects/pv_pvod_day_ahead/reports'
     / 'business_day_ahead/fold_summary.csv'
