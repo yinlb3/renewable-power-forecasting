@@ -83,23 +83,51 @@ def _make_random_bank(shape: tuple[int, int], seed: int) -> np.ndarray:
     return arr.astype(np.float32)
 
 
+def _normalize_bank(vecs: np.ndarray, mode: str) -> np.ndarray:
+    """Apply optional geometry correction to a prompt embedding bank."""
+    v = np.asarray(vecs, dtype=np.float64)
+    m = str(mode).lower()
+    if m in ('none', ''):
+        return v.astype(np.float32)
+    c = v - v.mean(axis=0, keepdims=True)
+    if m == 'center':
+        return c.astype(np.float32)
+    if m == 'l2':
+        out = v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-12)
+        return out.astype(np.float32)
+    if m == 'center_l2':
+        out = c / np.maximum(np.linalg.norm(c, axis=1, keepdims=True), 1e-12)
+        return out.astype(np.float32)
+    if m == 'whiten':
+        cov = (c.T @ c) / max(c.shape[0] - 1, 1)
+        evals, evecs = np.linalg.eigh(cov)
+        evals = np.maximum(evals, 0.0)
+        eps = max(evals.mean() * 1e-6, 1e-12)
+        w = (c @ evecs) / np.sqrt(evals + eps)
+        return w.astype(np.float32)
+    raise ValueError(f'Unknown cache_norm mode: {mode}')
+
+
 class CachedTextBackbone(nn.Module):
     """Route A: project precomputed prompt embeddings from npz cache."""
 
     def __init__(self, prompt_hashes: list[str], cache_npz_path: str,
                  out_dim: int, allow_mock: bool,
                  random_features: bool = False,
-                 seed: int = 0) -> None:
+                 seed: int = 0, norm: str = 'none') -> None:
         super().__init__()
         self._fixed = False
         self._out_dim = int(out_dim)
         self._random_features = bool(random_features)
+        self._norm = str(norm)
         if not cache_npz_path:
             raise ValueError(
                 'model.cache_npz_path is empty for llm_mode=cache.')
         _, vecs, _ = load_cache_meta_vectors(cache_npz_path, allow_mock)
         if self._random_features:
             vecs = _make_random_bank(vecs.shape, seed)
+        else:
+            vecs = _normalize_bank(vecs, self._norm)
         self.register_buffer('_bank', torch.from_numpy(vecs.copy()))
         self._proj = nn.Linear(int(vecs.shape[1]), self._out_dim)
 
@@ -343,6 +371,7 @@ def build_text_encoder(cfg: dict, prompt_hashes: list[str]):
             prompt_hashes, m['cache_npz_path'], out_dim, allow_mock,
             random_features=bool(m.get('cache_random_init', False)),
             seed=int(cfg.get('seed', 0)),
+            norm=str(m.get('cache_norm', 'none')),
         )
     if bool(m['allow_toy_backbone']):
         return ToyTextBackbone(m, True, mode == 'hf_lora')

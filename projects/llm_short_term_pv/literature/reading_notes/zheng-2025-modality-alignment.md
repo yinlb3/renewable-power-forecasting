@@ -4,8 +4,8 @@
 - **阅读层级**：本地全文 PDF（25 页）精读与页码定点回查。
 - **本地唯一资产**：
   - PDF 原地引用：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\papers\extra02_zheng_modality_alignment_arxiv.pdf`。
-  - 全文文本单份缓存：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\extra02_zheng_modality_alignment_arxiv.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\extra02_zheng_modality_alignment_arxiv.zh_llm.txt`。
+  - 全文文本单份缓存：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\extra02_zheng_modality_alignment_arxiv.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\extra02_zheng_modality_alignment_arxiv.zh_llm.txt`。
 - **官方代码地址（PDF p.1 脚注核实，本次未克隆仓库）**：`https://github.com/IcurasLW/Official-Repository_Understanding_LLM_for_Time_Series_Analysis`。
 
 ## 1. 核心论断与对照对象（PDF p.1–2）

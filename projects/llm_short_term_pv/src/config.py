@@ -108,7 +108,7 @@ def validate_config(cfg: dict) -> None:
         raise ValueError('site.inject_mode must be film or concat.')
 
     pr = cfg['prompt']
-    if pr['kind'] not in ('adaptive', 'static'):
+    if pr['kind'] not in ('adaptive', 'static', 'rich'):
         raise ValueError(f"Invalid prompt.kind: {pr['kind']}")
     if pr['control'] not in ('none', 'shuffled'):
         raise ValueError(f"Invalid prompt.control: {pr['control']}")
@@ -118,6 +118,14 @@ def validate_config(cfg: dict) -> None:
     for tok in ('{regime}', '{rad_level', '{var_ratio', '{ramp_ratio'):
         if tok not in dyn:
             raise ValueError(f'dynamic_template missing placeholder {tok}')
+    if pr['kind'] == 'rich':
+        rt = str(pr.get('rich_template', ''))
+        if not rt:
+            raise ValueError('prompt.rich_template required for rich kind.')
+        for tok in ('{rad_level', '{var_ratio', '{ramp_ratio',
+                    '{regime_1}', '{regime_7}'):
+            if tok not in rt:
+                raise ValueError(f'rich_template missing placeholder {tok}')
     sit_t = pr['site_context_template']
     for tok in ('{lat', '{lon', '{cap_mw', '{tilt', '{dc_ac_ratio'):
         if tok not in sit_t:

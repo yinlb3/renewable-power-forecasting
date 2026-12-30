@@ -26,7 +26,7 @@ from .metrics_eval import (
 )
 from .registry import build_model_by_key
 from .trainer import Trainer
-from .utils import ensure_new_dir, set_seed
+from .utils import ensure_new_dir, resolve_path, set_seed
 
 _PRIMARY_FOR_EXP = {1: 'ours', 2: 'ours_full', 3: None}
 
@@ -78,7 +78,8 @@ class ExperimentRunner:
 
     def _resolve_cache_path(self, cfg_arm: dict, datasets: dict) -> str:
         """Return configured cache path or a fresh mock cache in demos."""
-        path = str(cfg_arm['model']['cache_npz_path'])
+        raw = str(cfg_arm['model']['cache_npz_path'])
+        path = str(resolve_path(raw)) if raw else ''
         if path and Path(path).is_file():
             return path
         if not self._allow_toy:

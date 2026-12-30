@@ -4,8 +4,8 @@
 - **阅读层级**：本地全文 PDF（`id79_williams.pdf`）定点精读关键表与结论。
 - **本地唯一资产**：
   - PDF 原地引用：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\papers\id79_williams.pdf`。
-  - 全文文本单份缓存（本次首次生成）：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\id79_williams.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\id79_williams.zh_llm.txt`。
+  - 全文文本单份缓存（本次首次生成）：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\id79_williams.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\id79_williams.zh_llm.txt`。
 - **官方源码**：论文 p.3 明确给出 `https://github.com/ServiceNow/context-is-key-forecasting`（官方页面 `https://servicenow.github.io/context-is-key-forecasting/v0/`，GitHub API 标注 **Apache-2.0**；检索时出现的 `hydrogeohc/...` 为镜像/fork，引用应指 ServiceNow 官方）。因后台稀疏克隆卡顿已主动停止，本次未保留半拉目录，源码仅登记官方 URL。
 
 ## 1. 基准设计与模型类别（PDF p.2–3）

@@ -5,8 +5,8 @@
 - **共享唯一资产（不复制）**：
   - PDF 原地引用：`D:\Project\renewable-power-forecasting\projects\pv_pvod_day_ahead\literature\papers\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.pdf`。
   - 既有全文文本单份缓存：`D:\Project\renewable-power-forecasting\projects\pv_pvod_day_ahead\literature\text\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.txt`（旁工作区既有文件，本次未重建）。
-  - 证据切片单份缓存（本次唯一生成一份）：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.deep.txt`。
-  - 官方模型文件本地单份保存：`D:\Project\renewable-power-forecasting-main\cache\ref_code\patchtst_official\models\PatchTST.py`（官方仓库 `https://github.com/yuqinie98/PatchTST`，Apache-2.0，HEAD commit `204c21efe0b39603ad6e2ca640ef5896646ab1a9`）。
+  - 证据切片单份缓存（本次唯一生成一份）：`D:\Project\renewable-power-forecasting\cache\paper_digests\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.deep.txt`。
+  - 官方模型文件本地单份保存：`D:\Project\renewable-power-forecasting\cache\ref_code\patchtst_official\models\PatchTST.py`（官方仓库 `https://github.com/yuqinie98/PatchTST`，Apache-2.0，HEAD commit `204c21efe0b39603ad6e2ca640ef5896646ab1a9`）。
 
 ## 1. 两个核心设计（PDF p.1, p.4 Fig.1）
 

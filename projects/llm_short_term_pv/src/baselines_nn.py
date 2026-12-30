@@ -13,13 +13,18 @@ import torch.nn as nn
 class PatchTSTBaseline(nn.Module):
     """Patch-based time-series Transformer baseline (NWP sequence inputs)."""
 
-    def __init__(self, cfg: dict, x_dim: int, horizon_len: int) -> None:
+    def __init__(self, cfg: dict, x_dim: int, horizon_len: int,
+                 site_dim: int = 0) -> None:
         super().__init__()
         m = cfg['model']
         self._d = int(m['d_model'])
         self._plen = max(int(m['context_patch_len']), 1)
         self._stride = max(int(m['context_patch_stride']), 1)
         self._patch_in = self._plen * int(x_dim)
+        self._use_site = bool(
+            site_dim > 0 and cfg['site']['use_local_features'])
+        self._site_proj = (nn.Linear(int(site_dim), self._d)
+                           if self._use_site else None)
         self._embed = nn.Linear(self._patch_in, self._d)
         layer = nn.TransformerEncoderLayer(
             d_model=self._d, nhead=int(m['n_heads']),
@@ -42,8 +47,10 @@ class PatchTSTBaseline(nn.Module):
         tok = self._embed(
             patches.permute(0, 1, 3, 2).reshape(b, self._n_patch, -1),
         )
-        h = self._enc(tok).reshape(b, -1)
-        return self._head(h)
+        h = self._enc(tok)
+        if self._site_proj is not None:
+            h = h + self._site_proj(batch['site']).unsqueeze(1)
+        return self._head(h.reshape(b, -1))
 
     def copy(self):
         return copy.deepcopy(self)
@@ -52,12 +59,16 @@ class PatchTSTBaseline(nn.Module):
 class CrossVarBaseline(nn.Module):
     """Inverted cross-variable attention baseline (iTransformer style)."""
 
-    def __init__(self, cfg: dict, x_dim: int, horizon_len: int) -> None:
+    def __init__(self, cfg: dict, x_dim: int, horizon_len: int,
+                 site_dim: int = 0) -> None:
         super().__init__()
         m = cfg['model']
         self._d = int(m['d_model'])
         self._f = int(x_dim)
         self._l = int(horizon_len)
+        self._site_proj = (nn.Linear(int(site_dim), self._d)
+                           if (site_dim > 0
+                               and cfg['site']['use_local_features']) else None)
         self._in = nn.Linear(self._l, self._d)
         layer = nn.TransformerEncoderLayer(
             d_model=self._d, nhead=int(m['n_heads']),
@@ -70,8 +81,10 @@ class CrossVarBaseline(nn.Module):
 
     def forward(self, batch: dict) -> torch.Tensor:
         x = batch['x'].transpose(1, 2)
-        h = self._enc(self._in(x)).reshape(x.shape[0], -1)
-        return self._head(h)
+        h = self._enc(self._in(x))
+        if self._site_proj is not None:
+            h = h + self._site_proj(batch['site']).unsqueeze(1)
+        return self._head(h.reshape(x.shape[0], -1))
 
     def copy(self):
         return copy.deepcopy(self)
@@ -86,13 +99,16 @@ class TimeReprogBaseline(nn.Module):
     """
 
     def __init__(self, cfg: dict, x_dim: int, horizon_len: int,
-                 n_proto: int = 16) -> None:
+                 n_proto: int = 16, site_dim: int = 0) -> None:
         super().__init__()
         m = cfg['model']
         self._d = int(m['d_model'])
         self._plen = max(int(m['context_patch_len']), 1)
         self._stride = max(int(m['context_patch_stride']), 1)
         self._l = int(horizon_len)
+        self._site_proj = (nn.Linear(int(site_dim), self._d)
+                           if (site_dim > 0
+                               and cfg['site']['use_local_features']) else None)
         self._embed = nn.Linear(self._plen * int(x_dim), self._d)
         self._proto = nn.Parameter(torch.randn(int(n_proto), self._d) * 0.02)
         self._attn = nn.MultiheadAttention(
@@ -116,8 +132,10 @@ class TimeReprogBaseline(nn.Module):
         )
         proto = self._proto.unsqueeze(0).expand(b, -1, -1)
         rep, _ = self._attn(tok, proto, proto, need_weights=False)
-        h = self._enc(tok + rep).reshape(b, -1)
-        return self._head(h)
+        h = self._enc(tok + rep)
+        if self._site_proj is not None:
+            h = h + self._site_proj(batch['site']).unsqueeze(1)
+        return self._head(h.reshape(b, -1))
 
     def copy(self):
         return copy.deepcopy(self)

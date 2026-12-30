@@ -19,6 +19,10 @@ reading notes for `projects/llm_short_term_pv`.
   - [reading_notes/skim-llm-methods.md](reading_notes/skim-llm-methods.md)
   - [reading_notes/skim-nwp-strategy.md](reading_notes/skim-nwp-strategy.md) (supplementary NWP multi-step & 7d-context note: 15 abstract-level entries)
   - [reading_notes/skim-tsfm-2026.md](reading_notes/skim-tsfm-2026.md) (2025-2026 frontier TSFM & covariate adaptation scan: 11 abstract-level entries)
+- 2026-12-30 prompt/anisotropy/baseline notes (14 notes under `reading_notes/`, with 6 PV-side partner notes linked across projects): [reading_notes/tan-2024-llm-ablation.md](reading_notes/tan-2024-llm-ablation.md), [reading_notes/zheng-2025-modality-alignment.md](reading_notes/zheng-2025-modality-alignment.md), [reading_notes/williams-2025-context-is-key.md](reading_notes/williams-2025-context-is-key.md), [reading_notes/jin-2024-time-llm-pap.md](reading_notes/jin-2024-time-llm-pap.md), [reading_notes/xue-2023-promptcast.md](reading_notes/xue-2023-promptcast.md), [reading_notes/liu-2026-solar-time-llm-code.md](reading_notes/liu-2026-solar-time-llm-code.md), [reading_notes/su-2021-bert-whitening.md](reading_notes/su-2021-bert-whitening.md), [reading_notes/timkey-2021-rogue-dimensions.md](reading_notes/timkey-2021-rogue-dimensions.md), [reading_notes/ethayarajh-2019-anisotropy.md](reading_notes/ethayarajh-2019-anisotropy.md), [reading_notes/gao-2021-simcse-anisotropy.md](reading_notes/gao-2021-simcse-anisotropy.md), [reading_notes/rahimi-2007-random-features.md](reading_notes/rahimi-2007-random-features.md), [reading_notes/perez-2018-film-conditioning.md](reading_notes/perez-2018-film-conditioning.md), [reading_notes/ma-2026-pllm-token-prompt.md](reading_notes/ma-2026-pllm-token-prompt.md), [reading_notes/qiao-2026-qwen-pruning-freeze.md](reading_notes/qiao-2026-qwen-pruning-freeze.md)
+- Machine-readable asset registry (single-copy paths, SHA256, licenses, download URLs):
+  `catalog/literature_assets_20261230.json`; GitHub reference list: `catalog/github_refs_20261230.json`;
+  local text-cache metadata index: `index.json` (this directory only, never overrides the PVOD `index.json`).
 - Curated machine-readable catalog:
   `catalog/enriched_catalog.json` (92 entries, metadata and abstracts only)
 
@@ -37,10 +41,10 @@ reading notes for `projects/llm_short_term_pv`.
 完成一轮**本地全文 PDF + 官方源码快照**核查，并按两个方向分别记笔记：
 
 - **LLM 提示与表征方向**（本目录 `reading_notes/`）：
-  - 预训练与模块贡献归因：`tan-2024-llm-ablation.md`、`zheng-2025-modality-alignment.md`、`williams-2025-context-is-key.md`；
-  - PaP 与提示范式源码核对：`jin-2024-time-llm-pap.md`、`xue-2023-promptcast.md`、`liu-2026-solar-time-llm-code.md`（代码+摘要级，未读出版社 PDF）；
-  - 各向异性与后处理：`su-2021-bert-whitening.md`、`timkey-2021-rogue-dimensions.md`、`ethayarajh2019-anisotropy.md`、`gao-2021-simcse-anisotropy.md`、`rahimi-2007-random-features.md`；
-  - 条件融合与参数高效冻结：`perez-2018-film-conditioning.md`、`ma-2026-pllm-token-prompt.md`、`qiao-2026-qwen-pruning-freeze.md`。
+  - 预训练与模块贡献归因：[tan-2024-llm-ablation.md](reading_notes/tan-2024-llm-ablation.md)、[zheng-2025-modality-alignment.md](reading_notes/zheng-2025-modality-alignment.md)、[williams-2025-context-is-key.md](reading_notes/williams-2025-context-is-key.md)；
+  - PaP 与提示范式源码核对：[jin-2024-time-llm-pap.md](reading_notes/jin-2024-time-llm-pap.md)、[xue-2023-promptcast.md](reading_notes/xue-2023-promptcast.md)、[liu-2026-solar-time-llm-code.md](reading_notes/liu-2026-solar-time-llm-code.md)（代码+摘要级，未读出版社 PDF）；
+  - 各向异性与后处理：[su-2021-bert-whitening.md](reading_notes/su-2021-bert-whitening.md)、[timkey-2021-rogue-dimensions.md](reading_notes/timkey-2021-rogue-dimensions.md)、[ethayarajh2019-anisotropy.md](reading_notes/ethayarajh-2019-anisotropy.md)、[gao-2021-simcse-anisotropy.md](reading_notes/gao-2021-simcse-anisotropy.md)、[rahimi-2007-random-features.md](reading_notes/rahimi-2007-random-features.md)；
+  - 条件融合与参数高效冻结：[perez-2018-film-conditioning.md](reading_notes/perez-2018-film-conditioning.md)、[ma-2026-pllm-token-prompt.md](reading_notes/ma-2026-pllm-token-prompt.md)、[qiao-2026-qwen-pruning-freeze.md](reading_notes/qiao-2026-qwen-pruning-freeze.md)。
 - **光伏业务与工程评估方向**（`projects/pv_pvod_day_ahead/literature/reading_notes/`）的独立视角笔记共 6 篇，
   与上述同篇论文通过相对 Markdown 链接互相关联（Tan、Time-LLM、马敏涵、乔骥各两篇独立视角笔记；
   PatchTST 基线规范一篇；葛彦硕 COV-Time-LLM 基线输入视角一篇并链接既有精读笔记 `ge-2025-cov-time-llm.md`）。

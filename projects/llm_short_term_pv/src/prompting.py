@@ -78,6 +78,9 @@ class PromptBuilder:
         if self._p['kind'] == 'static':
             parts.append(self._p['static_text'])
             return ' '.join(parts)
+        if self._p['kind'] == 'rich':
+            parts.append(self._rich_text(ghi, cosz, info))
+            return ' '.join(parts)
         key, r_lvl, v_rat, r_rat = self.regime_stats(ghi, cosz)
         phrase = self._p['regime_phrases'][key]
         dyn = self._p['dynamic_template'].format(
@@ -86,6 +89,43 @@ class PromptBuilder:
         )
         parts.append(dyn)
         return ' '.join(parts)
+
+    def _daytime_stats(self, g: np.ndarray, cz: np.ndarray) -> tuple:
+        """Compute (regime_key, rad_level, var_ratio, ramp_ratio).
+
+        Uses daytime steps (cosz > cos(85 deg)) so that night zeros do not
+        dilute the scenario statistics.
+        """
+        cos_floor = float(np.cos(np.deg2rad(85.0)))
+        mask = cz > cos_floor
+        if int(mask.sum()) < 4:
+            mask = np.ones_like(cz, dtype=bool)
+        return self.regime_stats(g[mask], cz[mask])
+
+    def _rich_text(self, ghi: np.ndarray, cosz: np.ndarray,
+                   info: SiteInfo) -> str:
+        """Render a per-day daytime scenario prompt (7 days)."""
+        g = np.asarray(ghi, dtype=np.float64)
+        cz = np.asarray(cosz, dtype=np.float64)
+        n_days = int(self._p.get('rich_days', 7))
+        L = g.size
+        spd = L // n_days
+        fields = {
+            'lat': info.lat, 'lon': info.lon, 'cap_mw': info.cap_mw,
+            'tilt': info.tilt_deg, 'dc_ac_ratio': info.dc_ac_ratio,
+        }
+        for d in range(n_days):
+            sl = slice(d * spd, (d + 1) * spd)
+            key_d, r_d, v_d, p_d = self._daytime_stats(g[sl], cz[sl])
+            fields[f'regime_{d + 1}'] = self._p['regime_phrases'][key_d]
+            fields[f'rad_{d + 1}'] = r_d
+            fields[f'var_{d + 1}'] = v_d
+            fields[f'ramp_{d + 1}'] = p_d
+        key, r_lvl, v_rat, r_rat = self._daytime_stats(g, cz)
+        fields.update({'regime': self._p['regime_phrases'][key],
+                       'rad_level': r_lvl, 'var_ratio': v_rat,
+                       'ramp_ratio': r_rat})
+        return self._p['rich_template'].format(**fields)
 
     def copy(self) -> 'PromptBuilder':
         """Return a deep copy."""

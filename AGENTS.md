@@ -238,9 +238,9 @@ python -X utf8 scripts/paper_reader.py outline <txt-or-pdf>
   thresholds/paths live in `projects/pv_pvod_day_ahead/config.yaml` (explicit
   keys, no silent `.get`). Keep float64 metric formulas and seed 20261222
   unless the user agrees to a change affecting metrics by >0.1% relative.
-- Do not commit or push unless the user explicitly asks. No `git add -A`.
-  Conventional Commits: lowercase type, English imperative subject <=72
-  chars; give a Chinese translation when drafting a message.
+- Commit-message format and add/commit practice follow the global
+  user-preferences rules, not this project file; this file only keeps the
+  project-specific rules below.
 - The target remote is the public
   `https://github.com/yinlb3/renewable-power-forecasting`; use a fresh
   clean history. Never push the legacy `cluster_wind_power` history.

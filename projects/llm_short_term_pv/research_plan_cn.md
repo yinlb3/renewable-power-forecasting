@@ -75,3 +75,18 @@
 | 复核与文档整理 | R1/R2 复核、指标再生、5 seed 汇总与评分（见 `results_cn.md`） |
 
 > 结果、有效性审计、评分、结论与科研创新性排序统一见 [results_cn.md](results_cn.md)；原始数据在 `reports/` 下，不再另设结果/复核文档。
+
+
+
+## 7. 2026-12-30 审计后的后续实验计划（未改变 §3 冻结口径，作为下一轮）
+
+> 审计证据与新增结果见 `reports/audit/AUDIT_cn.md` 与 `results_cn.md` §8。
+
+1. **统一超参**：先在 `cache_norm=center_l2` 几何下对 main model 做验证集 HPO（lr、dropout、d_model、wd、patch、batch；多 seed 重复），选定唯一一份超参后 exp1–exp4 全部变体（含 HF frozen/LoRA 与随机主干）5 seed 统一重跑；禁止逐模型单独调参。预计全量 ≥3–4 h，需在空载 GPU 上串行执行。
+2. **基线扩容**：主表加入传统非 LLM 基线（LightGBM/Ridge/气候态/持续性，已实现于 `reports/audit/tab_baselines.py`）与公平深度基线（PatchTST/CrossVar/Time-LLM 均带站点特征）；可选补 Chronos-2/CoRA/UniCA/LightGTS-Cov/PARA-PV/VOLT 等现代 TSFM（本地文献篇关摘筛查见 `literature/catalog` 与 `reading_notes/skim-tsfm-2026.md`）。
+3. **数据与泄露**：主协议改用 `split.mode=global_calendar` 或双协议并列（消除 station05 跨站日历重叠）；训练窗口 stride 改 7 去重叠或按覆盖次数加权；核查 PVOD `nwp_*` 发布时点属性。
+4. **提示词升级**：修复昼间统计、取消 128 token 截断（或压缩模板至 ≤128）、使用 rich 逐日提示模板；离线缓存向量默认 `cache_norm=center_l2`；提示多样性以模板数、distinct-n、嵌入余弦/有效秩/线性探针共同度量。
+5. **统计口径**：以 5 seed 平均预测 + 日块 bootstrap 为主推断；report 配对差 CI 与效应量，不止报“显著 seed 数”；多消融做 Holm/BH 校正。
+6. **路线选择**：在统一超参下重新比较 cache（center_l2）/frozen/LoRA/随机对照的精度-显存-时延 Pareto；评估 LLM 条件仅作 LGBM 残差校正的混合方案。
+
+> **2026-12-30 文献补充（2026-12-30 提交，`80330d2`）：** 本轮新增 14 篇 LLM 提示/嵌入各向异性/基线核查笔记（`literature/reading_notes/`，索引见 [literature/README.md](literature/README.md)）与 6 篇 PVOD 侧对应笔记；单份资产登记见 `literature/catalog/literature_assets_20261230.json`。其中与本计划 §7 对应的证据：Tan et al. 2024（预训练 vs 随机初始化 2×2、PAttn、多次运行 CI）、Su et al. 2021 / Timkey & van Schijndel 2021 / Ethayarajh 2019（嵌入各向异性与白化，注意只用训练集拟合 μ/W 的防泄漏点）、Williams et al. 2024（Context is Key）、Perez et al. 2018（FiLM 条件化）、Rahimi & Recht 2007（随机特征对照）以及 Liu et al. 2026 SolarTime-LLM 源码精读。文献为机制证据与方法参照，不改变 §3 冻结口径；实际实验在本轮之后按 §7 推进。

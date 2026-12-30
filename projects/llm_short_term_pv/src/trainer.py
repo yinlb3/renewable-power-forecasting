@@ -205,10 +205,22 @@ class Trainer:
         fit_s = time.perf_counter() - t0
         peak = (torch.cuda.max_memory_allocated() / 1e9
                 if torch.cuda.is_available() else 0.0)
-        self._stats.update({'fit_seconds': fit_s, 'fit_peak_vram_gb': peak})
+        self._stats.update({
+            'fit_seconds': fit_s, 'fit_peak_vram_gb': peak,
+            'learning_rate': float(t_cfg['learning_rate']),
+            'weight_decay': float(t_cfg['weight_decay']),
+            'configured_epochs': int(t_cfg['epochs']),
+            'configured_patience': int(t_cfg['patience']),
+            'configured_batch_size': int(t_cfg['batch_size']),
+        })
         return {'best_epoch': int(best_ep), 'best_val_loss': float(
                 best_loss), 'train_loss': tr_hist, 'val_loss': va_hist,
-                'fit_seconds': fit_s, 'fit_peak_vram_gb': peak}
+                'fit_seconds': fit_s, 'fit_peak_vram_gb': peak,
+                'learning_rate': float(t_cfg['learning_rate']),
+                'weight_decay': float(t_cfg['weight_decay']),
+                'batch_size': int(t_cfg['batch_size']),
+                'configured_epochs': int(t_cfg['epochs']),
+                'configured_patience': int(t_cfg['patience'])}
 
     def predict(self, ds) -> np.ndarray:
         """Predict on dataset in sample order, clipped to target bounds."""

@@ -213,6 +213,7 @@ PDF**（原 26 + 新 5），全部完整可用并配有本地 `.txt` 与 `projec
 ## 2026-12-30 跨方向共享文献归档（与 LLM 子项目共用原稿/文本/切片）
 
 本次围绕“LLM 提示支路是否真起作用、LLM-none 基线怎么设、国内工程应用期刊基线谱系”新增 **6 篇光伏业务与工程评估视角独立笔记**（均在 `reading_notes/`）：
+[tan-2024-llm-eval-controls.md](reading_notes/tan-2024-llm-eval-controls.md)、[jin-2024-pap-pv-adaptation.md](reading_notes/jin-2024-pap-pv-adaptation.md)、[nie-2023-patchtst-baseline-spec.md](reading_notes/nie-2023-patchtst-baseline-spec.md)、[ma-2026-pllm-load-baselines.md](reading_notes/ma-2026-pllm-load-baselines.md)、[qiao-2026-qwen-wind-engineering.md](reading_notes/qiao-2026-qwen-wind-engineering.md)、[ge-2025-cov-time-llm-baselines.md](reading_notes/ge-2025-cov-time-llm-baselines.md)。
 
 - 消融与统计评估控制：`tan-2024-llm-eval-controls.md`（对应 LLM 方向笔记 `tan-2024-llm-ablation.md`）；
 - 领域基线与重编程适配规范：`jin-2024-pap-pv-adaptation.md`（对应 LLM 方向笔记 `jin-2024-time-llm-pap.md`）；
@@ -226,5 +227,7 @@ PDF**（原 26 + 新 5），全部完整可用并配有本地 `.txt` 与 `projec
 - 所有共享资产的唯一路径、SHA256、阅读层级和双向笔记对应关系统一登记在 `projects/llm_short_term_pv/literature/catalog/literature_assets_20261230.json`；GitHub 参考代码快照统一放根目录本地忽略的 `cache/ref_code/`（清单见同目录 `github_refs_20261230.json`），仓库图件随该快照保留一份，不另导出重复图片。
 - **注意本机路径与 Markdown 链接区别**：本文件上文所述 31 篇 PDF 是文献库既有收藏；在当前 `main` 工作区中，它们位于本机旁工作区 `D:\Project\renewable-power-forecasting` 的对应 `papers/` 目录（本地路径以反引号给出）。Git 忽略的 PDF/txt/切片路径**不要写成 Markdown `[]()` 链接**，以免干净 CI 环境运行 `repo_check.py` 报断链。
 - **指标核查提醒（来自本次全文精读）**：部分中文 PDF 字体映射会把 `MSE` 抽成 `EMS`（马敏涵 2026 文表 12–13），且该文表内 R² 数值与式(22) 在同测试集下存在内部不一致，笔记已逐项标注，引用数字前先看对应笔记。
+
+**2026-12-30 路径规范化（合并到主线工作区时）**：本文与上述笔记原记录于旁工作区时使用的旁工作区绝对路径（`renewable-power-forecasting-main`），已统一改为本仓库根路径 `renewable-power-forecasting`（原旁工作区是同一仓库的另一个 checkout）；`.txt` / 证据切片 / `cache/ref_code/` 等本地忽略资产仍按该唯一路径引用，未复制。`literature_assets_20261230.json` 与 `index.json` / `literature/README.md` 已同步更新。
 
 更新：2026-12-30 |

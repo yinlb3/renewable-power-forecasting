@@ -4,8 +4,8 @@
 - **阅读层级**：本地全文 PDF（12 页）精读；本篇聚焦**国内工程应用期刊的实验场景、基线与汇报结构**。
 - **共享唯一资产（不复制）**：
   - PDF 原地引用：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\papers\extra01_qiao_qwen_wind.pdf`。
-  - 全文文本单份缓存：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\extra01_qiao_qwen_wind.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\extra01_qiao_qwen_wind.zh_llm.txt`。
+  - 全文文本单份缓存：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\extra01_qiao_qwen_wind.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\extra01_qiao_qwen_wind.zh_llm.txt`。
 
 ## 1. 业务场景与数据划分（PDF p.6 Sec.3.1–3.2）
 

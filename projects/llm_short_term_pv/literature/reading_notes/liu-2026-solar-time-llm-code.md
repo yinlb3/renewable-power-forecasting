@@ -3,7 +3,7 @@
 - **文献**：Liu R., Huang Z., Li Y., Yuan C., Xu P., Wang Y. *Ultra-short-term photovoltaic power prediction based on reprogrammed large language models.* *International Journal of Electrical Power & Energy Systems* (IJEPES)，2026 年 2 月，DOI **`10.1016/j.ijepes.2026.111642`**（Crossref API 核准）。
 - **阅读层级**：**官方开源代码全量本地快照精读 + 公开摘要/Highlights 核对；未读出版社 PDF 全文**（ScienceDirect 页面曾被反爬拦截，遵守规则未再请求其 PDF）。
 - **本地唯一资产**：
-  - 官方源码本地单份克隆：`D:\Project\renewable-power-forecasting-main\cache\ref_code\solar_time_llm`（commit `a07472bb02f05d89c69e4709ed319bc61464e9ce`，**Apache-2.0**，含 `LICENSE`）。
+  - 官方源码本地单份克隆：`D:\Project\renewable-power-forecasting\cache\ref_code\solar_time_llm`（commit `a07472bb02f05d89c69e4709ed319bc61464e9ce`，**Apache-2.0**，含 `LICENSE`）。
   - 本地无 PDF、无 PDF 提取文本、无 PDF 拆解切片（避免生成冒充论文全文的伪文本）。
 - **官方仓库与论文页**：仓库 `https://github.com/18271631957/SolarTime-LLM`；论文落地页 `https://doi.org/10.1016/j.ijepes.2026.111642`（供用户浏览器手动下载 PDF，脚本不访问）。
 

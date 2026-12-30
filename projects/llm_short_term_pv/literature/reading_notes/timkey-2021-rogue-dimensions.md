@@ -3,10 +3,10 @@
 - **文献**：Timkey W., van Schijndel M. *All Bark and No Bite: Rogue Dimensions in Transformer Language Models Obscure Representational Quality.* EMNLP 2021。
 - **阅读层级**：官方 ar5iv HTML 全文前 100 KB + 本地官方源码/notebook 快照核对。**覆盖 Sec.1–4.5（含 Table 1、Table 2）**；后续附录未在本次 HTML 截取内。
 - **本地唯一资产**：
-  - 源 HTML：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\src_rogue_dims.html`。
-  - 清洗文本单份缓存：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\rogue_dims.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\rogue_dims.zh_llm.txt`。
-  - 官方代码本地单份克隆：`D:\Project\renewable-power-forecasting-main\cache\ref_code\rogue_dims`（commit `84f40096f1be5fa9dc40a8c85cd9a916d93c9675`，**Apache-2.0**；主体为 `replication.ipynb` 及 `visualize_contribution_mismatch/`、`word_sim/`）。
+  - 源 HTML：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\src_rogue_dims.html`。
+  - 清洗文本单份缓存：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\rogue_dims.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\rogue_dims.zh_llm.txt`。
+  - 官方代码本地单份克隆：`D:\Project\renewable-power-forecasting\cache\ref_code\rogue_dims`（commit `84f40096f1be5fa9dc40a8c85cd9a916d93c9675`，**Apache-2.0**；主体为 `replication.ipynb` 及 `visualize_contribution_mismatch/`、`word_sim/`）。
 
 ## 1. 核心区分：抬高平均余弦 vs 决定余弦的变化（Sec.3.1–3.2）
 

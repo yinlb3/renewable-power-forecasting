@@ -4,8 +4,8 @@
 - **阅读层级**：本地全文 PDF（30 页）精读与页码回查；本篇为**光伏/电力工程评估设计视角**独立笔记，与 LLM 机制视角笔记分开记录、共用同一套本地原稿与缓存。
 - **共享唯一资产（不复制）**：
   - PDF 原地引用：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\papers\id78_tan.pdf`。
-  - 全文文本单份缓存：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\id78_tan.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\id78_tan.zh_llm.txt`。
+  - 全文文本单份缓存：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\id78_tan.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\id78_tan.zh_llm.txt`。
 - **官方复现代码**：`https://github.com/BennyTMT/LLMsForTimeSeries`（PDF p.1 脚注核实）。
 
 ## 1. 原文复现与超参来源（PDF p.14 App.D.2）

@@ -6,7 +6,8 @@ Qwen3.5 LLM+NWP 情景条件短期光伏功率预测子项目（PVOD v5，7 天 
 
 - **实验计划（唯一）**：[research_plan_cn.md](research_plan_cn.md) — 研究问题、冻结超参、数据口径、实验分组、执行/验收流程与时间线。
 - **结果与结论（唯一）**：[results_cn.md](results_cn.md) — 5 seed 有效性审计、评分、实验结果、分析结论与科研创新性排序、工程/trick 发现、局限、产物路径。
-- **文献索引与阅读笔记**：[literature/阅读笔记索引与下载清单_cn.md](literature/阅读笔记索引与下载清单_cn.md)
+- **文献索引与阅读笔记**：[literature/阅读笔记索引与下载清单_cn.md](literature/阅读笔记索引与下载清单_cn.md)（2026-12-30 新增 14 篇 prompt/各向异性/基线核查笔记与 6 篇 PVOD 侧对应笔记，入口见 [literature/README.md](literature/README.md)；单份资产登记 `literature/catalog/literature_assets_20261230.json`、参考代码清单 `literature/catalog/github_refs_20261230.json`）
+- **核查与扩展实验报告（2026-12-30）**：[reports/audit/AUDIT_cn.md](reports/audit/AUDIT_cn.md)
 - **配置**：[config.yaml](config.yaml) 为冻结配置；`config.local.yaml`（gitignored）仅覆盖本机路径/seed/学习率。
 
 > **文档整理说明**：原分轮复核记录（`reports/reviews/*`）、运行时估算（`reports/estimates/*`）、单 seed/汇总分报告（`reports/formal_run_2b_*.md`）、旧计划表与审稿笔记，以及非本机 smoke 产物和首 seed 重复训练目录已移入回收站。原因是这些文档包含已被 5 seed 结果覆盖的过时结论或非本机内容，且同一主题存在多份副本；现工作区只保留唯一的计划文档 `research_plan_cn.md` 与唯一的结果文档 `results_cn.md`，原始数据保留在 `reports/runs/`、`reports/cache/`、`reports/smoke/R1_lr_range_2b/`，旧内容可在 Git 历史或回收站中追溯。

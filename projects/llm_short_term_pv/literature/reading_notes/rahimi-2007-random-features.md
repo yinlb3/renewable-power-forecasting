@@ -3,8 +3,8 @@
 - **文献**：Rahimi A., Recht B. *Random Features for Large-Scale Kernel Machines.* NeurIPS (NIPS) 2007, pp. 1177–1184。
 - **阅读层级**：**仅官方 NeurIPS 摘要页全文已读**（摘要原文已完整缓存）；本地尚未取得论文 PDF（本机直连外网 PDF 超时，平台 `web_fetch` 不支持二进制 PDF），**本笔记不做全文页码级声明**。
 - **本地唯一资产**：
-  - 官方摘要页 HTML：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\src_rahimi2007.html`。
-  - 摘要清洗文本：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\rahimi2007.txt`。
+  - 官方摘要页 HTML：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\src_rahimi2007.html`。
+  - 摘要清洗文本：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\rahimi2007.txt`。
   - 无证据切片文件（摘要极短，无需生成 digest 切片）。
 - **官方页面与 PDF 手工下载地址**：摘要页 `https://proceedings.neurips.cc/paper/2007/hash/013a006f03dbc5392effeb8f18fda755-Abstract.html`；PDF `https://proceedings.neurips.cc/paper_files/paper/2007/file/013a006f03dbc5392effeb8f18fda755-Paper.pdf`。
 

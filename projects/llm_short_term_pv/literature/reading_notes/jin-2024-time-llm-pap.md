@@ -4,9 +4,9 @@
 - **阅读层级**：本地全文 PDF（24 页）+ 官方 GitHub 源码快照逐行核对（非仅凭论文描述）。
 - **本地唯一资产**：
   - PDF 原地引用：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\papers\id76_jin.pdf`。
-  - 全文文本单份缓存：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\id76_jin.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\id76_jin.zh_llm.txt`。
-  - 官方源码本地单份克隆：`D:\Project\renewable-power-forecasting-main\cache\ref_code\time_llm`（commit `b13e881f86cd0475ce1b72c17110430663334955`，**Apache-2.0**，含 `LICENSE`）。
+  - 全文文本单份缓存：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\id76_jin.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\id76_jin.zh_llm.txt`。
+  - 官方源码本地单份克隆：`D:\Project\renewable-power-forecasting\cache\ref_code\time_llm`（commit `b13e881f86cd0475ce1b72c17110430663334955`，**Apache-2.0**，含 `LICENSE`）。
 - **上游地址**：`https://github.com/KimMeen/Time-LLM`，核心模型文件 `models/TimeLLM.py`（含 `ReprogrammingLayer`）。
 
 ## 1. PaP 真实信息流（PDF p.4–6 Fig.2–4 + 源码 `Model.forecast`）

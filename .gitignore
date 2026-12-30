@@ -110,6 +110,9 @@ projects/pv_pvod_day_ahead/cross_unet_review_pack/
 projects/pv_pvod_day_ahead/**/predictions*.csv
 projects/llm_short_term_pv/reports/**/predictions*.csv
 
+# Retired legacy top-level scratch folder (AGENTS.md: work/ retired; keep local files untracked)
+work/
+
 # Temporary files
 temp/
 tmp/

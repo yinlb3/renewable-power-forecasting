@@ -38,9 +38,9 @@ def build_model_by_key(key: str, cfg: dict, x_dim: int, site_dim: int,
         c2 = apply_overrides(cfg, {'model': {'llm_mode': 'none'}})
         return NwpLlmForecaster(c2, x_dim, site_dim, horizon_len, prompt_hashes)
     if key == 'patchtst':
-        return PatchTSTBaseline(cfg, x_dim, horizon_len)
+        return PatchTSTBaseline(cfg, x_dim, horizon_len, site_dim=site_dim)
     if key == 'cross_var':
-        return CrossVarBaseline(cfg, x_dim, horizon_len)
+        return CrossVarBaseline(cfg, x_dim, horizon_len, site_dim=site_dim)
     if key == 'time_llm':
-        return TimeReprogBaseline(cfg, x_dim, horizon_len)
+        return TimeReprogBaseline(cfg, x_dim, horizon_len, site_dim=site_dim)
     raise KeyError(f'Unknown deep model key (non-DL models excluded): {key}')

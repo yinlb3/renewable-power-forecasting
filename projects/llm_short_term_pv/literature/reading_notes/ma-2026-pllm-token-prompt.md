@@ -4,8 +4,8 @@
 - **阅读层级**：本地全文 PDF（14 页，`id73_zh.pdf`）精读。
 - **本地唯一资产**：
   - PDF 原地引用：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\papers\id73_zh.pdf`。
-  - 全文文本单份缓存（本次首次生成）：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\id73_zh.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\id73_zh.zh_llm.txt`。
+  - 全文文本单份缓存（本次首次生成）：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\id73_zh.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\id73_zh.zh_llm.txt`。
 
 ## 1. 模型与冻结策略（PDF p.8）
 

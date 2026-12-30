@@ -4,8 +4,8 @@
 - **阅读层级**：本地全文 PDF（12 页，`extra01_qiao_qwen_wind.pdf`）精读。
 - **本地唯一资产**：
   - PDF 原地引用：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\papers\extra01_qiao_qwen_wind.pdf`。
-  - 全文文本单份缓存（本次首次生成）：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\extra01_qiao_qwen_wind.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\extra01_qiao_qwen_wind.zh_llm.txt`。
+  - 全文文本单份缓存（本次首次生成）：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\extra01_qiao_qwen_wind.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\extra01_qiao_qwen_wind.zh_llm.txt`。
 
 ## 1. 方法核心：重设计输入输出层 + 冻结主干而非纯自然语言提示（PDF p.1, p.6–7）
 

@@ -3,10 +3,10 @@
 - **文献**：Su J., Cao J., Liu W., Ou Y. *Whitening Sentence Representations for Better Semantics and Faster Retrieval.* arXiv:2103.15316（2021）。
 - **阅读层级**：官方 ar5iv HTML 全文前 100 KB（已清洗缓存）+ 官方 GitHub 源码快照核对。**覆盖 Sec.1–3.4 全部方法与公式、Algorithm 1、Sec.4 开头及 Table 1 前半**；Table 1 后半及后续消融节未在本次 HTML 截取内（不冒充已读后半）。
 - **本地唯一资产**：
-  - 源 HTML：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\src_bert_whitening.html`。
-  - 清洗文本单份缓存：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\bert_whitening.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\bert_whitening.zh_llm.txt`。
-  - 官方代码本地单份克隆：`D:\Project\renewable-power-forecasting-main\cache\ref_code\bert_whitening`（commit `2bfea5a4a454a7c4625f3e2d1375109dce5363d5`，关键文件 `demo.py`、`eng/utils.py`、`chn/utils.py`）。
+  - 源 HTML：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\src_bert_whitening.html`。
+  - 清洗文本单份缓存：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\bert_whitening.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\bert_whitening.zh_llm.txt`。
+  - 官方代码本地单份克隆：`D:\Project\renewable-power-forecasting\cache\ref_code\bert_whitening`（commit `2bfea5a4a454a7c4625f3e2d1375109dce5363d5`，关键文件 `demo.py`、`eng/utils.py`、`chn/utils.py`）。
   - 许可证：**官方仓库未声明 LICENSE 文件**（GitHub API 与本地目录均无 `LICENSE`）——仅限本地学习算法思想，**不得把源码文件复制进我们的 MIT 仓库**；公式自己实现不受代码版权复制约束。README 另给第三方 PyTorch 移植地址 `autoliuweijie/BERT-whitening-pytorch`（MIT），本机亦在 `cache/ref_code/bert_whitening_pt` 存有稀疏代码副本（commit `b5cfbd606bd19fc3b3adf9e074dc0bfd830ef597`）。
 
 ## 1. 核心假设（Sec.3.1, 式(1)）

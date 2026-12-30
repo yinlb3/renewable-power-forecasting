@@ -1,0 +1,4 @@
+contrast,mean_diff_pp,std_diff_pp,sig_seeds,better_seeds,n
+global_calendar minus per_station,0.6498445323767154,0.6343223443874553,3,1,5
+stride3 minus per_station,0.1196765221597742,0.9139732094830169,4,3,5
+stride7 minus per_station,0.4500942756652832,0.7455033489286202,3,2,5

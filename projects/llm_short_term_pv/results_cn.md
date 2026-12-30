@@ -3,6 +3,8 @@
 > 本文件是本项目**唯一的结果文档**（2026-12-30 汇总，覆盖全部 5 个 seed）。
 > 实验设计与冻结配置见 [research_plan_cn.md](research_plan_cn.md)；原始数据在 `reports/` 下。
 > 历史报告与分轮复核记录已合并进本文件并从工作区移入回收站（Git 历史保留）。
+> **2026-12-30 核查修订（必读）**：独立复算确认 85 行结果与 preds 0 误差一致，但发现旧 exp1 深度基线缺少站点特征导致优势被夸大，且主模型不敌同特征传统 LightGBM（12.45% vs 13.42%）；路线 A 预训练缓存嵌入各向异性严重（两两余弦 0.9988、有效秩 4.5），仅做去均值+L2 归一化即从 13.39% 降至 12.39%；旧提示词仅 4 种模板且约 84% 样本超 128 token 被截断，且情景统计被夜间零值稀释。详见 §8 与 `reports/audit/AUDIT_cn.md`。原 §4 结论中第 1 条与第 3 条应按 §8 修正后引用，原冻结结果表保留作历史对照。
+
 
 > 本机环境：NVIDIA GeForce RTX 4080 SUPER 16GB（驱动 621.47，CUDA 13.4），Intel Core i7-14700KF（20 核/28 线程），32GB RAM，Windows；`ml` 环境 Python 3.13.18 / torch 2.15.0+cu134 / transformers 5.27.1 / bitsandbytes 0.51.0 / flash-linear-attention 0.6.2。
 
@@ -167,3 +169,30 @@
 - 路线 A 缓存：`reports/cache/qwen35_2b_prompt_cache.npz`
 - LR range test：`reports/smoke/R1_lr_range_2b/`
 - 复算方式：读取任一 `*_preds.parquet`，按 `100*sqrt(mean(((y-yhat)/cap_mw)^2))` 直接计算即可与 `metrics_overall.csv` 对齐（已验证 0.0 误差）。
+
+
+## 8. 核查与扩展实验修正（2026-12-30，独立审计）
+
+> 完整证据、脚本与中间产物见 `reports/audit/AUDIT_cn.md`、`reports/extensions/`。原 `reports/runs/` 冻结结果未改动。
+>
+> 相关文献核查（2026-12-30，与 §8 的 HPO 网格、各向异性/白化、切分泄漏与评估控制直接对应）：[literature/README.md](literature/README.md) 的 14 篇 LLM 笔记（Tan 2024 消融/CI、Su 2021 白化、Timkey 2021 rogue dimensions、Ethayarajh 2019 各向异性、Gao 2021 SimCSE、Williams 2024 Context is Key、FiLM 2018、Rahimi 2007 随机特征等）及 6 篇 PVOD 侧对应笔记（见 `projects/pv_pvod_day_ahead/literature/README.md` 的“2026-12-30 跨方向共享文献归档”）。
+
+### 8.1 核查发现
+- **可复算性通过**：85 个 `preds.parquet` 独立复算 nRMSE 与 `all_seeds_metrics_overall.csv` 最大差 0.0；每个模型 29,090 行、唯一键一致、预测有限；`all_seeds_contrasts.csv` 显著 seed 数与原文一致。同 seed 同配置模型存在 GPU 非确定性（预测最大差 0.15–4.41 MW，nRMSE 差 ≤0.02 pp）。
+- **文档/配置**：`config.yaml` LR=3e-4 被本地覆盖为 5e-4；旧 meta 未记录 LR（已修复 trainer 落盘）；“LoRA 2e-4 由运行器覆盖”在代码中不存在，旧 exp3 的 LoRA 实际也是 5e-4；cache 路径未按仓库根解析（已修复）。
+- **数据构造**：train/val/test 站日无交集，两侧各隔 1 天；scaler 仅训练拟合；`ours_hist` 截点前 16 h 严格；但训练窗口 stride=1 导致 1,908 窗重复覆盖 1,968 个唯一站日（约 6.8×），且按站切分下 station05 训练期（2019-03-05～05-12）与其他站测试期重叠，存在跨站日历泄露风险。
+- **旧提示词**：2,034 窗仅 1,454 唯一文本，数字掩码后仅 4 种模板，唯一文本字符二元 Jaccard 均值 0.704；127–129 token（>128 被截断）；情景统计含夜间零值导致 `rad_level` 被日长稀释；缓存嵌入两两余弦均值 0.9988、有效秩 4.49、第一主成分占 50.4%。
+
+### 8.2 修正后的公平对照（5 seed，同测试集 29,090 点）
+- **公平深度基线（补站点特征）**：`ours_nwp` 13.41±0.80，`time_llm` 13.88±0.76（差 +0.47 pp，仅 3/5 显著），`ours_hist` 13.97±0.34，`patchtst` 14.89±0.80（+1.50 pp，5/5），`cross_var` 15.11±0.40（+1.71 pp，4/5）。旧“5/5 显著优于全部基线、增益 2.34–3.35 pp”不成立。
+- **传统非 LLM 基线**：`tab_lgbm` **12.45±0.12**（MAE 1.568 MW，R² 0.821）优于 `ours_nwp` 约 0.97 pp；`tab_ridge` 14.04；`tab_climatology` 20.57；`tab_persistence` 23.74。
+- **路线 A 嵌入归一化**（同一 seed 配对）：`cache_center_l2` **12.39±0.20**（−1.00 pp，4/5 显著）、`cache_center` 12.47±0.18、`cache_l2` 12.50±0.26、`cache_orig` 13.39±0.77、`cache_whiten` 13.95±0.27；`rich` 逐日提示未归一化 13.53±0.66（无增益）；`hpo_lr1e4_drop0.1` 13.09±0.44（−0.30 pp，4/5 显著）。
+- **验证集 HPO**：LR×dropout 网格（3 seed）最优 lr=1e-4、dropout=0.1（val nRMSE 11.91±0.54），原配置 5e-4/0.1 为 12.58±0.83；但所选配置测试集仅降至 13.09，且与 whiten 组合反向恶化至 14.92。
+- **切分/窗口敏感性**：同一缓存/超参下 `per_station` 14.60±0.67、`stride3` 14.72±0.33（+0.12 pp）、`stride7` 15.05±0.20（+0.45 pp）、`global_calendar` 15.25±0.40（+0.65 pp，3/5 显著）；`global_calendar` 下 station05 训练日为 0、station03 仅 47 天，差异混合了泄露修正与训练样本减少/零样本外推。原协议训练窗口 stride=1 有 6.8× 重叠，有效独立站点日仅 1,968。详见 `reports/audit/AUDIT_cn.md` §3–§4.5。
+
+### 8.3 结论修订
+1. 主模型相对深度基线的优势在公平输入后大幅缩小（仅对 Time-LLM 有 0.47 pp、3/5 显著的小幅优势）；
+2. 同特征传统 LightGBM（12.45%）已优于主模型（13.42%），论文不得再用“优于基线”替代“优于所有合理基线”；
+3. 预训练 LLM 主干不必要的负向结论进一步加固；路线 A 嵌入本身可用，但需去均值/L2 归一化修复各向异性，修复后 12.39% 才与 LoRA 12.29%、LGBM 12.45% 同档；
+4. 旧提示词“动态模板无增益”部分源于模板千篇一律、截断与夜间稀释；新版逐日提示单独使用仍无增益，不能作为正面卖点；
+5. 下一步必须做：在 center_l2 几何下重新 HPO → 全部实验统一超参 5 seed 重跑（含 HF 路线）、加入传统/现代 TSFM 基线、global_calendar 主协议、跨 seed 汇总预测的日块 bootstrap。

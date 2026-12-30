@@ -4,8 +4,8 @@
 - **阅读层级**：本地全文 PDF 精读与定点回查（正文 + 附录关键页，已核实页码）。
 - **本地唯一资产（不复制、不重复下载）**：
   - PDF 原地引用：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\papers\id78_tan.pdf`（sha256 见资产登记表）。
-  - 全文文本单份缓存：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\id78_tan.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\id78_tan.zh_llm.txt`。
+  - 全文文本单份缓存：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\id78_tan.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\id78_tan.zh_llm.txt`。
 - **官方复现代码**：`https://github.com/BennyTMT/LLMsForTimeSeries`（原文 PDF p.1 脚注 1 与 p.14 核实；本次未落盘该仓库源码，仅记录官方地址）。
 
 ## 1. 研究对象与核心问题（PDF p.1、p.3 Table 2）

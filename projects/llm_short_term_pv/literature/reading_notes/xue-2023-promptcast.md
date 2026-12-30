@@ -4,8 +4,8 @@
 - **阅读层级**：本地全文 PDF（`id77_xue.pdf`）定点精读。此前笔记仅将其列为粗读条目，本次升级为全文 PDF 笔记；**PDF 文件原地引用不复制**。
 - **本地唯一资产**：
   - PDF 原地引用：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\papers\id77_xue.pdf`。
-  - 全文文本单份缓存（本次首次生成）：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\id77_xue.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\id77_xue.zh_llm.txt`。
+  - 全文文本单份缓存（本次首次生成）：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\id77_xue.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\id77_xue.zh_llm.txt`。
 - **官方代码/数据**：`https://github.com/HaoUNSW/PISA`（PDF p.2、p.5 脚注核实；仓库含 `Prompting/` 与 `Dataset/` 等目录，GitHub 未标 LICENSE，仓库本身含数据集，故本次未整库下载）。
 
 ## 1. PromptCast 与旁路提示的本质区别（PDF p.1–3）

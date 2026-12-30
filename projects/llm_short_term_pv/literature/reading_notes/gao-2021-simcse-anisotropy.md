@@ -3,9 +3,9 @@
 - **文献**：Gao T., Yao X., Chen D. *SimCSE: Simple Contrastive Learning of Sentence Embeddings.* EMNLP 2021。
 - **阅读层级**：官方 ar5iv HTML 前 100 KB 缓存（覆盖 **Sec.1–5 Connection to Anisotropy 前半**，Table 2 结果表完整可见，Table 3/4 后段截断）+ 论文官方元数据核对。**未读 PDF 后半实验细节**。
 - **本地唯一资产**：
-  - 源 HTML：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\src_simcse.html`。
-  - 清洗文本单份缓存：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\simcse.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\simcse.zh_llm.txt`。
+  - 源 HTML：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\src_simcse.html`。
+  - 清洗文本单份缓存：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\simcse.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\simcse.zh_llm.txt`。
 - **官方源码与许可证**：`https://github.com/princeton-nlp/SimCSE`（**MIT**；GitHub API 仓库大小约 42 MB 含数据/子模块内容，本次未整库落盘，避免拉取非必要数据；关键包为 `simcse/`）。PDF 手工下载地址：`https://aclanthology.org/2021.emnlp-main.552.pdf`。
 
 ## 1. 句向量窄锥与各向异性成因（Sec.5 Connection to Anisotropy）

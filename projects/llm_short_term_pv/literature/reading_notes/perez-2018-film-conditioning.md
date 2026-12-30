@@ -3,9 +3,9 @@
 - **文献**：Perez E., Strub F., de Vries H., et al. *FiLM: Visual Reasoning with a General Conditioning Layer.* AAAI 2018（arXiv `1709.07871`）。
 - **阅读层级**：官方 ar5iv HTML 前 100 KB 缓存（覆盖 **Sec.1–4.3 开头**，含式(1)–(2) 方法公式；Sec.4.3 的 Table 2/3 消融正文在 100 KB 截断处之后，未读取）+ 官方仓库元数据。
 - **本地唯一资产**：
-  - 源 HTML：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\src_film.html`。
-  - 清洗文本单份缓存：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\film.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\film.zh_llm.txt`。
+  - 源 HTML：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\src_film.html`。
+  - 清洗文本单份缓存：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\film.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\film.zh_llm.txt`。
 - **官方代码**：`https://github.com/ethanjperez/film`（GitHub API 标 `NOASSERTION` 许可证；仓库主要为 Torch/Lua CLEVR 老框架代码与图像，本次未克隆落盘，公式以论文 HTML 缓存核对）。PDF 手工下载地址：`https://arxiv.org/pdf/1709.07871`。
 
 ## 1. FiLM 原始定义（Sec.2.1, 式(1)–(2)）

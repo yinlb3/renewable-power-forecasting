@@ -99,6 +99,16 @@ prompt:
     rad_low: 0.1937
     var_high: 1.5592
     ramp_high: 0.0897
+  rich_template: >-
+    未来7天逐日气象情景：第1天{regime_1}（晴空指数{rad_1:.2f}、辐照波动{var_1:.2f}、爬坡{ramp_1:.2f}）；
+    第2天{regime_2}（晴空指数{rad_2:.2f}、辐照波动{var_2:.2f}、爬坡{ramp_2:.2f}）；
+    第3天{regime_3}（晴空指数{rad_3:.2f}、辐照波动{var_3:.2f}、爬坡{ramp_3:.2f}）；
+    第4天{regime_4}（晴空指数{rad_4:.2f}、辐照波动{var_4:.2f}、爬坡{ramp_4:.2f}）；
+    第5天{regime_5}（晴空指数{rad_5:.2f}、辐照波动{var_5:.2f}、爬坡{ramp_5:.2f}）；
+    第6天{regime_6}（晴空指数{rad_6:.2f}、辐照波动{var_6:.2f}、爬坡{ramp_6:.2f}）；
+    第7天{regime_7}（晴空指数{rad_7:.2f}、辐照波动{var_7:.2f}、爬坡{ramp_7:.2f}）。
+    全窗昼间平均晴空指数{rad_level:.2f}，昼间辐照波动系数{var_ratio:.2f}，昼间平均爬坡系数{ramp_ratio:.2f}。
+    任务：结合逐日气象情景、昼间统计与场站背景，预测该场站未来7天（168小时、15分钟分辨率）的出力水平和变化趋势。
   max_text_tokens: 128
 
 model:
@@ -129,6 +139,7 @@ model:
   cache_npz_path: >-
     projects/llm_short_term_pv/reports/cache/qwen35_2b_prompt_cache.npz
   cache_random_init: false
+  cache_norm: 'none'
   random_init_backbone: false
   allow_toy_backbone: false
   toy_vocab_size: 512

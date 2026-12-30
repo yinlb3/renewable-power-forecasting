@@ -4,9 +4,9 @@
 - **阅读层级**：本地全文 PDF + 官方源码快照核对；本篇为**光伏/工程基线适配视角**独立笔记，与 LLM 提示源码视角笔记分开记。
 - **共享唯一资产（不复制）**：
   - PDF 原地引用：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\papers\id76_jin.pdf`。
-  - 全文文本单份缓存：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\id76_jin.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\id76_jin.zh_llm.txt`。
-  - 官方源码本地快照：`D:\Project\renewable-power-forecasting-main\cache\ref_code\time_llm`（Apache-2.0，commit `b13e881f...`）。
+  - 全文文本单份缓存：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\id76_jin.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\id76_jin.zh_llm.txt`。
+  - 官方源码本地快照：`D:\Project\renewable-power-forecasting\cache\ref_code\time_llm`（Apache-2.0，commit `b13e881f...`）。
 
 ## 1. 原文基线池与评测管线（PDF p.6, p.14）
 

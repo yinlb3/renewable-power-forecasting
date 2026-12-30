@@ -3,10 +3,10 @@
 - **文献**：Ethayarajh K. *How Contextual are Contextualized Word Representations? Comparing the Geometry of BERT, ELMo, and GPT-2 Embeddings.* EMNLP-IJCNLP 2019，DOI `10.18653/v1/D19-1006`（ACL 页面 `https://aclanthology.org/D19-1006/`）。
 - **阅读层级**：官方 ar5iv HTML 缓存覆盖 **Sec.1–6 Conclusion 全部正文**（附录未截取）+ 本地官方代码快照。
 - **本地唯一资产**：
-  - 源 HTML：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\src_ethayarajh2019.html`。
-  - 清洗文本单份缓存：`D:\Project\renewable-power-forecasting-main\projects\llm_short_term_pv\literature\text\ethayarajh2019.txt`。
-  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting-main\cache\paper_digests\ethayarajh2019.zh_llm.txt`。
-  - 官方代码本地单份克隆：`D:\Project\renewable-power-forecasting-main\cache\ref_code\contextual_ethayarajh`（commit `c10c992a20d09660bcbac1e84466a3004374317c`，仓库**无 LICENSE 文件**，仅本地阅读参考，不复制源码进项目）。
+  - 源 HTML：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\src_ethayarajh2019.html`。
+  - 清洗文本单份缓存：`D:\Project\renewable-power-forecasting\projects\llm_short_term_pv\literature\text\ethayarajh2019.txt`。
+  - 证据切片单份缓存：`D:\Project\renewable-power-forecasting\cache\paper_digests\ethayarajh2019.zh_llm.txt`。
+  - 官方代码本地单份克隆：`D:\Project\renewable-power-forecasting\cache\ref_code\contextual_ethayarajh`（commit `c10c992a20d09660bcbac1e84466a3004374317c`，仓库**无 LICENSE 文件**，仅本地阅读参考，不复制源码进项目）。
 
 ## 1. 各向异性是常态，且越高层往往越强（Sec.4, Fig.1–3）
 
