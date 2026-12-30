@@ -15,9 +15,9 @@ apply.
   The current mainline is short-term/day-ahead; ultra-short-term will be an
   independent subproject and protocol later. Wind and PV share the
   repository but never share protocols or result tables. LLM-based short-term
-  PV power forecasting lives in `projects/llm_short_term_pv/` (experiment-prep
-  code prepared and verified on local/synthetic tests; formal LLM experiments
-  not yet launched).
+  PV power forecasting lives in `projects/llm_short_term_pv/` (Qwen3.5-2B
+  BF16 formal 5-seed experiments completed on RTX 4080 SUPER 16GB; plan in
+  `research_plan_cn.md`, results in `results_cn.md`).
 - **PVOD v5 is the temporary dataset for the current stage, not the
   permanent scope of the repository.** Later cases may use other public
   datasets (PVDAQ, SOLETE, DKASC, ...); observational-only data need
@@ -118,7 +118,7 @@ apply.
   - Target-scaling ablation (`mat_minmax.py`, under
     `projects/pv_pvod_day_ahead/reports/matnet_minmax_target_business_day_ahead/`):
     **14.27% (95% CI 13.78-14.77)**, 0 collapsed folds, `station09` 7.10%,
-    run on 2026-12-25 (3070 Ti Laptop) with pre-cutoff power min-max target
+    run on 2026-12-25 with pre-cutoff power min-max target
     scaling and unchanged all-slot MSE. Exploratory target-scaling variant only
     (not primary; paired CI vs 14.98% not computed locally). Section 4.6.2.
   - Post-processing improvement attempts (MOS residual correction,
@@ -144,7 +144,7 @@ apply.
 - Tech stack: Python `>=3.13,<3.14`; `requirements.txt`; never
   install/change packages or environments. Compute updated per user
   instruction on 2026-12-23: full CPU parallelism (`n_jobs=-1`) and GPU
-  training (NVIDIA RTX 3070 Ti 8 GB, torch CUDA available) are allowed for
+  training (NVIDIA RTX 4080 SUPER 16 GB, torch CUDA available) are allowed for
   deep learning; do not shrink epochs/training budget for weak CPU.
   `projects/pv_pvod_day_ahead/local_src/vendor/` holds local patched
   pvlib/pysolar/pytz for the author case only (Git-ignored, never redistributed).
@@ -189,14 +189,13 @@ apply.
     `cross_unet_review_pack/` (publisher review dossier plus local helper
     scripts in its `scripts/` subdir; never commit any of these).
 - `projects/llm_short_term_pv/`: self-contained subproject folder for
-  LLM-based short-term PV power forecasting (Qwen3.5 LLM+NWP routes A/B/C on
-  PVOD v5 aligned business NWP windows, 7d inference horizon capability; LLM
-  model size configurable via `model.model_name_or_path`, current target
-  model Qwen3.5-4B; 2B and 0.8B selectable via config). Holds
-  `README.md`, `research_plan_cn.md` (single Chinese blueprint), `config.yaml`,
-  `run_exp.py`, `extract_feat.py`, `run_demo.py` and `src/`; experiment-preparation
-  code and synthetic/local-slice tests verified, formal LLM experiments not
-  launched. `.xlsx` workbook and PDFs remain local-only (Git-ignored).
+  LLM-based short-term PV power forecasting (Qwen3.5-2B BF16 LLM+NWP routes
+  A/B/C on PVOD v5 aligned business NWP windows, 7d inference horizon; model
+  selected via `model.model_name_or_path`). Holds `README.md`,
+  `research_plan_cn.md` (single plan document), `results_cn.md` (single
+  results document), `config.yaml`, `run_exp.py`, `extract_feat.py`,
+  `run_demo.py` and `src/`; all five frozen seeds completed on 2026-12-30.
+  `.xlsx` workbook and PDFs remain local-only (Git-ignored).
 - Third-party dataset compliance: DKASC custom export form has reCAPTCHA and
   a 5,000-cell redistribution cap; SOLETE Figshare returned HTTP 403 to
   scripts (user browser download needed). Never bypass captcha/403 or commit

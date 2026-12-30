@@ -105,7 +105,7 @@ class RunTimeEstimator:
                         'timing; early stopping and data loading may '
                         'shorten real runs.',
             },
-            'per_model': per_arm,
+            'per_model': per_variant,
             'per_experiment_seconds': exp_totals,
             'total_seconds': round(sum(exp_totals.values()), 1),
         }

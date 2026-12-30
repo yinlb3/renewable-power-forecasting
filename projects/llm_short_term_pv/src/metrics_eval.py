@@ -78,7 +78,7 @@ def compute_overall(merged: pd.DataFrame, models: list[str],
     overall = pd.DataFrame(
         rows,
     ).sort_values('nrmse_cap_pct').reset_index(drop=True)
-    bases = [m for m in present if m != primary][:1]
+    bases = [primary] if primary in present else present[:1]
     if not bases:
         bases = present[:1]
     n_boot = int(cfg['metrics']['n_boot'])

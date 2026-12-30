@@ -1,0 +1,169 @@
+# 基于 LLM 情景条件的短期光伏功率预测：结果、评分与结论（唯一结果文档）
+
+> 本文件是本项目**唯一的结果文档**（2026-12-30 汇总，覆盖全部 5 个 seed）。
+> 实验设计与冻结配置见 [research_plan_cn.md](research_plan_cn.md)；原始数据在 `reports/` 下。
+> 历史报告与分轮复核记录已合并进本文件并从工作区移入回收站（Git 历史保留）。
+
+> 本机环境：NVIDIA GeForce RTX 4080 SUPER 16GB（驱动 621.47，CUDA 13.4），Intel Core i7-14700KF（20 核/28 线程），32GB RAM，Windows；`ml` 环境 Python 3.13.18 / torch 2.15.0+cu134 / transformers 5.27.1 / bitsandbytes 0.51.0 / flash-linear-attention 0.6.2。
+
+## 1. 运行有效性与 5 个 seed 流程一致性核查
+
+- 全部 5 个 seed（`20261222`、`261230`、`27`、`823`、`9102`）均完整完成 exp1–exp4，无失败 seed。
+- 流程差异说明：首 seed `20261222` 分实验独立运行（exp1/2/3/4 各自 run 目录），最终结果经 `ArtifactReuse` 重算指标并复制 preds/meta 到 `reports/runs/final_s20261222_exp{1,2,3,4}/`；其余 4 个 seed 在同一 run 目录内顺序执行 exp1→exp4（`reports/runs/formal_s<seed>/`）。两者使用同一冻结 `config.yaml`、同一 `config.local.yaml`、同一 2B 权重、同一路线 A 缓存、同一学习率规则（cache/frozen 5e-4、LoRA 2e-4）、同一 seed 传参方式；模型/数据/指标代码一致。
+- 自动审计（`reports/runs/seed_consistency_audit.csv`，5 seed × 17 模型 = 85 行）：
+
+| 检查项 | 结果 |
+|---|---|
+| 每模型测试预测行数 / 唯一 `(station,day,slot)` 键 | 全部 29,090 / 29,090 |
+| 预测值有限性 | 全部通过 |
+| 由 preds 独立复算 nRMSE 与 `metrics_overall.csv` 差异 | 最大绝对差 0.0（全部一致） |
+| 训练/测试样本数 | 全部 1,908 / 84（一致） |
+| 各模型参数量跨 seed | 每个模型唯一值（一致） |
+| 是否复用其他 seed 预测 | 全部 `reused=false` |
+| exp4 输出 | 每 seed 均有 `exp4_by_lead_day.csv` 与 `exp4_by_cs_stratum.csv` |
+| 失败/缺失 | 无 |
+
+结论：后续 4 个 seed 与首 seed 流程口径一致、产物齐全、指标可独立复算，结果有效。
+
+## 2. 评分口径与模型评分
+
+评分定义（均基于 5 seed，见 `reports/runs/all_seeds_scores.csv`）：
+- `accuracy_score = 100 × 实验内最小 mean_nrmse / 本模型 mean_nrmse`（实验内最优=100，越高越准）；
+- `stability_score = 100 × (1 − std_nrmse / mean_nrmse)`（越高越稳定）；
+- `efficiency_score = 100 × 实验内最小 mean_train_seconds / 本模型 mean_train_seconds`（越高越快）；
+- `mean_rank` 为每个 seed 内按 nRMSE 升序排名的均值。
+
+| 实验 | 模型 | nRMSE 均值±std (%) | MAE (MW) | R² | 平均排名 | 精度分 | 稳定分 | 效率分 | 训练均值 (s) | 峰值显存 (GB) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `ours_nwp` | **13.42±0.78** | 1.71 | 0.80 | 1.4 | 100.0 | 94.2 | 40.6 | 37.5 | 0.06 |
+| 1 | `ours_hist` | 13.99±0.34 | 1.78 | 0.78 | 1.6 | 95.9 | 97.6 | 64.4 | 23.6 | 0.06 |
+| 1 | `time_llm` | 15.75±0.80 | 2.07 | 0.72 | 3.8 | 85.2 | 94.9 | 100.0 | 15.2 | 0.04 |
+| 1 | `patchtst` | 15.87±0.81 | 2.11 | 0.72 | 3.6 | 84.5 | 94.9 | 73.2 | 20.8 | 0.04 |
+| 1 | `cross_var` | 16.76±0.44 | 2.24 | 0.69 | 4.6 | 80.0 | 97.4 | 78.6 | 19.4 | 0.03 |
+| 2 | `ablation_concat_fusion` | **12.59±0.34** | 1.58 | 0.82 | 1.0 | 100.0 | 97.3 | 86.1 | 24.9 | 0.07 |
+| 2 | `ablation_static_prompt` | 13.41±0.74 | 1.70 | 0.80 | 2.4 | 93.8 | 94.5 | 57.1 | 37.6 | 0.06 |
+| 2 | `ours_full` | 13.41±0.77 | 1.71 | 0.80 | 3.0 | 93.9 | 94.3 | 56.6 | 37.9 | 0.06 |
+| 2 | `ablation_shuffled_prompt` | 13.99±0.54 | 1.81 | 0.78 | 5.2 | 89.9 | 96.1 | 94.6 | 22.7 | 0.06 |
+| 2 | `ablation_no_llm` | 14.04±0.21 | 1.80 | 0.78 | 4.6 | 89.7 | 98.5 | 93.8 | 22.9 | 0.11 |
+| 2 | `ablation_no_site` | 14.20±0.28 | 1.83 | 0.77 | 4.8 | 88.6 | 98.1 | 100.0 | 21.5 | 0.06 |
+| 3 | `route_hf_lora` | **12.29±0.09** | 1.55 | 0.83 | 1.4 | 100.0 | 99.3 | 3.6 | 427.8 | 11.32 |
+| 3 | `random_backbone_b` | 12.32±0.08 | 1.55 | 0.83 | 1.8 | 99.7 | 99.4 | 4.0 | 385.7 | 11.30 |
+| 3 | `random_backbone_c` | 12.42±0.08 | 1.58 | 0.82 | 2.8 | 98.9 | 99.4 | 3.5 | 434.4 | 11.32 |
+| 3 | `random_features_a` | 12.67±0.15 | 1.60 | 0.82 | 4.6 | 97.0 | 98.8 | 100.0 | 15.3 | 0.06 |
+| 3 | `route_hf_frozen` | 12.76±0.21 | 1.61 | 0.82 | 4.8 | 96.3 | 98.4 | 1.9 | 805.9 | 11.30 |
+| 3 | `route_cache` | 13.42±0.77 | 1.71 | 0.80 | 5.6 | 91.6 | 94.3 | 42.5 | 35.9 | 0.06 |
+
+配对差汇总见 `reports/runs/all_seeds_contrasts.csv`；主指标逐 seed 见 `all_seeds_metrics_overall.csv`，耗时/显存见 `all_seeds_timing.csv`。
+
+## 3. 实验结果
+
+### 3.1 实验 1：深度基线对比（5 seed 均值±std）
+
+| 模型 | nRMSE_cap (%) | 相对 `ours_nwp` 配对差 (pp) | 显著 seed 数 |
+|---|---:|---:|---:|
+| `ours_nwp` | **13.42±0.78** | — | — |
+| `ours_hist`（扩展输入，单列） | 13.99±0.34 | +0.57±1.07 | 4/5 |
+| `time_llm` | 15.75±0.80 | +2.34±1.24 | 5/5 |
+| `patchtst` | 15.87±0.81 | +2.46±1.07 | 5/5 |
+| `cross_var` | 16.76±0.44 | +3.35±0.89 | 5/5 |
+
+`ours_nwp` 在 5/5 seed 上均显著优于全部深度基线；`ours_hist` 仅 2/5 seed 相对 `ours_nwp` 更优，作为不同输入设置单列。
+
+### 3.2 实验 2：消融与 LLM 贡献（5 seed 均值±std）
+
+| 变体 | nRMSE_cap (%) | 相对 `ours_full` 差 (pp) | 显著 seed 数（方向） |
+|---|---:|---:|---|
+| `ablation_concat_fusion` | 12.59±0.34 | −0.82±0.66 | 4/5 显著（5/5 更优） |
+| `ablation_static_prompt` | 13.41±0.74 | +0.01±0.06 | 0/5 |
+| `ours_full` | 13.41±0.77 | — | — |
+| `ablation_shuffled_prompt` | 13.99±0.54 | +0.59±0.57 | 4/5 显著（均更差） |
+| `ablation_no_llm` | 14.04±0.21 | +0.63±0.64 | 5/5 显著（4/5 更差，1/5 略优） |
+| `ablation_no_site` | 14.20±0.28 | +0.80±0.78 | 3/5 显著（均更差） |
+
+### 3.3 实验 3：路线 A/B/C 精度—效率权衡（5 seed 均值±std）
+
+| 变体 | nRMSE_cap (%) | 相对 `route_cache` 差 (pp) | 显著 seed 数 | 训练均值 (s) | 峰值显存 (GB) |
+|---|---:|---:|---:|---:|---:|
+| `route_hf_lora` | **12.29±0.09** | −1.13±0.72 | 4/5 | 427.8 | 11.32 |
+| `random_backbone_b` | 12.32±0.08 | −1.10±0.78 | 4/5 | 385.7 | 11.30 |
+| `random_backbone_c` | 12.42±0.08 | −1.00±0.71 | 4/5 | 434.4 | 11.32 |
+| `random_features_a` | 12.67±0.15 | −0.76±0.81 | 5/5（4/5 更优、1/5 更差） | 15.3 | 0.06 |
+| `route_hf_frozen` | 12.76±0.21 | −0.67±0.77 | 3/5 | 805.9 | 11.30 |
+| `route_cache` | 13.42±0.77 | — | — | 35.9 | 0.06 |
+
+- 路线 C（LoRA）精度最高且跨 seed 最稳定（std 0.09）；路线 B（frozen）比 C 慢约 1.9 倍且精度更差。
+- 随机主干对照 `random_backbone_b/c` 与预训练主干（frozen/LoRA）基本持平，B 路线甚至随机初始化均值略优；C 路线 LoRA 相对 `random_backbone_c` 仅稳定小优约 0.06–0.27 pp。
+- 随机特征对照 `random_features_a` 均值优于 `route_cache`（4/5 seed 更优），首 seed“预训练提示嵌入更优”的结论跨 seed 不稳定/方向反转。
+
+### 3.4 实验 4：NWP 条件分层（5 seed 均值 nRMSE_cap %）
+
+| lead_day | `ours_nwp` | PatchTST | CrossVar | Time-LLM | `ours_hist` |
+|---|---:|---:|---:|---:|---:|
+| 1 | 14.83 | 17.47 | 18.43 | 17.78 | 15.37 |
+| 2 | 14.22 | 17.19 | 17.99 | 16.99 | 15.12 |
+| 3 | 11.60 | 13.86 | 15.45 | 13.57 | 12.36 |
+| 4 | 12.51 | 14.57 | 16.26 | 14.60 | 12.90 |
+| 5 | 13.24 | 15.74 | 16.45 | 15.17 | 13.74 |
+| 6 | 14.11 | 16.07 | 16.65 | 16.51 | 14.82 |
+| 7 | 13.04 | 15.73 | 15.56 | 14.84 | 13.19 |
+
+| 晴空指数层 | `ours_nwp` | PatchTST | CrossVar | Time-LLM | `ours_hist` |
+|---|---:|---:|---:|---:|---:|
+| (−0.001, 0.286] | 14.33 | 16.60 | 17.71 | 16.79 | 14.58 |
+| (0.286, 0.574] | 13.19 | 14.87 | 15.52 | 14.63 | 13.64 |
+| (0.574, 0.686] | 11.30 | 13.43 | 14.57 | 13.60 | 11.99 |
+| (0.686, 1.5] | 15.30 | 19.02 | 19.72 | 18.47 | 16.16 |
+
+`ours_nwp` 在全部 lead_day 与全部晴空指数层均值均最低，分层结论与总体一致。
+
+## 4. 结论与科研创新性排序
+
+创新性评分口径（1–5，越高越好）：`综合分 = 0.4×创新性 + 0.3×证据强度 + 0.2×效应量 + 0.1×完整性`；证据强度基于 5 seed 显著性与对照完整性，效应量为相对主对比的 nRMSE 变化（pp）。
+
+| 排序 | 结论/发现 | 创新性 | 证据强度 | 效应量 | 完整性 | 综合分 |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | **LLM+NWP 情景条件预测框架在 5 个 seed 上稳定显著优于深度基线**：`ours_nwp` 13.42% vs PatchTST 15.87%/CrossVar 16.76%/Time-LLM 15.75%，5/5 seed 配对 CI 均不含 0，增益 2.34–3.35 pp；且全 lead_day/晴空指数层领先 | 4.5 | 5 | 4 | 5 | **4.60** |
+| 2 | **负向警示：B/C 路线的预训练 LLM 主干不是增益主因**：随机初始化主干 `random_backbone_b/c`（12.32/12.42%）与预训练 frozen/LoRA（12.76/12.29%）持平或更优，LoRA 相对随机主干仅稳定小优 0.06–0.27 pp；高代价（11.3 GB、386–806 s）难由预训练知识解释 | 4.5 | 5 | 3 | 5 | **4.40** |
+| 3 | **负向/审慎：路线 A 离线预训练提示嵌入的收益跨 seed 不稳定**：`random_features_a` 相对 `route_cache` 均值 −0.76 pp，4/5 seed 随机特征更优，首 seed 方向反转；路线 A 的 2048 维 LLM 嵌入不能作为稳定增益来源 | 4.0 | 4 | 3.5 | 4 | **3.90** |
+| 4 | **机制消融：LLM 条件支路与提示语义匹配有贡献，但动态情景模板本身无增益**：`no_llm` +0.63 pp（5/5 显著，4/5 更差）、`shuffled_prompt` +0.59 pp（4/5 显著）、`static_prompt` 与完整模型几乎相同（+0.01 pp，0/5 显著） | 3.5 | 4.5 | 3 | 5 | **3.85** |
+| 5 | **设计因素：站点特征是重要输入，concat 融合略优于 FiLM**：`no_site` +0.80 pp（3/5 显著，均更差）；`concat_fusion` −0.82 pp（4/5 显著，5/5 均值更优） | 2.5 | 4 | 3 | 4 | **3.20** |
+| 6 | **分层稳健性证据**：`ours_nwp` 在 7 个 lead_day 与 4 个晴空指数层均保持最低 nRMSE | 2.0 | 4 | 4 | 4 | **3.20** |
+
+**总体结论**：
+1. 主模型 `ours_nwp` 相对深度基线有稳定、可复现的精度优势（5 seed 全显著），是本项目最可靠的正面结果。
+2. 但增益来源需要审慎解释：站点特征与 LLM 条件支路的“存在/语义匹配”有贡献；**预训练 LLM 权重本身在 B/C 中未显示必要优势，路线 A 的预训练嵌入相对随机特征也不稳定**。论文表述应避免把增益直接归因于“预训练语言知识”。
+3. 路线选择上，若追求精度可用 LoRA（12.29%）但代价高（约 11.3 GB 显存、~428 s/次）；若追求效率可用 cache 类（~15–36 s、0.06 GB），但 `route_cache` 方差较大且不如随机特征稳定；B（frozen）在精度和效率上均不占优。
+4. 动态情景模板相对固定提示无显著增益；融合方式上 concat 略优于 FiLM；这些属于设计选择而非核心科学发现。
+
+## 5. 不具备科研创新性的工程/实现发现（工程技巧与工程记录）
+
+- **2B BF16 在 16GB 卡上可完成 A/B/C 全流程**：文本主干 3.51 GiB；Trainer 全量 state_dict 复制下 HF 变体实测峰值 11.3 GB（余量约 3 GB）；单 seed exp3 约 30–45 min，4 个额外 seed 串行 2 h 51 min；路线 A 提特征 51.4 s（1,454 条，dim=2048）。属于工程可行性验证。
+- **LR 定标与调度技巧**：LR range test 得 cache ema 最小 lr≈1.97e-3、frozen≈9.1e-3，保守取 5e-4；LoRA 按 QLoRA 配方 2e-4；AdamW 常量调度 + 3% 线性 warmup、weight_decay=0。属于训练配方工程。
+- **提示 token 截断**：实测提示最大 129 token，超过 `max_text_tokens=128` 被统一截断 1 token；所有路线/变体口径一致，未改冻结配置，作为已知限制记录。
+- **代码与流程修复（R1/R2）**：`estimator.py` 术语重构残留 `per_arm` NameError；`metrics_eval.py` 配对 bootstrap 基线未取主模型导致 contrasts 对比对象错误；`run_demo.py` 在真实缓存存在时 demo 误用真实缓存；`ArtifactReuse` 复用与最终目录 preds/meta 归档；5 seed 一致性自动审计（85 行、独立复算差 0.0）。属于工程正确性修复，不构成科研创新。
+- **消融清理与参数匹配**：删除无实现的 `no_profile`；`no_site` 同时关闭提示站点背景；`no_llm` 与 2B 缓存分支参数量匹配（差 10 参数，比例 1.0000）；CrossVar 移除 0.1 隐式残差混合。属于实验控制/工程清理。
+- **统计口径选择**：保留日块 bootstrap 95% CI 与配对差，按决定关闭 DM（`dm_enabled=false`）；未接入现代基线（Chronos-2/UniCA/PARA-PV 等）。属于协议约定与范围限制。
+
+## 6. 局限与未决
+
+1. 仅 PVOD v5 单数据集、单切分（按站时间 70/10/20 + 1 天 embargo），外部效度有限；未做跨数据集验证。
+2. 仅使用 Qwen3.5-2B BF16；更大模型/量化方案未纳入本轮。
+3. 提示 token 129→128 截断 1 token；动态情景提示无显著增益；B/C 预训练主干贡献不显著，结论需在论文中如实呈现负向结果。
+4. 测试集 560 站点-日、29,090 白天点，bootstrap CI 较宽；按决定未输出 DM 检验。
+5. 未接入现代时序基础模型基线（因无公开可执行代码/权重），仅保留深度基线对比。
+
+## 7. 产物与复算路径
+
+- 5 seed 指标/评分/配对差/分层汇总：
+  - `projects/llm_short_term_pv/reports/runs/all_seeds_metrics_overall.csv`
+  - `projects/llm_short_term_pv/reports/runs/all_seeds_scores.csv`
+  - `projects/llm_short_term_pv/reports/runs/all_seeds_contrasts.csv`
+  - `projects/llm_short_term_pv/reports/runs/all_seeds_timing.csv`
+  - `projects/llm_short_term_pv/reports/runs/all_seeds_exp4_strata.csv`
+  - `projects/llm_short_term_pv/reports/runs/seed_consistency_audit.csv`
+- 逐 seed 预测/元数据/指标：
+  - 首 seed：`reports/runs/final_s20261222_exp{1,2,3,4}/`
+  - 其余 seed：`reports/runs/formal_s{261230,27,823,9102}/`
+- 路线 A 缓存：`reports/cache/qwen35_2b_prompt_cache.npz`
+- LR range test：`reports/smoke/R1_lr_range_2b/`
+- 复算方式：读取任一 `*_preds.parquet`，按 `100*sqrt(mean(((y-yhat)/cap_mw)^2))` 直接计算即可与 `metrics_overall.csv` 对齐（已验证 0.0 误差）。

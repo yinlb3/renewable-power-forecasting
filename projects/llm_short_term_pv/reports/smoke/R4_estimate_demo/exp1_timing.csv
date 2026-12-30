@@ -1,3 +1,0 @@
-seed,model,train_seconds,predict_seconds,peak_vram_gb,best_epoch,epochs_ran,n_train_samples,n_test_samples,reused,trainable_params,total_params
-20261222,patchtst,2.794488099985756,0.001555299968458712,0.0,1,1,28,4,False,56096,56096
-20261222,ours_nwp,0.09078410000074655,0.002896200050599873,0.0,1,1,28,4,False,9089,9089

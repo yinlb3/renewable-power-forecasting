@@ -114,7 +114,7 @@ model:
   context_patch_len: 24
   context_patch_stride: 24
   gate_init: 0.0
-  model_name_or_path: 'D:/models/Qwen3.5-0.8B'
+  model_name_or_path: 'D:/models/Qwen3.5-2B'
   quant_bits: 16
   gradient_checkpointing: true
   soft_prompt_tokens: 8
@@ -126,7 +126,8 @@ model:
     - 'k_proj'
     - 'v_proj'
     - 'in_proj_qkv'
-  cache_npz_path: ''
+  cache_npz_path: >-
+    projects/llm_short_term_pv/reports/cache/qwen35_2b_prompt_cache.npz
   cache_random_init: false
   random_init_backbone: false
   allow_toy_backbone: false
@@ -200,7 +201,7 @@ estimates:
 
 extract:
   backend: 'hf_local'
-  hf_model_path: 'D:/models/Qwen3.5-0.8B'
+  hf_model_path: 'D:/models/Qwen3.5-2B'
   hf_device: 'cuda'
   hf_dtype: 'auto'
   hf_pooling: 'mean'

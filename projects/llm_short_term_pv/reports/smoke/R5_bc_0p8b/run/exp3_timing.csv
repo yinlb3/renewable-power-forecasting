@@ -1,3 +1,0 @@
-seed,model,train_seconds,predict_seconds,peak_vram_gb,best_epoch,epochs_ran,n_train_samples,n_test_samples,reused,trainable_params,total_params
-20261222,route_hf_frozen,37.423640299995895,10.888952300010715,3.402210816,1,1,203,9,False,218945,752611969
-20261222,route_hf_lora,13.543703599949367,0.20359569997526705,3.442095616,1,1,203,9,False,1644353,754037377

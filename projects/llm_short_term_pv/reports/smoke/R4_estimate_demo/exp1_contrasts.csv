@@ -1,2 +1,0 @@
-contrast,diff_pp,ci_low_pp,ci_high_pp,prob_better,rel_change_pct,rel_ci_low_pct,rel_ci_high_pct,seed
-ours_nwp minus patchtst,-24.992315984982906,-25.954122079909833,-23.95085271491699,1.0,-71.19171758621724,-83.13310870637633,-62.426939823494415,20261222

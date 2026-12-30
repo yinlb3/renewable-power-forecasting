@@ -1,0 +1,10 @@
+{
+  "summary": {
+    "exp4": {
+      "files": [
+        "exp4_by_lead_day.csv",
+        "exp4_by_cs_stratum.csv"
+      ]
+    }
+  }
+}

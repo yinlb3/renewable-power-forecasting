@@ -1,167 +1,70 @@
 # LLM-Based Short-Term PV Power Forecasting
 
-Experiment-ready codebase for Qwen3.5 LLM-based (LLM+NWP paradigm; model
-size configurable via `model.model_name_or_path`, current target model
-`Qwen3.5-4B`; 2B and 0.8B selectable via config) short-term PV power
-forecasting on PVOD v5 (with 7-day per-run inference capability and
-train-window strategy switches). Non-deep-learning models are excluded from
-comparisons.
+Qwen3.5 LLM+NWP 情景条件短期光伏功率预测子项目（PVOD v5，7 天 168 h 多步、10 站联合建模，路线 A/B/C 与随机对照）。仅使用深度模型基线，非深度模型不参与对比。
 
-## Experiment definitions
+## 文档入口（每个主题只保留一份）
 
-- **Experiment 1: Deep-Baseline Comparison** against deep forecasting baselines.
-- **Experiment 2: Ablation and LLM-Contribution Analysis** on model components
-  (including `shuffled_prompt` and parameter-matched `no_llm`).
-- **Experiment 3: Route A/B/C Accuracy-Efficiency Trade-off**, including
-  random-feature (`random_features_a`) and random-initialization backbone
-  controls.
-- **Experiment 4: NWP-Condition Stratified Evaluation** (zero extra training).
+- **实验计划（唯一）**：[research_plan_cn.md](research_plan_cn.md) — 研究问题、冻结超参、数据口径、实验分组、执行/验收流程与时间线。
+- **结果与结论（唯一）**：[results_cn.md](results_cn.md) — 5 seed 有效性审计、评分、实验结果、分析结论与科研创新性排序、工程/trick 发现、局限、产物路径。
+- **文献索引与阅读笔记**：[literature/阅读笔记索引与下载清单_cn.md](literature/阅读笔记索引与下载清单_cn.md)
+- **配置**：[config.yaml](config.yaml) 为冻结配置；`config.local.yaml`（gitignored）仅覆盖本机路径/seed/学习率。
 
-## Authoritative plan and contents
+> **文档整理说明**：原分轮复核记录（`reports/reviews/*`）、运行时估算（`reports/estimates/*`）、单 seed/汇总分报告（`reports/formal_run_2b_*.md`）、旧计划表与审稿笔记，以及非本机 smoke 产物和首 seed 重复训练目录已移入回收站。原因是这些文档包含已被 5 seed 结果覆盖的过时结论或非本机内容，且同一主题存在多份副本；现工作区只保留唯一的计划文档 `research_plan_cn.md` 与唯一的结果文档 `results_cn.md`，原始数据保留在 `reports/runs/`、`reports/cache/`、`reports/smoke/R1_lr_range_2b/`，旧内容可在 Git 历史或回收站中追溯。
 
-- **Single authoritative Chinese blueprint and literature basis**:
-  [research_plan_cn.md](research_plan_cn.md)
-- **Literature index and reading notes (Chinese)**:
-  [literature/阅读笔记索引与下载清单_cn.md](literature/阅读笔记索引与下载清单_cn.md)
-- **Canonical explicit configuration**: [config.yaml](config.yaml)
-  - Two-cutpoint chronological split: `split.pos1` / `split.pos2` (default 0.7 / 0.8).
-  - Chinese prompt templates (100% config-driven): `prompt.static_text`,
-    `prompt.dynamic_template`, `prompt.regime_phrases`, `prompt.site_context_template`.
-  - Open pluggable design: `model.num_encoder_type` (`patch_attn`,
-    `cross_var_attn`, `gdn_ssm`) and `model.llm_mode` (`cache` = route A,
-    offline feature caching; `hf_frozen` = route B, frozen-backbone
-    adaptation; `hf_lora` = route C, LoRA fine-tuning; `none` = NoLLM
-    ablation).
-- **Scripts at project root**:
-  - [run_exp.py](run_exp.py): unified experiment CLI (`--list`, `--check-plan`,
-    `--demo`, `--exp`, `--run-dir` with refuse-overwrite protection).
-  - [extract_feat.py](extract_feat.py): pure-stdlib offline LLM prompt feature
-    extractor for route A (`--from-pvod`, `--limit`, `--resume-from` into a new
-    `--out`, `--mock` for offline tests; stops immediately on 401/403/404/429).
-  - [run_demo.py](run_demo.py): local verification suite (10 test groups:
-    style/AST lint, config validation, `core` backward-compatibility and fused
-    metrics, prompts/sites, real PVOD slice windows and metrics, LoRA and
-    zero-init gate gradients, extractor CLI + cache lookup, external per-run
-    NWP branch, all-experiment runner demo, optional tiny real Qwen3.5 test).
-    Use `--lint-only` to run static checks without creating any files.
-  - [fetch_model.py](fetch_model.py): Hugging Face weight/config downloader
-    using native `curl.exe` (`--progress-bar -L -C -` live bar, `.part` resume,
-    stall-speed abort) plus stdlib metadata and hash checks. Uses official
-    `https://huggingface.co` by default; `--endpoint` accepts preset names
-    (`hf`, `hf-mirror`, `modelscope`) or URLs and selects protocol per host.
-    Downloads `.safetensors` and config/tokenizer files only by default (no
-    GGUF); `--gguf-only` downloads only `.gguf`, while `--include-gguf`,
-    `--pattern` and `--exclude` filter weights. Pre-download HTTP HEAD checks
-    skip verified-complete files, resume partial `.part` files and rename
-    full-size `.part` after hash check; failed checks leave existing files
-    untouched (never overwrites or deletes). Stops immediately on HTTP
-    401/403/429; `--preset-qwen35-4b` uses a fixed 11-file list with no API
-    listing call.
-  - [gguf_meta.py](gguf_meta.py): read-only GGUF header inspector (reads only
-    the first 32 MiB header block to check layers, KV heads and context length).
-  - Reusable OOP modules in `src/` (`config`, `utils`, `site`, `datasets`,
-    `sampling`, `bundle`, `preprocess`, `prompting`, `encoders`, `lora`,
-    `backbones`, `models`, `baselines_nn`, `registry`, `trainer`,
-    `metrics_eval`, `experiments`, `runner`, `artifacts`, `estimator`,
-    `demo_data`). `artifacts.ArtifactReuse` validates and reuses persisted
-    per-run predictions; `estimator.RunTimeEstimator` extrapolates full-run
-    wall-clock from feasibility-test timing rows.
-  - Literature materials in `literature/`; local PDF/TXT/XLSX files stay
-    local-only and Git-ignored.
+## 本机硬件与软件环境（性能参数）
 
-## Current verification status (2026-12-30, coding rounds R1-R4)
+- GPU：NVIDIA GeForce RTX 4080 SUPER，显存 16,376 MiB（16 GB），驱动 621.47，CUDA UMD 13.5。
+- CPU / 内存：Intel Core i7-14700KF（20 核 / 28 线程），32 GB 内存（31.8 GiB 可见），Windows。
+- 软件：`ml` conda 环境，Python 3.13.18，torch 2.15.0+cu134（CUDA 13.4），transformers 5.27.1，bitsandbytes 0.51.0，accelerate 1.16.0，flash-linear-attention 0.6.2，triton-windows 3.9.0，numpy 2.5.5 / pandas 3.1.2 / pyarrow 26.0.1。
+- 模型与实测开销：Qwen3.5-2B BF16（文本主干 1.882B 参数 / 3.51 GiB）；HF 变体训练峰值显存 11.3 GB；单 seed exp3 约 30–45 min；路线 A 提特征（1,454 条）51.4 s；5 seed 总计约 3.5 h。
 
-- Static style/AST lint: 0 issues; `run_exp.py --check-plan` PASS;
-  `run_demo.py` 10/10 groups PASS; `run_exp.py --demo` all 4 experiments PASS.
-- Coding converged after 4 rounds (R1 initial coding, R2 review fixes,
-  R3-R4 consecutive clean rounds). Details per round in
-  `reports/reviews/round_0*.md`; Chinese summary in `coding_summary_cn.md`.
-- Real-weight feasibility tests on the 0.8B tier: route A extraction dim=1024
-  (1 prompt 26 s including load); route C LoRA step steady 0.6 s, peak
-  1.99 GB (first step 441.8 s due to Triton kernel compilation).
-- Formal full training has NOT been launched (waits for user approval).
-- Output layout (all under `reports/`, local and Git-ignored):
-  `runs/<run_id>/` experiment tables; `smoke/<round_id>/` feasibility-test artifacts;
-  `estimates/` runtime extrapolations; `reviews/round_XX.md` round notes;
-  `cache/` route A feature caches. Results are never overwritten.
+## 当前状态（2026-12-30，本机 RTX 4080 SUPER 16GB + Qwen3.5-2B BF16）
 
-## Usage
+- 全部 5 个冻结 seed（`20261222, 261230, 27, 823, 9102`）均完整完成 exp1–exp4；结果、评分与结论见 [results_cn.md](results_cn.md)。
+- 关键结果（5 seed 均值）：exp1 `ours_nwp` 13.42±0.78%，PatchTST 15.87±0.81%、CrossVar 16.76±0.44%、Time-LLM 15.75±0.80%；exp3 LoRA 12.29±0.09%、cache 13.42±0.77%、frozen 12.76±0.21%，随机主干对照 12.32–12.42%（B/C 预训练主干无显著优势；路线 A 预训练嵌入相对随机特征跨 seed 不稳定）。
+- 检查：`py_compile`、`run_demo.py` 10/10、`run_exp.py --check-plan`、`run_demo.py --lint-only`、`scripts/repo_check.py` 均通过。
 
-Static checks and offline demo (zero new packages required):
+## 目录与脚本
+
+- `run_exp.py`：统一实验 CLI（`--list`、`--check-plan`、`--demo`、`--exp`、`--run-dir`，拒绝覆盖已有目录）。
+- `extract_feat.py`：路线 A 离线提示特征提取（`--from-pvod`、`--limit`、`--resume-from`、`--mock`；`extract.backend=hf_local` 使用本地 HF safetensors，HTTP 接口保留兼容）。
+- `run_demo.py`：本地验证套件（10 组：lint、配置校验、core 兼容、提示/站点、PVOD 窗口、LoRA/门控梯度、提取器 CLI、外部 NWP 分支、全实验 runner demo、可选 tiny Qwen3.5 接口）；`--lint-only` 仅做静态检查。
+- `fetch_model.py`：基于 `curl.exe` 的 HF 权重下载器（`--endpoint hf|hf-mirror|modelscope`、断点续传、哈希校验、`--no-proxy`）；`gguf_meta.py`：只读 GGUF 头检查。
+- `src/`：`config`、`bundle`、`datasets`、`sampling`、`site`、`prompting`、`prompt_controls`、`encoders`、`lora`、`backbones`、`models`、`baselines_nn`、`registry`、`trainer`、`metrics_eval`、`experiments`、`runner`、`artifacts`、`estimator`、`param_match`、`demo_data`。
+
+## 用法
 
 ```bash
+# 静态检查与离线 demo
 python -X utf8 projects/llm_short_term_pv/run_demo.py --lint-only
 python -X utf8 projects/llm_short_term_pv/run_demo.py
 python -X utf8 projects/llm_short_term_pv/run_exp.py --check-plan
-python -X utf8 projects/llm_short_term_pv/run_exp.py --demo
-```
 
-Real tiny Qwen3.5 interface check after user installs `transformers` on `ml`:
-
-```bash
-# User runs installation manually (agent never installs packages):
-pip install "transformers>=5.0" accelerate
-python -X utf8 projects/llm_short_term_pv/run_demo.py --real-hf
-```
-
-Preparing Route A features with a local HF model (GGUF/llama.cpp HTTP
-interface is kept compatible but is not used on this machine):
-
-```bash
-# config.local.yaml: extract.backend=hf_local and extract.hf_model_path
+# 路线 A 提特征（本机已生成 reports/cache/qwen35_2b_prompt_cache.npz）
 python -X utf8 projects/llm_short_term_pv/extract_feat.py --from-pvod \
-    --limit 5 --out projects/llm_short_term_pv/reports/smoke/smoke5.npz
+    --out projects/llm_short_term_pv/reports/cache/qwen35_2b_prompt_cache.npz
+
+# 正式实验（需本地 config.local.yaml；--exp 1,2,3,4）
+python -X utf8 projects/llm_short_term_pv/run_exp.py --exp 1,4 \
+    --run-dir projects/llm_short_term_pv/reports/runs/<new_dir>
 ```
 
-Legacy llama.cpp server variant (still supported):
+## 输出布局（`reports/`，本地数据）
 
-```bash
-# Optional: feasibility check on 5 unique prompts first (new file):
-python -X utf8 projects/llm_short_term_pv/extract_feat.py --from-pvod \
-    --limit 5 --out temp/route_a_smoke5.npz
+- `runs/final_s20261222_exp{1,2,3,4}/`：首 seed 最终结果（preds/meta/metrics/CI/contrasts/timing/summary）。
+- `runs/formal_s{261230,27,823,9102}/`：其余 4 个 seed 完整结果（exp1–exp4 同一目录）。
+- `runs/all_seeds_*.csv`、`seed_consistency_audit.csv`：5 seed 汇总指标/评分/配对差/分层/一致性审计。
+- `cache/qwen35_2b_prompt_cache.npz`：路线 A 提示嵌入缓存（1,454×2048）。
+- `smoke/R1_lr_range_2b/`：LR range test 记录。
+- 运行目录只新建不覆盖；中断恢复时通过 `ArtifactReuse` 按 `tag+label+seed` 复用已完成变体。
 
-# Full prompt embedding extraction to a new cache file:
-python -X utf8 projects/llm_short_term_pv/extract_feat.py --from-pvod \
-    --out temp/qwen35_prompt_cache.npz
+## 环境说明
 
-# Point model.cache_npz_path in config.local.yaml to that cache file and run:
-# model.llm_mode='cache' for route A, 'hf_frozen' for route B, 'hf_lora' for C.
-python -X utf8 projects/llm_short_term_pv/run_exp.py --exp 1,4 --run-dir projects/llm_short_term_pv/reports/runs/exp1
-```
-
-Downloading HF safetensors weights for routes B/C on a user machine:
-
-```bash
-# Official endpoint by default; add --mirror hf-mirror for the mirror
-python -X utf8 projects/llm_short_term_pv/fetch_model.py --repo Qwen/Qwen3.5-4B \
-    --out-dir D:/models/Qwen3.5-4B --max-retries 10
-
-# Separate GGUF download (only .gguf, filtered by quantization tag):
-python -X utf8 projects/llm_short_term_pv/fetch_model.py --repo <gguf_repo> \
-    --mirror hf-mirror --gguf-only --pattern "*Q4_K_M*" \
-    --out-dir D:/models/qwen-gguf
-```
-
-## Environment notes
-
-- Local baseline (`ml`): Python 3.13, `torch` (GPU-enabled), `numpy`, `pandas`,
-  `pyarrow`, `PyYAML`, `scipy`, `tqdm` (already present; `core/progress_bar.py`
-  provides fine-grained progress bars).
-- Routes B/C with real HF weights require `transformers>=5.0` (user-installed)
-  and HF `.safetensors` weights (not `.gguf`). Route C uses native PyTorch LoRA
-  (`src/lora.py`); `peft` is never required. Optional `bitsandbytes` enables
-  int8/4-bit weight quantization (`model.quant_bits`); BF16 with gradient
-  checkpointing is the fallback. Route C never feeds predicted power back as
-  input (`strategy.autoregressive_power_feedback` is hard-locked to `false`).
-- Outputs are written only to new directories (never overwriting existing
-  run directories or cache files).
+- `ml` 环境：Python 3.13，torch 2.15.0+cu134，transformers 5.27.1，bitsandbytes 0.51.0，flash-linear-attention 0.6.2，triton-windows 3.9.0，numpy/pandas/pyarrow/PyYAML/scipy/tqdm。
+- 路线 B/C 使用 HF safetensors（非 GGUF）；路线 C 使用原生 PyTorch LoRA（`src/lora.py`，不依赖 peft）；路线 C 禁止将预测功率反馈为输入（`strategy.autoregressive_power_feedback` 固定 `false`）。
 
 ## License
 
-MIT (same as the `renewable-power-forecasting` repository).
+MIT（与 `renewable-power-forecasting` 仓库一致）。
 
-## Author
-
-- **Author**: yinlb (yinlb3@foxmail.com)
-
-Last Updated: 2026-12-29
+Last Updated: 2026-12-30
