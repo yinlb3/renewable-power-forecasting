@@ -1,0 +1,380 @@
+{
+  "updated": "2026-12-30",
+  "policy": {
+    "single_pdf_copy": "Reuse an existing local PDF in place by path; never copy/download a second copy into another subproject.",
+    "single_text_and_digest": "One extracted/cleaned .txt and at most one primary-profile digest slice per paper; both direction notes point to these same paths.",
+    "notes_separated_by_direction": "Cross-direction papers have separate notes under LLM and PVOD reading_notes; link between notes with repo-relative Markdown links.",
+    "local_paths_not_markdown_links": "Git-ignored PDF/txt/digest/fig/code paths are written in inline backticks, never Markdown link syntax, so repo_check in clean CI stays green.",
+    "code_licenses": "Repositories without an explicit LICENSE file are local-reading references only; do not copy their source files into this MIT repository."
+  },
+  "assets": [
+    {
+      "asset_id": "tan2024",
+      "title": "Are Language Models Actually Useful for Time Series Forecasting?",
+      "year": 2024,
+      "doi_or_venue": "NeurIPS 2024",
+      "read_scope": "full_pdf_local",
+      "pdf_path_local_single_copy": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\id78_tan.pdf",
+      "pdf_sha256": "3a989e2458cc98463bc84ee3aedd838f4363ce2b05d610166effe82c9f2c08e2",
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\id78_tan.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\id78_tan.zh_llm.txt",
+      "source_html_path": null,
+      "code_snapshot_path_local": null,
+      "code_repo_url": "https://github.com/BennyTMT/LLMsForTimeSeries",
+      "code_commit": null,
+      "code_license_spdx_or_status": null,
+      "license_files_at_root": [],
+      "pdf_manual_download_url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/6ed5bf446f59e2c6646d23058c86424b-Paper-Conference.pdf",
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/tan-2024-llm-ablation.md"
+      ],
+      "notes_pv_business_direction": [
+        "projects/pv_pvod_day_ahead/literature/reading_notes/tan-2024-llm-eval-controls.md"
+      ]
+    },
+    {
+      "asset_id": "jin2024",
+      "title": "Time-LLM: Time Series Forecasting by Reprogramming Large Language Models",
+      "year": 2024,
+      "doi_or_venue": "ICLR 2024",
+      "read_scope": "full_pdf_local",
+      "pdf_path_local_single_copy": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\id76_jin.pdf",
+      "pdf_sha256": "d71c4a83ffb545502cee07e0e5ab41578a9c8e06fb61b65a5740afbe42cda142",
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\id76_jin.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\id76_jin.zh_llm.txt",
+      "source_html_path": null,
+      "code_snapshot_path_local": "D:\\Project\\renewable-power-forecasting-main\\cache\\ref_code\\time_llm",
+      "code_repo_url": "https://github.com/KimMeen/Time-LLM",
+      "code_commit": "b13e881f86cd0475ce1b72c17110430663334955",
+      "code_license_spdx_or_status": null,
+      "license_files_at_root": [
+        "LICENSE"
+      ],
+      "pdf_manual_download_url": null,
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/jin-2024-time-llm-pap.md"
+      ],
+      "notes_pv_business_direction": [
+        "projects/pv_pvod_day_ahead/literature/reading_notes/jin-2024-pap-pv-adaptation.md"
+      ]
+    },
+    {
+      "asset_id": "zheng2025",
+      "title": "Understanding Why LLMs Can Be Ineffective in Time Series Analysis: The Impact of Modality Alignment",
+      "year": 2025,
+      "doi_or_venue": "arXiv preprint",
+      "read_scope": "full_pdf_local",
+      "pdf_path_local_single_copy": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\extra02_zheng_modality_alignment_arxiv.pdf",
+      "pdf_sha256": "8b2f19408e4d3db6d88bc249b69fbdd4d44e4fba346498c61c1731cef0311b5a",
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\extra02_zheng_modality_alignment_arxiv.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\extra02_zheng_modality_alignment_arxiv.zh_llm.txt",
+      "source_html_path": null,
+      "code_snapshot_path_local": null,
+      "code_repo_url": "https://github.com/IcurasLW/Official-Repository_Understanding_LLM_for_Time_Series_Analysis",
+      "code_commit": null,
+      "code_license_spdx_or_status": null,
+      "license_files_at_root": [],
+      "pdf_manual_download_url": null,
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/zheng-2025-modality-alignment.md"
+      ],
+      "notes_pv_business_direction": []
+    },
+    {
+      "asset_id": "bert_whitening",
+      "title": "Whitening Sentence Representations for Better Semantics and Faster Retrieval",
+      "year": 2021,
+      "doi_or_venue": "arXiv:2103.15316",
+      "read_scope": "ar5iv_html_sections_1_to_4_1_partial",
+      "pdf_path_local_single_copy": null,
+      "pdf_sha256": null,
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\bert_whitening.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\bert_whitening.zh_llm.txt",
+      "source_html_path": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\src_bert_whitening.html",
+      "code_snapshot_path_local": "D:\\Project\\renewable-power-forecasting-main\\cache\\ref_code\\bert_whitening",
+      "code_repo_url": "https://github.com/bojone/BERT-whitening",
+      "code_commit": "2bfea5a4a454a7c4625f3e2d1375109dce5363d5",
+      "code_license_spdx_or_status": "NONE_DECLARED_LOCAL_READ_ONLY",
+      "license_files_at_root": [],
+      "pdf_manual_download_url": "https://arxiv.org/pdf/2103.15316",
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/su-2021-bert-whitening.md"
+      ],
+      "notes_pv_business_direction": []
+    },
+    {
+      "asset_id": "rogue_dims",
+      "title": "All Bark and No Bite: Rogue Dimensions in Transformer Language Models Obscure Representational Quality",
+      "year": 2021,
+      "doi_or_venue": "EMNLP 2021 / arXiv:2109.04404",
+      "read_scope": "ar5iv_html_sections_1_to_4_5",
+      "pdf_path_local_single_copy": null,
+      "pdf_sha256": null,
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\rogue_dims.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\rogue_dims.zh_llm.txt",
+      "source_html_path": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\src_rogue_dims.html",
+      "code_snapshot_path_local": "D:\\Project\\renewable-power-forecasting-main\\cache\\ref_code\\rogue_dims",
+      "code_repo_url": "https://github.com/wtimkey/rogue-dimensions",
+      "code_commit": "84f40096f1be5fa9dc40a8c85cd9a916d93c9675",
+      "code_license_spdx_or_status": "Apache-2.0",
+      "license_files_at_root": [
+        "LICENSE"
+      ],
+      "pdf_manual_download_url": "https://arxiv.org/pdf/2109.04404",
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/timkey-2021-rogue-dimensions.md"
+      ],
+      "notes_pv_business_direction": []
+    },
+    {
+      "asset_id": "ethayarajh2019",
+      "title": "How Contextual are Contextualized Word Representations?",
+      "year": 2019,
+      "doi_or_venue": "EMNLP-IJCNLP 2019 / DOI 10.18653/v1/D19-1006",
+      "read_scope": "ar5iv_html_full_main_body_sec1_to_6",
+      "pdf_path_local_single_copy": null,
+      "pdf_sha256": null,
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\ethayarajh2019.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\ethayarajh2019.zh_llm.txt",
+      "source_html_path": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\src_ethayarajh2019.html",
+      "code_snapshot_path_local": "D:\\Project\\renewable-power-forecasting-main\\cache\\ref_code\\contextual_ethayarajh",
+      "code_repo_url": "https://github.com/kawine/contextual",
+      "code_commit": "c10c992a20d09660bcbac1e84466a3004374317c",
+      "code_license_spdx_or_status": null,
+      "license_files_at_root": [],
+      "pdf_manual_download_url": "https://aclanthology.org/D19-1006.pdf",
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/ethayarajh-2019-anisotropy.md"
+      ],
+      "notes_pv_business_direction": []
+    },
+    {
+      "asset_id": "simcse",
+      "title": "SimCSE: Simple Contrastive Learning of Sentence Embeddings",
+      "year": 2021,
+      "doi_or_venue": "EMNLP 2021 / arXiv:2104.08821",
+      "read_scope": "ar5iv_html_partial_sec1_to_5",
+      "pdf_path_local_single_copy": null,
+      "pdf_sha256": null,
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\simcse.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\simcse.zh_llm.txt",
+      "source_html_path": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\src_simcse.html",
+      "code_snapshot_path_local": null,
+      "code_repo_url": "https://github.com/princeton-nlp/SimCSE",
+      "code_commit": null,
+      "code_license_spdx_or_status": "MIT",
+      "license_files_at_root": [],
+      "pdf_manual_download_url": "https://aclanthology.org/2021.emnlp-main.552.pdf",
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/gao-2021-simcse-anisotropy.md"
+      ],
+      "notes_pv_business_direction": []
+    },
+    {
+      "asset_id": "xue2023",
+      "title": "PromptCast: A New Prompt-based Learning Paradigm for Time Series Forecasting",
+      "year": 2023,
+      "doi_or_venue": "IEEE TKDE",
+      "read_scope": "full_pdf_local",
+      "pdf_path_local_single_copy": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\id77_xue.pdf",
+      "pdf_sha256": "1b8f9c7b76d497ec15d4e269a0d39cb1d6ddea243673d8547b51fc3e817832c9",
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\id77_xue.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\id77_xue.zh_llm.txt",
+      "source_html_path": null,
+      "code_snapshot_path_local": null,
+      "code_repo_url": "https://github.com/HaoUNSW/PISA",
+      "code_commit": null,
+      "code_license_spdx_or_status": null,
+      "license_files_at_root": [],
+      "pdf_manual_download_url": null,
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/xue-2023-promptcast.md"
+      ],
+      "notes_pv_business_direction": []
+    },
+    {
+      "asset_id": "williams2025",
+      "title": "Context is Key: A Benchmark for Forecasting with Essential Textual Information",
+      "year": 2025,
+      "doi_or_venue": "arXiv:2410.18959 / ICML 2025",
+      "read_scope": "full_pdf_local",
+      "pdf_path_local_single_copy": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\id79_williams.pdf",
+      "pdf_sha256": "f8adf3d2c66e598919d6e34ff0ed54692b8e7a17edcd13d39db9eee881293d56",
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\id79_williams.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\id79_williams.zh_llm.txt",
+      "source_html_path": null,
+      "code_snapshot_path_local": null,
+      "code_repo_url": "https://github.com/ServiceNow/context-is-key-forecasting",
+      "code_commit": null,
+      "code_license_spdx_or_status": "Apache-2.0",
+      "license_files_at_root": [],
+      "pdf_manual_download_url": "https://arxiv.org/pdf/2410.18959",
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/williams-2025-context-is-key.md"
+      ],
+      "notes_pv_business_direction": []
+    },
+    {
+      "asset_id": "film",
+      "title": "FiLM: Visual Reasoning with a General Conditioning Layer",
+      "year": 2018,
+      "doi_or_venue": "AAAI 2018 / arXiv:1709.07871",
+      "read_scope": "ar5iv_html_partial_sec1_to_4_3",
+      "pdf_path_local_single_copy": null,
+      "pdf_sha256": null,
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\film.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\film.zh_llm.txt",
+      "source_html_path": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\src_film.html",
+      "code_snapshot_path_local": null,
+      "code_repo_url": "https://github.com/ethanjperez/film",
+      "code_commit": null,
+      "code_license_spdx_or_status": "NOASSERTION",
+      "license_files_at_root": [],
+      "pdf_manual_download_url": "https://arxiv.org/pdf/1709.07871",
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/perez-2018-film-conditioning.md"
+      ],
+      "notes_pv_business_direction": []
+    },
+    {
+      "asset_id": "rahimi2007",
+      "title": "Random Features for Large-Scale Kernel Machines",
+      "year": 2007,
+      "doi_or_venue": "NeurIPS 2007",
+      "read_scope": "official_abstract_only",
+      "pdf_path_local_single_copy": null,
+      "pdf_sha256": null,
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\rahimi2007.txt",
+      "digest_path_single_copy": null,
+      "source_html_path": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\src_rahimi2007.html",
+      "code_snapshot_path_local": null,
+      "code_repo_url": null,
+      "code_commit": null,
+      "code_license_spdx_or_status": null,
+      "license_files_at_root": [],
+      "pdf_manual_download_url": "https://proceedings.neurips.cc/paper_files/paper/2007/file/013a006f03dbc5392effeb8f18fda755-Paper.pdf",
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/rahimi-2007-random-features.md"
+      ],
+      "notes_pv_business_direction": []
+    },
+    {
+      "asset_id": "solar2026_code",
+      "title": "Ultra-short-term photovoltaic power prediction based on reprogrammed large language models (SolarTime-LLM)",
+      "year": 2026,
+      "doi_or_venue": "IJEPES / DOI 10.1016/j.ijepes.2026.111642",
+      "read_scope": "code_and_abstract_no_pdf",
+      "pdf_path_local_single_copy": null,
+      "pdf_sha256": null,
+      "txt_path_single_copy": null,
+      "digest_path_single_copy": null,
+      "source_html_path": null,
+      "code_snapshot_path_local": "D:\\Project\\renewable-power-forecasting-main\\cache\\ref_code\\solar_time_llm",
+      "code_repo_url": "https://github.com/18271631957/SolarTime-LLM",
+      "code_commit": "a07472bb02f05d89c69e4709ed319bc61464e9ce",
+      "code_license_spdx_or_status": null,
+      "license_files_at_root": [
+        "LICENSE"
+      ],
+      "pdf_manual_download_url": "https://doi.org/10.1016/j.ijepes.2026.111642",
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/liu-2026-solar-time-llm-code.md"
+      ],
+      "notes_pv_business_direction": []
+    },
+    {
+      "asset_id": "ma2026",
+      "title": "基于预训练大语言模型的多源多尺度负荷预测方法",
+      "year": 2026,
+      "doi_or_venue": "中国电力 / DOI 10.11930/j.issn.1004-9649.202606091",
+      "read_scope": "full_pdf_local",
+      "pdf_path_local_single_copy": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\id73_zh.pdf",
+      "pdf_sha256": "f65bf827985e790de7a2370a8a95fe113a574269b7076b65a6e3e3a9cc91117d",
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\id73_zh.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\id73_zh.zh_llm.txt",
+      "source_html_path": null,
+      "code_snapshot_path_local": null,
+      "code_repo_url": null,
+      "code_commit": null,
+      "code_license_spdx_or_status": null,
+      "license_files_at_root": [],
+      "pdf_manual_download_url": null,
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/ma-2026-pllm-token-prompt.md"
+      ],
+      "notes_pv_business_direction": [
+        "projects/pv_pvod_day_ahead/literature/reading_notes/ma-2026-pllm-load-baselines.md"
+      ]
+    },
+    {
+      "asset_id": "qiao2026",
+      "title": "基于预训练大语言模型的短期风电预测及其可解释性研究",
+      "year": 2026,
+      "doi_or_venue": "工程科学与技术",
+      "read_scope": "full_pdf_local",
+      "pdf_path_local_single_copy": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\extra01_qiao_qwen_wind.pdf",
+      "pdf_sha256": "ff43e6bd1dcb2479274a5954208dd0589bb6fe2207c8dc8efac9dd3851e6d8b3",
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\projects\\llm_short_term_pv\\literature\\text\\extra01_qiao_qwen_wind.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\extra01_qiao_qwen_wind.zh_llm.txt",
+      "source_html_path": null,
+      "code_snapshot_path_local": null,
+      "code_repo_url": null,
+      "code_commit": null,
+      "code_license_spdx_or_status": null,
+      "license_files_at_root": [],
+      "pdf_manual_download_url": null,
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/qiao-2026-qwen-pruning-freeze.md"
+      ],
+      "notes_pv_business_direction": [
+        "projects/pv_pvod_day_ahead/literature/reading_notes/qiao-2026-qwen-wind-engineering.md"
+      ]
+    },
+    {
+      "asset_id": "ge2025",
+      "title": "基于气象协变量注意力和大语言模型的日前光伏出力预测",
+      "year": 2025,
+      "doi_or_venue": "主文献（中文核心）",
+      "read_scope": "existing_pdf_and_existing_digest_reused",
+      "pdf_path_local_single_copy": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\基于气象协变量注意力和大语言模型的日前光伏出力预测.pdf",
+      "pdf_sha256": "75c40ef625558a6043548c1c1910b76d00d32bcbeb1aebea2241b888e3ced4bd",
+      "txt_path_single_copy": null,
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting\\cache\\paper_digests\\基于气象协变量注意力和大语言模型的日前光伏出力预测.zh_llm.txt",
+      "source_html_path": null,
+      "code_snapshot_path_local": null,
+      "code_repo_url": null,
+      "code_commit": null,
+      "code_license_spdx_or_status": null,
+      "license_files_at_root": [],
+      "pdf_manual_download_url": null,
+      "notes_llm_direction": [
+        "projects/llm_short_term_pv/literature/reading_notes/ge-2025-cov-time-llm.md"
+      ],
+      "notes_pv_business_direction": [
+        "projects/pv_pvod_day_ahead/literature/reading_notes/ge-2025-cov-time-llm-baselines.md"
+      ]
+    },
+    {
+      "asset_id": "nie2023",
+      "title": "A Time Series is Worth 64 Words: Long-term Forecasting with Transformers (PatchTST)",
+      "year": 2023,
+      "doi_or_venue": "ICLR 2023",
+      "read_scope": "existing_pdf_and_existing_txt_reused",
+      "pdf_path_local_single_copy": "D:\\Project\\renewable-power-forecasting\\projects\\pv_pvod_day_ahead\\literature\\papers\\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.pdf",
+      "pdf_sha256": "ffd4021d25b4959883242f256b0fe4ec42f477f66db78c61bfacf7baa7848b0e",
+      "txt_path_single_copy": "D:\\Project\\renewable-power-forecasting\\projects\\pv_pvod_day_ahead\\literature\\text\\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.txt",
+      "digest_path_single_copy": "D:\\Project\\renewable-power-forecasting-main\\cache\\paper_digests\\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.deep.txt",
+      "source_html_path": null,
+      "code_snapshot_path_local": "D:\\Project\\renewable-power-forecasting-main\\cache\\ref_code\\patchtst_official\\models\\PatchTST.py",
+      "code_repo_url": "https://github.com/yuqinie98/PatchTST",
+      "code_commit": "204c21efe0b39603ad6e2ca640ef5896646ab1a9",
+      "code_license_spdx_or_status": "Apache-2.0",
+      "license_files_at_root": [],
+      "pdf_manual_download_url": null,
+      "notes_llm_direction": [],
+      "notes_pv_business_direction": [
+        "projects/pv_pvod_day_ahead/literature/reading_notes/nie-2023-patchtst-baseline-spec.md"
+      ]
+    }
+  ]
+}

@@ -204,3 +204,24 @@
   - 下载/落地网址：[https://doi.org/10.1016/j.aei.2026.105033](https://doi.org/10.1016/j.aei.2026.105033)
 - **M02（补检）**（AAAI (CCF-A会议，非SCI)，CCF-A 顶会（AAAI 2026，非SCI期刊分区））：Authors to verify. Satellite-Text-Prompted Large Language Model for Photovoltaic Power Forecasting[C]//AAAI-26…  
   - 下载/落地网址：[https://ojs.aaai.org/index.php/AAAI/article/view/41207](https://ojs.aaai.org/index.php/AAAI/article/view/41207)
+
+## 6. 2026-12-30 源码与全文补充核查索引及待手动下载 PDF
+
+- 本次将原粗读库中已在旁工作区存有 PDF 的 Tan（`id78_tan.pdf`）、Time-LLM（`id76_jin.pdf`）、Zheng 模态对齐（`extra02_zheng_modality_alignment_arxiv.pdf`）以及 PromptCast（`id77_xue.pdf`）、Context is Key（`id79_williams.pdf`）、马敏涵《中国电力》（`id73_zh.pdf`）、乔骥《工程科学与技术》（`extra01_qiao_qwen_wind.pdf`）升级为**全文 PDF 笔记**，PDF 全部原地引用、未复制。
+- 新发现的光伏开源论文 **SolarTime-LLM**（Liu R. 等，IJEPES 2026，DOI `10.1016/j.ijepes.2026.111642`，官方 Apache-2.0 代码 `https://github.com/18271631957/SolarTime-LLM`）已完成官方源码精读笔记：`reading_notes/liu-2026-solar-time-llm-code.md`；出版社 PDF 未读。
+- 其余新补充笔记、`literature_assets_20261230.json` 单份资产登记表、`github_refs_20261230.json` 代码参考表的位置与分类见 [README.md](README.md) 的“2026-12-30 新增分类笔记与跨方向共享资产规则”一节。
+
+**待用户用浏览器手动下载的开放 PDF（放入唯一共享 PDF 目录，不要同时放进 PVOD 目录造成两份）**：
+
+> 本机直连外网 PDF SSL 超时，平台 `web_fetch` 不支持二进制 PDF；本次已把 ar5iv HTML 前 100 KB（及 Rahimi 官方摘要页）落盘为本地忽略的源缓存并在笔记中如实标注已读范围。后续浏览器下载 PDF 后，建议统一放到 `projects/llm_short_term_pv/literature/papers/`，按 `<作者首字母> et al - <年份> - <标题下划线>.pdf` 命名，再只为尚不存在的文本生成一份 `.txt`，不要给两个方向各存一套。
+
+| 文献 | 对应本地笔记 | 建议保存文件名 | 浏览器下载 PDF 地址 |
+|---|---|---|---|
+| BERT-whitening (Su et al. 2021) | `reading_notes/su-2021-bert-whitening.md` | `Su J et al - 2021 - Whitening_Sentence_Representations_for_Better_Semantics_and_Faster_Retrieval.pdf` | https://arxiv.org/pdf/2103.15316 |
+| Rogue Dimensions (Timkey & van Schijndel 2021) | `reading_notes/timkey-2021-rogue-dimensions.md` | `Timkey W et al - 2021 - All_Bark_and_No_Bite_Rogue_Dimensions_in_Transformer_Language_Models_Obscure_Representational_Quality.pdf` | https://arxiv.org/pdf/2109.04404 |
+| Contextual Word Representations (Ethayarajh 2019) | `reading_notes/ethayarajh-2019-anisotropy.md` | `Ethayarajh K - 2019 - How_Contextual_are_Contextualized_Word_Representations.pdf` | https://aclanthology.org/D19-1006.pdf |
+| SimCSE (Gao et al. 2021) | `reading_notes/gao-2021-simcse-anisotropy.md` | `Gao T et al - 2021 - SimCSE_Simple_Contrastive_Learning_of_Sentence_Embeddings.pdf` | https://aclanthology.org/2021.emnlp-main.552.pdf |
+| FiLM (Perez et al. 2018) | `reading_notes/perez-2018-film-conditioning.md` | `Perez E et al - 2018 - FiLM_Visual_Reasoning_with_a_General_Conditioning_Layer.pdf` | https://arxiv.org/pdf/1709.07871 |
+| Random Features (Rahimi & Recht 2007) | `reading_notes/rahimi-2007-random-features.md` | `Rahimi A et al - 2007 - Random_Features_for_Large-Scale_Kernel_Machines.pdf` | https://proceedings.neurips.cc/paper_files/paper/2007/file/013a006f03dbc5392effeb8f18fda755-Paper.pdf |
+| Context is Key arXiv 文本版备查（本地已有 `id79_williams.pdf`，勿重复下载） | `reading_notes/williams-2025-context-is-key.md` | 无需重复下载 | https://arxiv.org/pdf/2410.18959 |
+| SolarTime-LLM 出版社正式 PDF（需浏览器机构权限或手动） | `reading_notes/liu-2026-solar-time-llm-code.md` | `Liu R et al - 2026 - Ultra-short-term_photovoltaic_power_prediction_based_on_reprogrammed_large_language_models.pdf` | https://doi.org/10.1016/j.ijepes.2026.111642 |

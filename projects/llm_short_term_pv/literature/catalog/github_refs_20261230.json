@@ -1,0 +1,141 @@
+{
+  "updated": "2026-12-30",
+  "policy": "All local third-party code snapshots live once under git-ignored cache/ref_code/. No source files from no-license repos are copied into project source directories.",
+  "repositories": [
+    {
+      "category": "paP_reprogramming",
+      "repo_url": "https://github.com/KimMeen/Time-LLM",
+      "commit": "b13e881f86cd0475ce1b72c17110430663334955",
+      "license_files_at_root": [
+        "LICENSE"
+      ],
+      "local_snapshot_relative": "cache/ref_code/time_llm",
+      "fetch_mode": "git shallow/sparse clone",
+      "key_files": [
+        "models/TimeLLM.py"
+      ]
+    },
+    {
+      "category": "paP_reprogramming",
+      "repo_url": "https://github.com/18271631957/SolarTime-LLM",
+      "commit": "a07472bb02f05d89c69e4709ed319bc61464e9ce",
+      "license_files_at_root": [
+        "LICENSE"
+      ],
+      "local_snapshot_relative": "cache/ref_code/solar_time_llm",
+      "fetch_mode": "git shallow/sparse clone",
+      "key_files": [
+        "models/SolarTimeLLM.py",
+        "layers/Prompt.py"
+      ]
+    },
+    {
+      "category": "embedding_geometry_and_whitening",
+      "repo_url": "https://github.com/bojone/BERT-whitening",
+      "commit": "2bfea5a4a454a7c4625f3e2d1375109dce5363d5",
+      "license_files_at_root": [],
+      "local_snapshot_relative": "cache/ref_code/bert_whitening",
+      "fetch_mode": "git shallow/sparse clone",
+      "key_files": [
+        "demo.py"
+      ]
+    },
+    {
+      "category": "embedding_geometry_and_whitening",
+      "repo_url": "https://github.com/autoliuweijie/BERT-whitening-pytorch",
+      "commit": "b5cfbd606bd19fc3b3adf9e074dc0bfd830ef597",
+      "license_files_at_root": [
+        "LICENSE"
+      ],
+      "local_snapshot_relative": "cache/ref_code/bert_whitening_pt",
+      "fetch_mode": "git shallow/sparse clone",
+      "key_files": [
+        "all_utils.py",
+        "train_whiten(nli).py"
+      ]
+    },
+    {
+      "category": "embedding_geometry_and_whitening",
+      "repo_url": "https://github.com/wtimkey/rogue-dimensions",
+      "commit": "84f40096f1be5fa9dc40a8c85cd9a916d93c9675",
+      "license_files_at_root": [
+        "LICENSE"
+      ],
+      "local_snapshot_relative": "cache/ref_code/rogue_dims",
+      "fetch_mode": "git shallow/sparse clone",
+      "key_files": [
+        "replication.ipynb"
+      ]
+    },
+    {
+      "category": "embedding_geometry_and_whitening",
+      "repo_url": "https://github.com/kawine/contextual",
+      "commit": "c10c992a20d09660bcbac1e84466a3004374317c",
+      "license_files_at_root": [],
+      "local_snapshot_relative": "cache/ref_code/contextual_ethayarajh",
+      "fetch_mode": "git shallow/sparse clone",
+      "key_files": [
+        "analyze.py"
+      ]
+    },
+    {
+      "category": "conditioning_and_patch_baselines",
+      "repo_url": "https://github.com/yuqinie98/PatchTST",
+      "commit": "204c21efe0b39603ad6e2ca640ef5896646ab1a9",
+      "license_files_at_root": [],
+      "local_snapshot_relative": "cache/ref_code/patchtst_official",
+      "fetch_mode": "single raw file via web_fetch",
+      "key_files": [
+        "models/PatchTST.py"
+      ]
+    },
+    {
+      "category": "contrastive_sentence_embeddings",
+      "repo_url": "https://github.com/princeton-nlp/SimCSE",
+      "commit": null,
+      "license_spdx_reported": "MIT",
+      "local_snapshot_relative": null,
+      "note": "Large upstream repo (42 MB); notes and official URL recorded, avoided pulling non-code data."
+    },
+    {
+      "category": "llm_free_ablation_reproduction",
+      "repo_url": "https://github.com/BennyTMT/LLMsForTimeSeries",
+      "commit": null,
+      "license_spdx_reported": null,
+      "local_snapshot_relative": null,
+      "note": "Official code URL verified in Tan PDF p.1 footnote; URL recorded, full PDF cached locally."
+    },
+    {
+      "category": "llm_free_ablation_reproduction",
+      "repo_url": "https://github.com/IcurasLW/Official-Repository_Understanding_LLM_for_Time_Series_Analysis",
+      "commit": null,
+      "license_spdx_reported": null,
+      "local_snapshot_relative": null,
+      "note": "Official code URL verified in Zheng PDF p.1 footnote; URL recorded, full PDF cached locally."
+    },
+    {
+      "category": "prompt_verbalization_and_context_control",
+      "repo_url": "https://github.com/HaoUNSW/PISA",
+      "commit": null,
+      "license_spdx_reported": null,
+      "local_snapshot_relative": null,
+      "note": "Contains large datasets (PISA); PromptCast PDF cached locally and prompt template read from Table I."
+    },
+    {
+      "category": "prompt_verbalization_and_context_control",
+      "repo_url": "https://github.com/ServiceNow/context-is-key-forecasting",
+      "commit": null,
+      "license_spdx_reported": "Apache-2.0",
+      "local_snapshot_relative": null,
+      "note": "Official repo URL verified in CiK PDF; sparse git clone stalled and was cleanly cancelled; full PDF cached locally."
+    },
+    {
+      "category": "conditioning_and_patch_baselines",
+      "repo_url": "https://github.com/ethanjperez/film",
+      "commit": null,
+      "license_spdx_reported": "NOASSERTION",
+      "local_snapshot_relative": null,
+      "note": "Legacy Torch/Lua CLEVR repository; formula verified from paper HTML text; URL recorded only."
+    }
+  ]
+}

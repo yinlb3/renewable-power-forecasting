@@ -1,0 +1,690 @@
+[
+ {
+  "asset_id": "tan2024",
+  "pdf": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\id78_tan.pdf",
+  "txt": "text/id78_tan.txt",
+  "pages": 30,
+  "chars": 105965,
+  "heading_candidates": [
+   {
+    "line_index": 130,
+    "line": "1 Hour"
+   },
+   {
+    "line_index": 131,
+    "line": "15 Min."
+   },
+   {
+    "line_index": 132,
+    "line": "1 Hour"
+   },
+   {
+    "line_index": 133,
+    "line": "1 Hour"
+   },
+   {
+    "line_index": 134,
+    "line": "10 Min."
+   },
+   {
+    "line_index": 135,
+    "line": "1 Week"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "rmse": 0,
+   "mae": 122,
+   "nrmse": 0,
+   "github": 4,
+   "nwp": 0,
+   "prompt": 4,
+   "anisotropy": 0,
+   "whitening": 0,
+   "baseline": 9
+  },
+  "partial_html_source": false
+ },
+ {
+  "asset_id": "jin2024",
+  "pdf": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\id76_jin.pdf",
+  "txt": "text/id76_jin.txt",
+  "pages": 24,
+  "chars": 107683,
+  "heading_candidates": [],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "rmse": 0,
+   "mae": 100,
+   "nrmse": 0,
+   "github": 4,
+   "nwp": 0,
+   "prompt": 33,
+   "anisotropy": 0,
+   "whitening": 0,
+   "baseline": 13
+  },
+  "partial_html_source": false
+ },
+ {
+  "asset_id": "zheng2025",
+  "pdf": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\extra02_zheng_modality_alignment_arxiv.pdf",
+  "txt": "text/extra02_zheng_modality_alignment_arxiv.txt",
+  "pages": 25,
+  "chars": 98730,
+  "heading_candidates": [],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "rmse": 0,
+   "mae": 137,
+   "nrmse": 0,
+   "github": 3,
+   "nwp": 0,
+   "prompt": 4,
+   "anisotropy": 0,
+   "whitening": 0,
+   "baseline": 8
+  },
+  "partial_html_source": false
+ },
+ {
+  "asset_id": "bert_whitening",
+  "pdf": null,
+  "txt": "text/bert_whitening.txt",
+  "pages": 0,
+  "chars": 20777,
+  "heading_candidates": [
+   {
+    "line_index": 19,
+    "line": "1 Introduction"
+   },
+   {
+    "line_index": 31,
+    "line": "2 Related Work"
+   },
+   {
+    "line_index": 34,
+    "line": "3 Our Approach"
+   },
+   {
+    "line_index": 35,
+    "line": "3.1 Hypothesis"
+   },
+   {
+    "line_index": 45,
+    "line": "3.2 Whitening Transformation"
+   },
+   {
+    "line_index": 88,
+    "line": "3.3 Dimensionality Reduction"
+   },
+   {
+    "line_index": 109,
+    "line": "3.4 Complexity Analysis"
+   },
+   {
+    "line_index": 121,
+    "line": "4 Experiment"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "rmse": 0,
+   "mae": 0,
+   "nrmse": 0,
+   "github": 1,
+   "nwp": 0,
+   "prompt": 0,
+   "anisotropy": 3,
+   "whitening": 20,
+   "baseline": 0
+  },
+  "partial_html_source": true
+ },
+ {
+  "asset_id": "rogue_dims",
+  "pdf": null,
+  "txt": "text/rogue_dims.txt",
+  "pages": 0,
+  "chars": 26034,
+  "heading_candidates": [
+   {
+    "line_index": 10,
+    "line": "1 Introduction"
+   },
+   {
+    "line_index": 19,
+    "line": "2 Background"
+   },
+   {
+    "line_index": 23,
+    "line": "3 Rogue Dimensions and Representational Geometry"
+   },
+   {
+    "line_index": 24,
+    "line": "3.1 Anisotropy"
+   },
+   {
+    "line_index": 26,
+    "line": "3.1.1 Setup"
+   },
+   {
+    "line_index": 50,
+    "line": "3.1.2 Experiment"
+   },
+   {
+    "line_index": 125,
+    "line": "3.1.3 Results and Discussion"
+   },
+   {
+    "line_index": 133,
+    "line": "3.2 Informativity of Similarity Measures"
+   },
+   {
+    "line_index": 141,
+    "line": "3.2.1 Setup"
+   },
+   {
+    "line_index": 148,
+    "line": "3.2.2 Experiment"
+   },
+   {
+    "line_index": 226,
+    "line": "3.2.3 Results"
+   },
+   {
+    "line_index": 230,
+    "line": "4 Rogue Dimensions and Model Behavior"
+   },
+   {
+    "line_index": 232,
+    "line": "4.1 Behavioral Influence of Individual Dimensions"
+   },
+   {
+    "line_index": 236,
+    "line": "4.2 Setup"
+   },
+   {
+    "line_index": 244,
+    "line": "4.3 Experiment"
+   },
+   {
+    "line_index": 246,
+    "line": "4.4 Results"
+   },
+   {
+    "line_index": 252,
+    "line": "4.5 Behavioral Correlates of Rogue Dimensions"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "rmse": 0,
+   "mae": 0,
+   "nrmse": 0,
+   "github": 2,
+   "nwp": 0,
+   "prompt": 0,
+   "anisotropy": 16,
+   "whitening": 0,
+   "baseline": 0
+  },
+  "partial_html_source": true
+ },
+ {
+  "asset_id": "ethayarajh2019",
+  "pdf": null,
+  "txt": "text/ethayarajh2019.txt",
+  "pages": 0,
+  "chars": 36034,
+  "heading_candidates": [
+   {
+    "line_index": 8,
+    "line": "1 Introduction"
+   },
+   {
+    "line_index": 21,
+    "line": "2 Related Work"
+   },
+   {
+    "line_index": 29,
+    "line": "3 Approach"
+   },
+   {
+    "line_index": 30,
+    "line": "3.1 Contextualizing Models"
+   },
+   {
+    "line_index": 34,
+    "line": "3.2 Data"
+   },
+   {
+    "line_index": 36,
+    "line": "3.3 Measures of Contextuality"
+   },
+   {
+    "line_index": 62,
+    "line": "3.4 Adjusting for Anisotropy"
+   },
+   {
+    "line_index": 74,
+    "line": "4 Findings"
+   },
+   {
+    "line_index": 83,
+    "line": "4.2 Context-Specificity"
+   },
+   {
+    "line_index": 243,
+    "line": "4.3 Static vs. Contextualized"
+   },
+   {
+    "line_index": 253,
+    "line": "5 Future Work"
+   },
+   {
+    "line_index": 256,
+    "line": "6 Conclusion"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "rmse": 0,
+   "mae": 0,
+   "nrmse": 0,
+   "github": 0,
+   "nwp": 0,
+   "prompt": 0,
+   "anisotropy": 29,
+   "whitening": 0,
+   "baseline": 15
+  },
+  "partial_html_source": true
+ },
+ {
+  "asset_id": "simcse",
+  "pdf": null,
+  "txt": "text/simcse.txt",
+  "pages": 0,
+  "chars": 24007,
+  "heading_candidates": [
+   {
+    "line_index": 22,
+    "line": "1 Introduction"
+   },
+   {
+    "line_index": 54,
+    "line": "2 Background: Contrastive Learning"
+   },
+   {
+    "line_index": 81,
+    "line": "3 Unsupervised SimCSE"
+   },
+   {
+    "line_index": 194,
+    "line": "4 Supervised SimCSE"
+   },
+   {
+    "line_index": 263,
+    "line": "5 Connection to Anisotropy"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "rmse": 0,
+   "mae": 0,
+   "nrmse": 0,
+   "github": 1,
+   "nwp": 0,
+   "prompt": 0,
+   "anisotropy": 6,
+   "whitening": 0,
+   "baseline": 0
+  },
+  "partial_html_source": true
+ },
+ {
+  "asset_id": "xue2023",
+  "pdf": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\id77_xue.pdf",
+  "txt": "text/id77_xue.txt",
+  "pages": 18,
+  "chars": 105520,
+  "heading_candidates": [
+   {
+    "line_index": 448,
+    "line": "50 Users"
+   },
+   {
+    "line_index": 449,
+    "line": "324 POIs"
+   },
+   {
+    "line_index": 1009,
+    "line": "891.7 MB"
+   },
+   {
+    "line_index": 1012,
+    "line": "557.8 MB"
+   },
+   {
+    "line_index": 1015,
+    "line": "350.4 MB"
+   },
+   {
+    "line_index": 1018,
+    "line": "647.7 MB"
+   },
+   {
+    "line_index": 1021,
+    "line": "2.3 GB"
+   },
+   {
+    "line_index": 1024,
+    "line": "1.6 GB"
+   },
+   {
+    "line_index": 1027,
+    "line": "2.3 GB"
+   },
+   {
+    "line_index": 1030,
+    "line": "135.0 MB"
+   },
+   {
+    "line_index": 1033,
+    "line": "440.5 MB"
+   },
+   {
+    "line_index": 1036,
+    "line": "501.2 MB"
+   },
+   {
+    "line_index": 1857,
+    "line": "7 Days"
+   },
+   {
+    "line_index": 1858,
+    "line": "1 Day"
+   },
+   {
+    "line_index": 1929,
+    "line": "7 Days"
+   },
+   {
+    "line_index": 1930,
+    "line": "4 Days"
+   },
+   {
+    "line_index": 2001,
+    "line": "7 Days"
+   },
+   {
+    "line_index": 2002,
+    "line": "7 Days"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "rmse": 28,
+   "mae": 24,
+   "nrmse": 0,
+   "github": 23,
+   "nwp": 0,
+   "prompt": 270,
+   "anisotropy": 0,
+   "whitening": 0,
+   "baseline": 5
+  },
+  "partial_html_source": false
+ },
+ {
+  "asset_id": "williams2025",
+  "pdf": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\id79_williams.pdf",
+  "txt": "text/id79_williams.txt",
+  "pages": 58,
+  "chars": 182596,
+  "heading_candidates": [],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 3,
+   "day-ahead": 0,
+   "rmse": 0,
+   "mae": 1,
+   "nrmse": 0,
+   "github": 21,
+   "nwp": 0,
+   "prompt": 106,
+   "anisotropy": 0,
+   "whitening": 0,
+   "baseline": 11
+  },
+  "partial_html_source": false
+ },
+ {
+  "asset_id": "film",
+  "pdf": null,
+  "txt": "text/film.txt",
+  "pages": 0,
+  "chars": 27787,
+  "heading_candidates": [
+   {
+    "line_index": 24,
+    "line": "1 Introduction"
+   },
+   {
+    "line_index": 45,
+    "line": "2 Method"
+   },
+   {
+    "line_index": 47,
+    "line": "2.1 Feature-wise Linear Modulation"
+   },
+   {
+    "line_index": 63,
+    "line": "2.2 Model"
+   },
+   {
+    "line_index": 71,
+    "line": "3 Related Work"
+   },
+   {
+    "line_index": 172,
+    "line": "4 Experiments"
+   },
+   {
+    "line_index": 174,
+    "line": "4.1 CLEVR Task"
+   },
+   {
+    "line_index": 236,
+    "line": "4.2 What Do FiLM Layers Learn?"
+   },
+   {
+    "line_index": 249,
+    "line": "4.3 Ablations"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "rmse": 0,
+   "mae": 0,
+   "nrmse": 0,
+   "github": 1,
+   "nwp": 0,
+   "prompt": 0,
+   "anisotropy": 0,
+   "whitening": 0,
+   "baseline": 4
+  },
+  "partial_html_source": true
+ },
+ {
+  "asset_id": "rahimi2007",
+  "pdf": null,
+  "txt": "text/rahimi2007.txt",
+  "pages": 0,
+  "chars": 1361,
+  "heading_candidates": [],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "rmse": 0,
+   "mae": 0,
+   "nrmse": 0,
+   "github": 0,
+   "nwp": 0,
+   "prompt": 0,
+   "anisotropy": 0,
+   "whitening": 0,
+   "baseline": 0
+  },
+  "partial_html_source": false
+ },
+ {
+  "asset_id": "ma2026",
+  "pdf": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\id73_zh.pdf",
+  "txt": "text/id73_zh.txt",
+  "pages": 14,
+  "chars": 34388,
+  "heading_candidates": [
+   {
+    "line_index": 972,
+    "line": "3.1.2    Ausgrid 居民负荷数据集"
+   },
+   {
+    "line_index": 1060,
+    "line": "120 GB。"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "rmse": 6,
+   "mae": 14,
+   "nrmse": 0,
+   "github": 0,
+   "nwp": 0,
+   "prompt": 0,
+   "anisotropy": 0,
+   "whitening": 0,
+   "baseline": 9
+  },
+  "partial_html_source": false
+ },
+ {
+  "asset_id": "qiao2026",
+  "pdf": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\literature\\papers\\extra01_qiao_qwen_wind.pdf",
+  "txt": "text/extra01_qiao_qwen_wind.txt",
+  "pages": 12,
+  "chars": 31898,
+  "heading_candidates": [
+   {
+    "line_index": 697,
+    "line": "3.2.1　Qwen Decoder堆叠数量效果对比"
+   },
+   {
+    "line_index": 976,
+    "line": "3.3　SHAP特征变量可解释分析"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 1,
+   "rmse": 0,
+   "mae": 5,
+   "nrmse": 0,
+   "github": 0,
+   "nwp": 0,
+   "prompt": 4,
+   "anisotropy": 0,
+   "whitening": 0,
+   "baseline": 0
+  },
+  "partial_html_source": false
+ },
+ {
+  "asset_id": "nie2023",
+  "pdf": "D:\\Project\\renewable-power-forecasting\\projects\\pv_pvod_day_ahead\\literature\\papers\\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.pdf",
+  "txt": "D:\\Project\\renewable-power-forecasting\\projects\\pv_pvod_day_ahead\\literature\\text\\Nie Y et al - 2023 - A_Time_Series_is_Worth_64_Words_Long-term_Forecasting_with_Transformers.txt",
+  "pages": 24,
+  "chars": 89163,
+  "heading_candidates": [
+   {
+    "line_index": 26,
+    "line": "1 I NTRODUCTION"
+   },
+   {
+    "line_index": 122,
+    "line": "2 R ELATED WORK"
+   },
+   {
+    "line_index": 158,
+    "line": "3 P ROPOSED METHOD"
+   },
+   {
+    "line_index": 159,
+    "line": "3.1 M ODEL STRUCTURE"
+   },
+   {
+    "line_index": 245,
+    "line": "3.2 R EPRESENTATION LEARNING"
+   },
+   {
+    "line_index": 283,
+    "line": "4 E XPERIMENTS"
+   },
+   {
+    "line_index": 284,
+    "line": "4.1 L ONG -TERM TIME SERIES FORECASTING"
+   },
+   {
+    "line_index": 319,
+    "line": "4.2 R EPRESENTATION LEARNING"
+   },
+   {
+    "line_index": 452,
+    "line": "4.3 A BLATION STUDY"
+   },
+   {
+    "line_index": 499,
+    "line": "5 C ONCLUSION AND FUTURE WORK"
+   }
+  ],
+  "counts": {
+   "pvod": 0,
+   "photovoltaic": 0,
+   "day-ahead": 0,
+   "rmse": 0,
+   "mae": 85,
+   "nrmse": 0,
+   "github": 2,
+   "nwp": 0,
+   "prompt": 0,
+   "anisotropy": 0,
+   "whitening": 0,
+   "baseline": 20
+  },
+  "partial_html_source": false
+ }
+]

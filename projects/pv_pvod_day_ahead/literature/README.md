@@ -1,6 +1,6 @@
 # PVOD 参考资料索引
 
-更新：2026-12-29。
+更新：2026-12-30（含文末跨方向共享文献归档说明）。
 
 **本地目录纪律与入库边界**：
 
@@ -208,4 +208,23 @@ PDF**（原 26 + 新 5），全部完整可用并配有本地 `.txt` 与 `projec
 | `luo-2025-pmwc.md` | Luo 2025/2026 `10.1016/j.renene.2025.124753` | PMWC（因果推断 PCMCI + BiLSTM/TCN/GAF-ResNet50 + 小波 + 交叉注意力）重型混合模型，无码、未给超参搜索范围；原文写 **test loss 早停**、stride=1 重叠滑窗 5 折 CV、全序列高斯平滑/LOF/Min-Max 泄漏隐患；用 Table 2 全天功率 std 经 `1−RMSE²/Var` 精确复现报告 R²，证明其 RMSE 0.41/1.43 MW 是**含夜间零功率口径**，不可与白天 12.93% 比；维持备选且不建议复现 |
 | `dolara-2015-physical-models.md` | Dolara 2015 `10.1016/j.solener.2015.06.017` | 实测气象驱动（非 NWP）物理组件模型对比，仅 6 个夏日小组件；`NMAE%` 按净容量且只算白天，`WMAE%` 按总实测能量；结论“复杂 I-V 模型无明显优势、标定数据比 4P→5P 更关键”，支撑物理链不堆复杂组件模型、不把原文 1–2% NMAE 当 NWP 目标 |
 | `bergstra-2012-random-search.md` | Bergstra & Bengio 2012 JMLR `13:281–305` | 随机搜索优于网格搜索的“低有效维度”原理（网格在关键维只试少量点）；指导训练折内调参用对数尺度随机采样、统一试验预算 S 并报告试验分布，内层验证严格按时间顺序 |
-| `snoek-2012-bayesian-opt.md` | Snoek 2012 NIPS 25 / arXiv:1206.2944v2 | Spearmint 实践准则：推荐 **EI 采集函数**（免调 κ/ξ）与 **ARD Matérn 5/2 核**替代过度光滑的 RBF 核，强调对 GP 核超参数做 MCMC 边缘化（积分采集函数式 6）；成本感知与并行建议，Optuna TPE 使用时同预算与训练集内验证约束 |
+| `snoek-2012-bayesian-opt.md` | Snoek 2012 NIPS 25 / arXiv:1206.2944v2 | Spearmint 实践准则：推荐 **EI 采集函数**（免调 κ/ξ）与 **ARD Matérn 5/2 核**替代过度光滑的 RBF 核，强调对 GP 核超参数做 MCMC 边缘化（积分采集函数式 6）；成本感知与并行建议，Optuna TPE 使用时同预算与训练集内验证约束
+
+## 2026-12-30 跨方向共享文献归档（与 LLM 子项目共用原稿/文本/切片）
+
+本次围绕“LLM 提示支路是否真起作用、LLM-none 基线怎么设、国内工程应用期刊基线谱系”新增 **6 篇光伏业务与工程评估视角独立笔记**（均在 `reading_notes/`）：
+
+- 消融与统计评估控制：`tan-2024-llm-eval-controls.md`（对应 LLM 方向笔记 `tan-2024-llm-ablation.md`）；
+- 领域基线与重编程适配规范：`jin-2024-pap-pv-adaptation.md`（对应 LLM 方向笔记 `jin-2024-time-llm-pap.md`）；
+- 通道独立基线规范：`nie-2023-patchtst-baseline-spec.md`（直接引用本机既有 PatchTST PDF 与既有 `.txt`，未复制）；
+- 国内核心期刊基线组合与指标口径核查：`ma-2026-pllm-load-baselines.md`、`qiao-2026-qwen-wind-engineering.md`、`ge-2025-cov-time-llm-baselines.md`（最后一篇链接既有 LLM 精读笔记 `ge-2025-cov-time-llm.md`）。
+
+**跨方向不重复落盘约定（2026-12-30 起）**：
+
+- 若一篇论文同时在 LLM 提示方向与光伏业务方向形成笔记，**两个方向的笔记分开写、用相对 `.md` 链接互相关联**；但论文 PDF 原稿只保留一份（本机既有 PDF 在旁工作区或 LLM 目录的，原地按路径引用，不复制进本目录 `papers/`）。
+- 全文 `.txt` 与证据切片同样只保留一份：本次新增的共享文本在 `projects/llm_short_term_pv/literature/text/`（本地忽略），证据切片在根目录 `cache/paper_digests/`（本地忽略）；查询具体原文片段用 `scripts/paper_reader.py find` 回该单份 `.txt`。
+- 所有共享资产的唯一路径、SHA256、阅读层级和双向笔记对应关系统一登记在 `projects/llm_short_term_pv/literature/catalog/literature_assets_20261230.json`；GitHub 参考代码快照统一放根目录本地忽略的 `cache/ref_code/`（清单见同目录 `github_refs_20261230.json`），仓库图件随该快照保留一份，不另导出重复图片。
+- **注意本机路径与 Markdown 链接区别**：本文件上文所述 31 篇 PDF 是文献库既有收藏；在当前 `main` 工作区中，它们位于本机旁工作区 `D:\Project\renewable-power-forecasting` 的对应 `papers/` 目录（本地路径以反引号给出）。Git 忽略的 PDF/txt/切片路径**不要写成 Markdown `[]()` 链接**，以免干净 CI 环境运行 `repo_check.py` 报断链。
+- **指标核查提醒（来自本次全文精读）**：部分中文 PDF 字体映射会把 `MSE` 抽成 `EMS`（马敏涵 2026 文表 12–13），且该文表内 R² 数值与式(22) 在同测试集下存在内部不一致，笔记已逐项标注，引用数字前先看对应笔记。
+
+更新：2026-12-30 |
