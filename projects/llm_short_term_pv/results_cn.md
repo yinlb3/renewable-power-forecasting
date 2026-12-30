@@ -196,3 +196,21 @@
 3. 预训练 LLM 主干不必要的负向结论进一步加固；路线 A 嵌入本身可用，但需去均值/L2 归一化修复各向异性，修复后 12.39% 才与 LoRA 12.29%、LGBM 12.45% 同档；
 4. 旧提示词“动态模板无增益”部分源于模板千篇一律、截断与夜间稀释；新版逐日提示单独使用仍无增益，不能作为正面卖点；
 5. 下一步必须做：在 center_l2 几何下重新 HPO → 全部实验统一超参 5 seed 重跑（含 HF 路线）、加入传统/现代 TSFM 基线、global_calendar 主协议、跨 seed 汇总预测的日块 bootstrap。
+
+## 9. 统一超参（cache_norm=center_l2）单 seed（20261222）重跑（2026-12-30 夜间）
+
+> 目的：按 §8 的审计结论，先在 `cache_norm=center_l2` 几何下用验证集重搜统一超参，再用同一套超参对单 seed 重跑 exp1–exp4，验证“统一超参”口径的可执行性与结果。**仅 1 个 seed，尚未 5 seed 重复；不替换 §4/§8 的冻结主表。**
+
+- **HPO（仅验证集，42 窗，单 seed 20261222）**：无 test 参与；网格 = lr ∈ {1e-4, 3e-4, 5e-4} × dropout ∈ {0, 0.1} × wd ∈ {0, 1e-4} × d_model ∈ {64, 128}（24 组）。
+  - 最优：`lr=1e-4, dropout=0.1, wd=0, d_model=128`，val nRMSE **10.880**（次优 10.883 = 同组+wd=1e-4；差距在噪声内）。
+  - 产物：`reports/extensions/unified_center_l2_hpo/{hpo.json,hpo_summary.json}`；耗时 9m13s（24 组 × 22.7 s 均值）。
+  - **几何隔离修复（本轮前置检查发现并修）**：原 `cache_norm=center_l2` 的均值用全库 1,454 条提示（含 val/test）计算；本轮改为仅用训练集提示拟合均值（`backbones._normalize_bank(ref mask)` + `CachedTextBackbone(fit_hashes=...)`，runner 自动传训练 prompt hashes），报告见 `reports/audit/stage1_check.py`（ALL PASS）。
+- **统一配置**：`config_unified_center_l2.yaml`（lr=1e-4, wd=0, dropout=0.1, d_model=128, cache_norm=center_l2, seeds=[20261222], reuse=false），经 `run_exp.py --overrides` 注入；冻结 `config.yaml` 未改动。
+- **运行**：`reports/runs/unified_center_l2_s20261222/`（exp1–4 全部完成；exp3 含 HF frozen/LoRA 与随机主干；exp4 零训练复用 exp1 预测）。实际墙钟约 44 min（HPO 9 min 另计）。
+- **结果（单 seed nRMSE_cap%，同测试集 29,090 白天点）**：
+  - exp1：`ours_nwp` **12.248**，`ours_hist` 12.631，`patchtst` 13.751，`time_llm` 13.898，`cross_var` 14.968。
+  - exp2：`ours_full` 12.246，`ablation_static_prompt` 12.243，`ablation_concat_fusion` 12.247，`ablation_shuffled_prompt` 12.333，`ablation_no_site` 12.650，`ablation_no_llm` 14.379。
+  - exp3：`random_features_a` 12.232，`route_hf_lora` 12.242，`route_cache` 12.248，`random_backbone_c` 12.628，`random_backbone_b` 12.744，`route_hf_frozen` 12.760。
+- **核查（跑前/跑中/跑后）**：`reports/audit/stage1_check.py` ALL PASS（切分无交集、embargo≥3 天、scaler 仅训练、`ours_hist` 历史功率严格在 cutoff 前、提示确定性、cache 映射完整、center_l2 仅训练均值拟合、测试点无重复计分）；17 个 `*_preds.parquet` 均 29,090 行、键唯一、无 NaN、与冻结 run 的测试集逐点一致；17/17 独立复算 nRMSE 与 `metrics_overall.csv` 差 **0.00e+00**；统一超参在全部变体生效（meta 记录 lr=1e-4、wd=0、dropout 0.1、d_model 128）；HF 路线不受 `cache_norm` 影响。
+- **与冻结首 seed（20261222）对照**：`route_cache` 12.530→12.248（−0.28）、`ours_nwp` 12.495→12.248（−0.25）、`time_llm` 16.940→13.898（−3.04）、`patchtst` 15.115→13.751、`cross_var` 16.811→14.968；`route_hf_lora` 12.258→12.242、`route_hf_frozen` 12.599→12.760、`random_backbone_b` 12.411→12.744、`random_backbone_c` 12.320→12.628、`ablation_no_llm` 13.787→14.379（HF/随机对照与 no_llm 在统一超参下变差，属预期：统一 lr=1e-4 对它们并非最优）。
+- **结论（单 seed、待 5 seed 复核）**：center_l2 几何 + 统一超参下主模型组（ours_nwp/ours_full/static/concat/lora/random_features_a）聚集在 **12.23–12.25%**，差异 <0.03 pp；**“LLM 支路有显著增益”的正面证据在此口径下仍不成立**（random_features_a 12.232、static 12.243 与 ours_full 12.245 同级）；`no_llm` 14.379 在统一 lr 下明显差于主模型，但该变体依赖 `no_llm_match_params`（参数匹配）路径且统一 lr 下无独立调参，差异来源不能单独归因“语言知识”。下一步（§7）仍需 5 seed 重复与统一超参下的显著性检验（本表仅单 seed，无 seed 方差估计）。

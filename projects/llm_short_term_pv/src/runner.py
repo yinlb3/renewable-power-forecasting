@@ -159,6 +159,12 @@ class ExperimentRunner:
         if self._cache_override_path:
             base_cfg = apply_overrides(base_cfg, {'model': {
                         'cache_npz_path': self._cache_override_path}})
+        # cache_norm geometry: estimate centering statistics on train-split
+        # prompts only when the variant is a cache-route model.
+        if base_cfg['model']['llm_mode'] == 'cache':
+            base_cfg = apply_overrides(base_cfg, {'model': {
+                'cache_norm_fit_hashes': list(
+                    bundle.train.prompt_hashes)}})
         model = build_model_by_key(
             key, base_cfg, bundle.train.x_dim, bundle.train.site_dim,
             bundle.train.horizon_len, bundle.train.prompt_hashes,

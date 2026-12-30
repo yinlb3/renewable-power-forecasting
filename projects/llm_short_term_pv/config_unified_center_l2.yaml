@@ -1,0 +1,24 @@
+# Unified hyperparameter overrides for the center_l2 single-seed run.
+# Selected on the validation set by reports/audit/hpo_center_l2.py (seed 20261222).
+# Frozen config.yaml is NOT modified; this file is passed via --overrides.
+training:
+  learning_rate: 0.0001
+  weight_decay: 0.0
+  seeds:
+    - 20261222
+
+model:
+  dropout: 0.1
+  d_model: 128
+  cache_norm: 'center_l2'
+
+metrics:
+  n_boot: 2000
+
+estimates:
+  enabled: false
+
+experiments:
+  artifacts:
+    reuse: false
+    source_dirs: []

@@ -140,6 +140,7 @@ model:
     projects/llm_short_term_pv/reports/cache/qwen35_2b_prompt_cache.npz
   cache_random_init: false
   cache_norm: 'none'
+  cache_norm_fit_hashes: []
   random_init_backbone: false
   allow_toy_backbone: false
   toy_vocab_size: 512

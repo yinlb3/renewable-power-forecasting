@@ -55,9 +55,19 @@ def main() -> int:
         '--run-dir', type=Path,
         default=None, help='New output dir (must not exist).'
     )
+    parser.add_argument(
+        '--overrides', type=Path, default=None,
+        help='Optional YAML override file (deep merged onto --config).'
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    if args.overrides is not None:
+        from src.config import apply_overrides as _apply_ovr
+        import yaml as _yaml
+        with Path(args.overrides).open('r', encoding='utf-8') as fh:
+            _ov = _yaml.safe_load(fh) or {}
+        cfg = _apply_ovr(cfg, _ov)
     plan = build_plan(cfg)
     if args.list:
         for k in sorted(plan.keys()):

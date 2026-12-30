@@ -137,6 +137,9 @@ def validate_config(cfg: dict) -> None:
     m = cfg['model']
     if m['llm_mode'] not in ('cache', 'hf_frozen', 'hf_lora', 'none'):
         raise ValueError(f"Invalid model.llm_mode: {m['llm_mode']}")
+    if str(m.get('cache_norm', 'none')) not in (
+            'none', 'center', 'l2', 'center_l2', 'whiten'):
+        raise ValueError('Invalid model.cache_norm.')
     if m['num_encoder_type'] not in ('patch_attn', 'cross_var_attn', 'gdn_ssm'):
         raise ValueError('Invalid model.num_encoder_type.')
     if m['quant_bits'] not in (16, 8, 4):

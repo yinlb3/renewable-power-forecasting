@@ -83,13 +83,23 @@ def _make_random_bank(shape: tuple[int, int], seed: int) -> np.ndarray:
     return arr.astype(np.float32)
 
 
-def _normalize_bank(vecs: np.ndarray, mode: str) -> np.ndarray:
-    """Apply optional geometry correction to a prompt embedding bank."""
+def _normalize_bank(vecs: np.ndarray, mode: str,
+                    ref: np.ndarray | None = None) -> np.ndarray:
+    """Apply optional geometry correction to a prompt embedding bank.
+
+    ``ref`` is an optional 1D boolean mask selecting the rows used to
+    estimate the centering mean (e.g. train-split prompts only). When None
+    the whole bank mean is used (legacy behavior).
+    """
     v = np.asarray(vecs, dtype=np.float64)
     m = str(mode).lower()
     if m in ('none', ''):
         return v.astype(np.float32)
-    c = v - v.mean(axis=0, keepdims=True)
+    if ref is None:
+        mu = v.mean(axis=0, keepdims=True)
+    else:
+        mu = v[np.asarray(ref, dtype=bool)].mean(axis=0, keepdims=True)
+    c = v - mu
     if m == 'center':
         return c.astype(np.float32)
     if m == 'l2':
@@ -114,7 +124,8 @@ class CachedTextBackbone(nn.Module):
     def __init__(self, prompt_hashes: list[str], cache_npz_path: str,
                  out_dim: int, allow_mock: bool,
                  random_features: bool = False,
-                 seed: int = 0, norm: str = 'none') -> None:
+                 seed: int = 0, norm: str = 'none',
+                 fit_hashes: list[str] | None = None) -> None:
         super().__init__()
         self._fixed = False
         self._out_dim = int(out_dim)
@@ -123,11 +134,19 @@ class CachedTextBackbone(nn.Module):
         if not cache_npz_path:
             raise ValueError(
                 'model.cache_npz_path is empty for llm_mode=cache.')
-        _, vecs, _ = load_cache_meta_vectors(cache_npz_path, allow_mock)
+        hashes, vecs, _ = load_cache_meta_vectors(cache_npz_path, allow_mock)
         if self._random_features:
             vecs = _make_random_bank(vecs.shape, seed)
         else:
-            vecs = _normalize_bank(vecs, self._norm)
+            ref = None
+            if fit_hashes:
+                pos = {h: i for i, h in enumerate(hashes)}
+                sel = [pos[h] for h in dict.fromkeys(fit_hashes)
+                       if h in pos]
+                if sel:
+                    ref = np.zeros(len(hashes), dtype=bool)
+                    ref[sel] = True
+            vecs = _normalize_bank(vecs, self._norm, ref)
         self.register_buffer('_bank', torch.from_numpy(vecs.copy()))
         self._proj = nn.Linear(int(vecs.shape[1]), self._out_dim)
 
@@ -372,6 +391,7 @@ def build_text_encoder(cfg: dict, prompt_hashes: list[str]):
             random_features=bool(m.get('cache_random_init', False)),
             seed=int(cfg.get('seed', 0)),
             norm=str(m.get('cache_norm', 'none')),
+            fit_hashes=list(m.get('cache_norm_fit_hashes', []) or []) or None,
         )
     if bool(m['allow_toy_backbone']):
         return ToyTextBackbone(m, True, mode == 'hf_lora')
