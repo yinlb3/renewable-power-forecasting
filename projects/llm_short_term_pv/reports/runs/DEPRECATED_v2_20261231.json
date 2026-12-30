@@ -1,0 +1,9 @@
+{
+ "deprecated_runs": [
+  "projects/llm_short_term_pv/reports/runs/unified_center_l2_s20261222"
+ ],
+ "reason": "old code before center_l2 leakage fix / no ArtifactReuse config fingerprint / random_features_a bank not run-seed dependent / non-deterministic kernels",
+ "date": "2026-12-31",
+ "new_run_prefix": "projects/llm_short_term_pv/reports/runs/v2_main_s<seed> (per_station) and v2_gc_s<seed> (global_calendar)",
+ "reuse": false
+}

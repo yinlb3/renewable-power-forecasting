@@ -1,0 +1,31 @@
+{
+  "tag": "exp2",
+  "label": "ablation_shuffled_prompt",
+  "seed": 20261222,
+  "overrides": {
+    "prompt": {
+      "control": "shuffled"
+    }
+  },
+  "config_fp": "eb2aa9d3dba73e2e77956bbb8ce376c7d950b4d62a51ce1a85acca54518ef592",
+  "rows": 29090,
+  "timing": {
+    "seed": 20261222,
+    "model": "ablation_shuffled_prompt",
+    "wall_seconds": 42.03463159990497,
+    "train_seconds": 41.97752930002753,
+    "predict_seconds": 0.0,
+    "peak_vram_gb": 0.086742016,
+    "best_epoch": 11,
+    "epochs_ran": 17,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0,
+    "best_val_loss": 0.01129538073603596,
+    "trainable_params": 781953,
+    "total_params": 781953,
+    "n_train": 1908,
+    "n_val": 42,
+    "n_test": 84,
+    "config_fp": "eb2aa9d3dba73e2e77956bbb8ce376c7d950b4d62a51ce1a85acca54518ef592"
+  }
+}

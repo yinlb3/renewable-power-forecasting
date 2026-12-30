@@ -64,6 +64,16 @@ python -X utf8 projects/llm_short_term_pv/run_exp.py --exp 1,4 \
 - `ml` 环境：Python 3.13，torch 2.15.0+cu134，transformers 5.27.1，bitsandbytes 0.51.0，flash-linear-attention 0.6.2，triton-windows 3.9.0，numpy/pandas/pyarrow/PyYAML/scipy/tqdm。
 - 路线 B/C 使用 HF safetensors（非 GGUF）；路线 C 使用原生 PyTorch LoRA（`src/lora.py`，不依赖 peft）；路线 C 禁止将预测功率反馈为输入（`strategy.autoregressive_power_feedback` 固定 `false`）。
 
+## V2 运行与新增脚本（2026-12-31）
+
+- `run_v2.py`：v2 统一协议 runner（`--protocol per_station|global_calendar`，`--base-yaml config_v2_base.yaml`，`--seeds`，`--exp 1,2,3,4`，`--resume` 复用同目录已完成产物，`--mode list`）。输出 `v2_main_s<seed>/` 或 `v2_gc_s<seed>/`。
+- `config_v2_base.yaml`：v2 统一超参覆盖（lr=1e-4, wd=0, dropout=0.1, d_model=128, center_l2）；`config_v2_extra.yaml`：seed 2–5 列表。
+- `stats_v2.py`：5 seed 平均预测 + 日块 bootstrap、配对差 CI、Holm/BH 校正。
+- `trad_baselines_v2.py`：传统基线统一口径（LGBM/Ridge/气候/持续性，两协议）。
+- `prompt_diversity.py`：提示模板数/字符 Jaccard/token 长度/嵌入有效秩与线性探针。
+- `reports/audit/stage2_check.py`：阶段检查（17 项）；`reports/audit/hpo_v2.py`：验证集 HPO 复核；`reports/audit/verify_v2_run.py`：run 目录独立审计。
+- 缓存：`reports/cache/qwen35_2b_prompt_cache_gc_merged.npz`（1527×2048，旧 1454 + gc 73 合并）。
+
 ## License
 
 MIT（与 `renewable-power-forecasting` 仓库一致）。

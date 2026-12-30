@@ -1,0 +1,31 @@
+{
+  "tag": "exp2",
+  "label": "ablation_no_llm",
+  "seed": 20261222,
+  "overrides": {
+    "model": {
+      "llm_mode": "none"
+    }
+  },
+  "config_fp": "68f6aaceca46c1a4416bbc51b9b0db23e1c1af3c438777d5311bdde5b5161a3f",
+  "rows": 29090,
+  "timing": {
+    "seed": 20261222,
+    "model": "ablation_no_llm",
+    "wall_seconds": 47.04699949990027,
+    "train_seconds": 46.96329049998894,
+    "predict_seconds": 0.0,
+    "peak_vram_gb": 0.12889088,
+    "best_epoch": 11,
+    "epochs_ran": 17,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0,
+    "best_val_loss": 0.015398088266097364,
+    "trainable_params": 781947,
+    "total_params": 781947,
+    "n_train": 1908,
+    "n_val": 42,
+    "n_test": 84,
+    "config_fp": "68f6aaceca46c1a4416bbc51b9b0db23e1c1af3c438777d5311bdde5b5161a3f"
+  }
+}

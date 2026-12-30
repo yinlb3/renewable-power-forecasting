@@ -23,13 +23,14 @@ class NwpLlmForecaster(nn.Module):
     """
 
     def __init__(self, cfg: dict, x_dim: int, site_dim: int, horizon_len: int,
-                 prompt_hashes: list[str]) -> None:
+                 prompt_hashes: list[str],
+                 run_seed: int | None = None) -> None:
         super().__init__()
         self._d = int(cfg['model']['d_model'])
         self._llm_mode = str(cfg['model']['llm_mode'])
         self._inject = str(cfg['site']['inject_mode'])
         self._use_site = bool(cfg['site']['use_local_features'])
-        self._llm = build_text_encoder(cfg, prompt_hashes)
+        self._llm = build_text_encoder(cfg, prompt_hashes, run_seed)
         self._enc = build_num_encoder(cfg, x_dim, horizon_len)
         self._head = nn.Sequential(
             nn.Linear(self._d, self._d), nn.SiLU(),

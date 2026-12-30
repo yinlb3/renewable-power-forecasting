@@ -1,0 +1,31 @@
+{
+  "tag": "exp3",
+  "label": "route_hf_lora",
+  "seed": 20261222,
+  "overrides": {
+    "model": {
+      "llm_mode": "hf_lora"
+    }
+  },
+  "config_fp": "45483a37f86ceefb3d90fe7af04a6f212abcdbeca7eccd0b4cd9c3bd05f248e4",
+  "rows": 29090,
+  "timing": {
+    "seed": 20261222,
+    "model": "route_hf_lora",
+    "wall_seconds": 374.0665128000546,
+    "train_seconds": 369.8357379999943,
+    "predict_seconds": 0.0,
+    "peak_vram_gb": 11.327482368,
+    "best_epoch": 4,
+    "epochs_ran": 10,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0,
+    "best_val_loss": 0.011808319194685845,
+    "trainable_params": 2518657,
+    "total_params": 1884343745,
+    "n_train": 1908,
+    "n_val": 42,
+    "n_test": 84,
+    "config_fp": "45483a37f86ceefb3d90fe7af04a6f212abcdbeca7eccd0b4cd9c3bd05f248e4"
+  }
+}

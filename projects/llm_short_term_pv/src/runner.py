@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-29
-# Modified: 2026-12-30
+# Modified: 2026-12-31
 # @author yinlb
 """Experiment runner orchestrating models, seeds, core metrics and outputs."""
 
@@ -9,12 +9,14 @@ import gc
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import torch
 
 from .artifacts import ArtifactReuse
 from .backbones import (
     build_lookup_indices, load_cache_meta_vectors, tokenize_prompts,
 )
+from .artifacts import config_fingerprint, data_fingerprint
 from .estimator import RunTimeEstimator
 from .bundle import DataBundle, build_data_bundle
 from .config import apply_overrides, save_json
@@ -45,6 +47,18 @@ def _toy_tokens(texts: list[str], vocab: int, max_len: int
         ids[i, :span] = seq
         mask[i, :span] = 1
     return ids, mask
+
+
+def _direct_exp1_frames(out_dir: Path, labels: list[str], seed: int
+                        ) -> dict:
+    """On-disk exp1 frames for exp4 when reuse is disabled."""
+    frames = {}
+    for lb in labels:
+        pp = Path(out_dir) / f'exp1_{lb}_s{seed}_preds.parquet'
+        mp = Path(out_dir) / f'exp1_{lb}_s{seed}_meta.json'
+        if pp.is_file() and mp.is_file():
+            frames[lb] = pd.read_parquet(pp)
+    return frames
 
 
 class ExperimentRunner:
@@ -145,8 +159,10 @@ class ExperimentRunner:
                     'model': {'allow_toy_backbone': True}})
         key = entry['key']
         label = entry['label']
+        arm_cfg_fp = config_fingerprint(base_cfg)
         if reuse is not None:
-            found = reuse.find(tag, label, int(seed))
+            found = reuse.find(tag, label, int(seed),
+                               expect_fp={'cfg_fp': arm_cfg_fp})
             if found is not None:
                 return found
         set_seed(int(seed))
@@ -168,6 +184,7 @@ class ExperimentRunner:
         model = build_model_by_key(
             key, base_cfg, bundle.train.x_dim, bundle.train.site_dim,
             bundle.train.horizon_len, bundle.train.prompt_hashes,
+            run_seed=int(seed),
         )
         desc = f'{tag}-{label}-s{seed}'
         trainer = Trainer(base_cfg, model)
@@ -183,8 +200,14 @@ class ExperimentRunner:
         hist['total_params'] = int(sum(p.numel() for p in model.parameters()))
         frame = flatten_predictions(ds_copies['test'
             ], preds, label, base_cfg)
+        ds_test = ds_copies['test']
+        hist['config_fp'] = arm_cfg_fp
+        hist['data_fp'] = data_fingerprint(
+            frame, len(ds_copies['train']), len(ds_copies['val']),
+            len(ds_test))
         if reuse is not None:
-            reuse.save(tag, label, int(seed), frame, hist)
+            reuse.save(tag, label, int(seed), frame, hist,
+                       cfg_fp=arm_cfg_fp, data_fp=hist['data_fp'])
         else:
             pred_file = out_dir / f'{tag}_{label}_s{seed}_preds.parquet'
             # Save compact MW predictions on unique keys for later inspection.
@@ -227,9 +250,19 @@ class ExperimentRunner:
                     for sd in use_seeds:
                         frames = {}
                         for lb in e1_labels:
-                            found = reuse.find('exp1', lb, int(sd))
+                            arm_ov = next(
+                                (e['overrides'] for e in plan[1]['entries']
+                                 if e['label'] == lb), {})
+                            arm_cfg = apply_overrides(self._cfg, arm_ov)
+                            found = reuse.find(
+                                'exp1', lb, int(sd),
+                                expect_fp={
+                                    'cfg_fp': config_fingerprint(arm_cfg)})
                             if found is not None:
                                 frames[lb] = found[0]
+                        if len(frames) < len(e1_labels):
+                            frames = _direct_exp1_frames(out_dir, e1_labels,
+                                                         int(sd))
                         if len(frames) == len(e1_labels):
                             exp1_merged_by_seed[int(sd)] = (
                                 merge_model_predictions(frames, e1_labels))
@@ -246,7 +279,6 @@ class ExperimentRunner:
                     c_df['seed'] = sd
                     lead_parts.append(l_df)
                     cs_parts.append(c_df)
-                import pandas as pd
                 pd.concat(lead_parts, ignore_index=True
                 ).to_csv(out_dir / 'exp4_by_lead_day.csv', index=False)
                 pd.concat(cs_parts, ignore_index=True
@@ -263,7 +295,6 @@ class ExperimentRunner:
                     labels[0] if labels else '')
             ov_rows, ci_rows, co_rows, dm_rows = [], [], [], []
             lead_rows, cs_rows, time_rows = [], [], []
-            import pandas as pd
             for sd in use_seeds:
                 frames = {}
                 for entry in spec['entries']:

@@ -1,0 +1,27 @@
+{
+  "tag": "exp1",
+  "label": "patchtst",
+  "seed": 20261222,
+  "overrides": {},
+  "config_fp": "524db0fd1bac3db2680f65b04df479c6a6ab0ad53d5b73e1fbb4ecda07292035",
+  "rows": 29090,
+  "timing": {
+    "seed": 20261222,
+    "model": "patchtst",
+    "wall_seconds": 34.70064389996696,
+    "train_seconds": 34.595454899943434,
+    "predict_seconds": 0.0,
+    "peak_vram_gb": 0.069610496,
+    "best_epoch": 11,
+    "epochs_ran": 17,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0,
+    "best_val_loss": 0.016256132695291723,
+    "trainable_params": 2862240,
+    "total_params": 2862240,
+    "n_train": 1908,
+    "n_val": 42,
+    "n_test": 84,
+    "config_fp": "524db0fd1bac3db2680f65b04df479c6a6ab0ad53d5b73e1fbb4ecda07292035"
+  }
+}

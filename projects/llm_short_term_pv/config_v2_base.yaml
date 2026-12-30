@@ -1,0 +1,23 @@
+# V2 unified-protocol base overrides (merged on top of config.yaml and
+# config.local.yaml by run_v2.py). Frozen canonical config.yaml unchanged.
+# Protocol (per_station / global_calendar) is chosen on the CLI; for
+# global_calendar run_v2.py points cache_npz_path at the merged gc cache.
+model:
+  cache_norm: 'center_l2'
+  dropout: 0.1
+  d_model: 128
+
+training:
+  learning_rate: 0.0001
+  weight_decay: 0.0
+
+metrics:
+  n_boot: 2000
+
+experiments:
+  artifacts:
+    reuse: false
+    source_dirs: []
+
+estimates:
+  enabled: false

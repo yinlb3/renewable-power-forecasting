@@ -1,0 +1,98 @@
+[
+  {
+    "protocol": "per_station",
+    "n_windows": 2034,
+    "n_unique_texts": 1454,
+    "unique_ratio": 0.7148475909537857,
+    "n_template_forms": 4,
+    "char_bigram_jaccard_mean": 0.7288586732723995,
+    "char_bigram_jaccard_median": 0.7142857142857143,
+    "cache_path": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\reports\\cache\\qwen35_2b_prompt_cache.npz",
+    "cache_missing_hashes": 0,
+    "embedding_geometry": {
+      "n": 1454,
+      "dim": 2048,
+      "cos_mean": 0.9987810869111804,
+      "cos_std": 0.0007407432554622088,
+      "cos_min": 0.997609608353339,
+      "pc1_var_share": 0.5044837013033568,
+      "effective_rank": 4.487700045077311
+    },
+    "probe": {
+      "rad_level_r2": 0.7351255236036827
+    },
+    "tokens": {
+      "tok_min": 127,
+      "tok_max": 129,
+      "tok_mean": 128.8363136176066,
+      "tok_truncated_share": 0.843878954607978
+    },
+    "n_train": 1908,
+    "n_val": 42,
+    "n_test": 84
+  },
+  {
+    "protocol": "global_calendar",
+    "n_windows": 1891,
+    "n_unique_texts": 1362,
+    "unique_ratio": 0.7202538339502909,
+    "n_template_forms": 4,
+    "char_bigram_jaccard_mean": 0.7288151810030424,
+    "char_bigram_jaccard_median": 0.7142857142857143,
+    "cache_path": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\reports\\cache\\qwen35_2b_prompt_cache_gc_merged.npz",
+    "cache_missing_hashes": 0,
+    "embedding_geometry": {
+      "n": 1362,
+      "dim": 2048,
+      "cos_mean": 0.9987947318550264,
+      "cos_std": 0.0007383658192573674,
+      "cos_min": 0.997609608353339,
+      "pc1_var_share": 0.5038916518553175,
+      "effective_rank": 4.50993860779178
+    },
+    "probe": {
+      "rad_level_r2": 0.7338649007301943
+    },
+    "tokens": {
+      "tok_min": 127,
+      "tok_max": 129,
+      "tok_mean": 128.83259911894274,
+      "tok_truncated_share": 0.8406754772393539
+    },
+    "n_train": 1743,
+    "n_val": 49,
+    "n_test": 99
+  },
+  {
+    "protocol": "per_station_rich",
+    "n_windows": 2034,
+    "n_unique_texts": 2034,
+    "unique_ratio": 1.0,
+    "n_template_forms": 594,
+    "char_bigram_jaccard_mean": 0.7359730517928629,
+    "char_bigram_jaccard_median": 0.7325581395348837,
+    "cache_path": "D:\\Project\\renewable-power-forecasting\\projects\\llm_short_term_pv\\reports\\cache\\qwen35_2b_prompt_cache_rich.npz",
+    "cache_missing_hashes": 0,
+    "embedding_geometry": {
+      "n": 2034,
+      "dim": 2048,
+      "cos_mean": 0.9953833650709575,
+      "cos_std": 0.003759174067603227,
+      "cos_min": 0.9704558498024469,
+      "pc1_var_share": 0.5494417881529576,
+      "effective_rank": 8.56142190092964
+    },
+    "probe": {
+      "rad_level_r2": 0.856377122265911
+    },
+    "tokens": {
+      "tok_min": 408,
+      "tok_max": 415,
+      "tok_mean": 414.21779744346117,
+      "tok_truncated_share": 0.0
+    },
+    "n_train": 1908,
+    "n_val": 42,
+    "n_test": 84
+  }
+]

@@ -1,0 +1,144 @@
+{
+  "per_station_day_disjoint": {
+    "ok": true,
+    "detail": {
+      "overlap_days": 0
+    }
+  },
+  "embargo_gap_days_min": {
+    "ok": true,
+    "detail": {
+      "min_gap": 3
+    }
+  },
+  "scaler_train_only": {
+    "ok": true,
+    "detail": {
+      "max_abs_diff": 0.0
+    }
+  },
+  "x_dim_18": {
+    "ok": true,
+    "detail": {
+      "x_dim": 18
+    }
+  },
+  "prompt_deterministic": {
+    "ok": true,
+    "detail": {
+      "len_text0": 174
+    }
+  },
+  "cache_map_complete": {
+    "ok": true,
+    "detail": {
+      "unique_hashes": 1454,
+      "cache_rows": 1454
+    }
+  },
+  "center_l2_train_only": {
+    "ok": true,
+    "detail": {
+      "max_abs_diff": 3.0919909477233887e-07,
+      "n_train_prompts": 1334
+    }
+  },
+  "test_points_unique": {
+    "ok": true,
+    "detail": {
+      "n_points": 29090,
+      "double_scored": 0
+    }
+  },
+  "gc_day_disjoint": {
+    "ok": true,
+    "detail": {
+      "overlap_days": 0
+    }
+  },
+  "gc_station05_train_zero": {
+    "ok": true,
+    "detail": {
+      "per_station_train_days": {
+        "station00": 194,
+        "station01": 242,
+        "station02": 217,
+        "station03": 47,
+        "station04": 242,
+        "station06": 220,
+        "station07": 242,
+        "station08": 239,
+        "station09": 154
+      }
+    }
+  },
+  "gc_cache_map_complete": {
+    "ok": true,
+    "detail": {
+      "unique_hashes": 1362,
+      "cache_rows": 1527,
+      "gc_windows": [
+        1743,
+        49,
+        99
+      ]
+    }
+  },
+  "gc_test_calendar_unified": {
+    "ok": true,
+    "detail": {
+      "n_stations": 10,
+      "min_set": [
+        "2019-04-06"
+      ],
+      "window_starts": [
+        "2019-04-06",
+        "2019-04-13",
+        "2019-04-20",
+        "...",
+        "2019-06-09",
+        "2019-06-11"
+      ],
+      "n_windows": 99
+    }
+  },
+  "stride7_train_windows": {
+    "ok": true,
+    "detail": {
+      "n_train": 277,
+      "expected_from_split": 277,
+      "n_val": 42,
+      "n_test": 84
+    }
+  },
+  "reuse_fingerprint": {
+    "ok": true,
+    "detail": {
+      "same_cfg_reused": true,
+      "diff_cfg_rejected": true,
+      "legacy_rejected": true
+    }
+  },
+  "random_bank_seed": {
+    "ok": true,
+    "detail": {
+      "same_seed_equal": true,
+      "diff_seed_differ": true
+    }
+  },
+  "external_hist_rejected": {
+    "ok": true,
+    "detail": {}
+  },
+  "determinism_flags": {
+    "ok": true,
+    "detail": {
+      "cudnn_deterministic": true,
+      "use_det_algo": true
+    }
+  },
+  "_summary": {
+    "fails": [],
+    "n_checks": 17
+  }
+}

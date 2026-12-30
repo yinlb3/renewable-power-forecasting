@@ -377,8 +377,13 @@ class HFTextBackbone(nn.Module):
         raise RuntimeError('HFTextBackbone cannot be deep-copied safely.')
 
 
-def build_text_encoder(cfg: dict, prompt_hashes: list[str]):
-    """Build text encoder for model.llm_mode; None for mode='none'."""
+def build_text_encoder(cfg: dict, prompt_hashes: list[str],
+                       run_seed: int | None = None):
+    """Build text encoder for model.llm_mode; None for mode='none'.
+
+    ``run_seed`` is the active training seed; random feature banks use
+    it so different seeds draw different banks (falls back to cfg seed).
+    """
     m = cfg['model']
     mode = m['llm_mode']
     out_dim = int(m['d_model'])
@@ -386,10 +391,12 @@ def build_text_encoder(cfg: dict, prompt_hashes: list[str]):
         return None
     if mode == 'cache':
         allow_mock = bool(m['allow_toy_backbone'])
+        eff_seed = int(run_seed) if run_seed is not None else int(
+            cfg['_run_seed'] if '_run_seed' in cfg else cfg['seed'])
         return CachedTextBackbone(
             prompt_hashes, m['cache_npz_path'], out_dim, allow_mock,
             random_features=bool(m.get('cache_random_init', False)),
-            seed=int(cfg.get('seed', 0)),
+            seed=eff_seed,
             norm=str(m.get('cache_norm', 'none')),
             fit_hashes=list(m.get('cache_norm_fit_hashes', []) or []) or None,
         )
@@ -413,3 +420,65 @@ def tokenize_prompts(prompts: list[str], tokenizer, max_tokens: int):
     ids = np.asarray(enc['input_ids'], dtype=np.int64)
     mask = np.asarray(enc['attention_mask'], dtype=np.int64)
     return ids, mask
+
+
+def merge_cache_npz(base_path: str, extra_paths: list[str], out_path: str,
+                    allow_mock: bool = False) -> dict:
+    """Merge prompt caches into one npz, refusing conflicting vectors.
+
+    ``base_path`` and ``extra_paths`` are npz caches with hashes/vectors.
+    Shared hashes must agree within 1e-3 max abs diff, otherwise raise.
+    Returns summary counts; never overwrites an existing ``out_path``.
+    """
+    from pathlib import Path
+    import json
+    dst = Path(out_path)
+    if dst.exists():
+        raise FileExistsError(f'Refusing to overwrite cache: {dst}')
+    all_h, vecs, meta = [], [], {}
+    seen = set()
+
+    def _absorb(path):
+        hs, vc, is_mock = load_cache_meta_vectors(str(path), allow_mock)
+        if is_mock and not allow_mock:
+            raise ValueError(f'Mock cache rejected: {path}')
+        added = 0
+        dups = 0
+        for h, v in zip(hs, vc):
+            if h in seen:
+                idx = all_h.index(h)
+                diff = float(np.max(np.abs(vecs[idx] - v)))
+                if diff > 1e-3:
+                    raise ValueError(
+                        f'Conflicting vector for hash {h[:12]} '
+                        f'(max abs diff {diff:.4f}) from {path}')
+                dups += 1
+                continue
+            seen.add(h)
+            all_h.append(h)
+            vecs.append(v)
+            added += 1
+        return added, dups
+
+    a0, d0 = _absorb(base_path)
+    tot_add, tot_dup = a0, d0
+    for p in extra_paths:
+        a, d = _absorb(p)
+        tot_add += a
+        tot_dup += d
+    vec = np.stack(vecs).astype(np.float32)
+    dim = int(vec.shape[1])
+    meta = {
+        'mock': False, 'backend': 'merge', 'pooling': 'mean', 'dim': dim,
+        'count': int(len(all_h)), 'sources': [str(base_path)] +
+        [str(p) for p in extra_paths],
+    }
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(
+        dst,
+        hashes=np.asarray(all_h),
+        vectors=vec,
+        meta=np.asarray(json.dumps(meta, ensure_ascii=False)),
+    )
+    return {'count': len(all_h), 'added': tot_add, 'duplicates': tot_dup,
+            'dim': dim, 'out': str(dst)}

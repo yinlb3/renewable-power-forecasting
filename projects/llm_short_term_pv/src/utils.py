@@ -50,12 +50,18 @@ def progress_iter(items, total: int, desc: str, step_pct: float = 2.0):
 
 
 def set_seed(seed: int) -> None:
-    """Seed Python, NumPy and PyTorch RNGs for reproducibility."""
+    """Seed RNGs and enable deterministic cuDNN/algorithm kernels."""
     random.seed(seed)
     np.random.seed(seed % (2**32))
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+        try:
+            torch.use_deterministic_algorithms(True, warn_only=True)
+        except (TypeError, RuntimeError):
+            pass
 
 
 def resolve_path(cfg_path: str) -> Path:

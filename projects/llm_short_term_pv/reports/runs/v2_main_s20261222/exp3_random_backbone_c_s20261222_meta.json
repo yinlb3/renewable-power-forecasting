@@ -1,0 +1,32 @@
+{
+  "tag": "exp3",
+  "label": "random_backbone_c",
+  "seed": 20261222,
+  "overrides": {
+    "model": {
+      "llm_mode": "hf_lora",
+      "random_init_backbone": true
+    }
+  },
+  "config_fp": "06077ffad95fd3d194bb863838cc944139af08d9b9d952f38c039806b0ca9ce8",
+  "rows": 29090,
+  "timing": {
+    "seed": 20261222,
+    "model": "random_backbone_c",
+    "wall_seconds": 629.7744474000065,
+    "train_seconds": 613.2916881999699,
+    "predict_seconds": 0.0,
+    "peak_vram_gb": 11.327482368,
+    "best_epoch": 11,
+    "epochs_ran": 17,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0,
+    "best_val_loss": 0.011895009715642248,
+    "trainable_params": 2518657,
+    "total_params": 1884343745,
+    "n_train": 1908,
+    "n_val": 42,
+    "n_test": 84,
+    "config_fp": "06077ffad95fd3d194bb863838cc944139af08d9b9d952f38c039806b0ca9ce8"
+  }
+}

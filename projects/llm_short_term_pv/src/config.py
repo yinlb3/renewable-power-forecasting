@@ -71,10 +71,21 @@ def validate_config(cfg: dict) -> None:
     sp = cfg['split']
     if sp['mode'] not in ('per_station', 'global_calendar'):
         raise ValueError(f"Invalid split.mode: {sp['mode']}")
+    if sp['mode'] == 'global_calendar' and str(cfg['strategy'][
+            'full_horizon_nwp_source']) != 'pvod_window_stack':
+        raise ValueError(
+            'split.mode=global_calendar requires pvod_window_stack source.')
+    if sp['mode'] == 'global_calendar' and bool(cfg['data'][
+            'include_history_power']):
+        raise ValueError(
+            'global_calendar forbids include_history_power (station05 has '
+            'no train days; history lags would cross the global cutoff).')
     if not (0.0 < sp['pos1'] < sp['pos2'] < 1.0):
         raise ValueError('split requires 0 < pos1 < pos2 < 1.')
     if sp['embargo_steps'] < 0 or sp['window_stride_days'] < 1:
         raise ValueError('split embargo_steps >= 0 and stride >= 1.')
+    if int(sp['window_stride_days']) > int(sp['window_days']):
+        raise ValueError('split.window_stride_days must be <= window_days.')
     if sp['window_days'] < 1:
         raise ValueError('split.window_days must be positive.')
 
@@ -164,6 +175,12 @@ def validate_config(cfg: dict) -> None:
     art = cfg['experiments']['artifacts']
     if not isinstance(art['source_dirs'], list):
         raise ValueError('experiments.artifacts.source_dirs must be a list.')
+    if str(cfg['strategy']['full_horizon_nwp_source']
+          ) == 'external_runs' and bool(
+              cfg['data'].get('include_history_power', False)):
+        raise ValueError(
+            'data.include_history_power is not implemented for '
+            'external_runs; disable it or select pvod_window_stack.')
     if not isinstance(cfg['metrics']['dm_enabled'], bool):
         raise ValueError('metrics.dm_enabled must be boolean.')
     est = cfg['estimates']

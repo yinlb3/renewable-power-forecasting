@@ -1,0 +1,27 @@
+{
+  "tag": "exp1",
+  "label": "cross_var",
+  "seed": 20261222,
+  "overrides": {},
+  "config_fp": "524db0fd1bac3db2680f65b04df479c6a6ab0ad53d5b73e1fbb4ecda07292035",
+  "rows": 29090,
+  "timing": {
+    "seed": 20261222,
+    "model": "cross_var",
+    "wall_seconds": 34.46089840005152,
+    "train_seconds": 34.44048200000543,
+    "predict_seconds": 0.0,
+    "peak_vram_gb": 0.054496256,
+    "best_epoch": 11,
+    "epochs_ran": 17,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0,
+    "best_val_loss": 0.01661731138648022,
+    "trainable_params": 2032800,
+    "total_params": 2032800,
+    "n_train": 1908,
+    "n_val": 42,
+    "n_test": 84,
+    "config_fp": "524db0fd1bac3db2680f65b04df479c6a6ab0ad53d5b73e1fbb4ecda07292035"
+  }
+}

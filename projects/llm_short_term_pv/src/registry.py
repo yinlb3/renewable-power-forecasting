@@ -21,7 +21,8 @@ NON_DL_TOKENS = (
 
 
 def build_model_by_key(key: str, cfg: dict, x_dim: int, site_dim: int,
-                       horizon_len: int, prompt_hashes: list[str]):
+                       horizon_len: int, prompt_hashes: list[str],
+                       run_seed: int | None = None):
     """Build one registered deep model with explicit feature dimensions."""
     if key in ('ours', 'ours_nwp', 'ours_hist'):
         c2 = cfg if key == 'ours' else apply_overrides(cfg, {
@@ -33,10 +34,12 @@ def build_model_by_key(key: str, cfg: dict, x_dim: int, site_dim: int,
             site_dim,
             horizon_len,
             prompt_hashes,
+            run_seed=run_seed,
         )
     if key == 'no_llm':
         c2 = apply_overrides(cfg, {'model': {'llm_mode': 'none'}})
-        return NwpLlmForecaster(c2, x_dim, site_dim, horizon_len, prompt_hashes)
+        return NwpLlmForecaster(c2, x_dim, site_dim, horizon_len,
+                                prompt_hashes, run_seed=run_seed)
     if key == 'patchtst':
         return PatchTSTBaseline(cfg, x_dim, horizon_len, site_dim=site_dim)
     if key == 'cross_var':

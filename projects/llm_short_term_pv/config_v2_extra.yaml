@@ -1,0 +1,7 @@
+# Extra seeds for the v2 main protocol (seeds 2-5; seed 1 is 20261222).
+training:
+  seeds:
+    - 261230
+    - 27
+    - 823
+    - 9102

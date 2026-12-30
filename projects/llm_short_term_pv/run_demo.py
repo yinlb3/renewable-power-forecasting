@@ -16,6 +16,7 @@ Usage:
 import argparse
 import ast
 import importlib.util
+import json
 import subprocess
 import sys
 from src.utils import fresh_tmp_dir
@@ -560,6 +561,93 @@ def _test_external_runs_branch(cfg: dict) -> None:
             )} test={len(b.test)}', flush=True)
 
 
+def _test_v2_fixes(cfg: dict) -> None:
+    """Targeted checks for the 4 v2 fixes plus gc protocol and stats."""
+    import tempfile
+    from src.artifacts import ArtifactReuse, config_fingerprint
+    from src.config import apply_overrides as _ao
+    c1 = _ao(cfg, {'estimates': {'enabled': False},
+                   'metrics': {'n_boot': 0}})
+    fp1 = config_fingerprint(c1)
+    c2 = _ao(c1, {'training': {'learning_rate': 0.0007}})
+    fp2 = config_fingerprint(c2)
+    assert fp1 != fp2, 'config fingerprint must depend on lr'
+    assert fp1 == config_fingerprint(_ao(c1, {'training': {'seeds': [1]}})
+                                     ), 'seed must not change fingerprint'
+    # Fix 5: external_runs + history must be rejected by config validation
+    try:
+        _ao(c1, {'strategy': {'full_horizon_nwp_source': 'external_runs'},
+                 'paths': {'external_nwp_parquet': 'x.parquet'},
+                 'data': {'include_history_power': True}})
+    except (ValueError, KeyError):
+        pass
+    else:
+        raise AssertionError('external_runs + history must be rejected')
+    # Fix 6: random bank depends on run seed, not cfg seed
+    b = make_demo_bundle(_ao(c1, {
+        'split': {'window_days': 2}, 'strategy': {'infer_horizon_hours': 48},
+        'model': {'d_model': 16, 'n_heads': 2, 'context_patch_len': 12,
+                  'context_patch_stride': 12, 'allow_toy_backbone': True},
+        'training': {'device': 'cpu'},
+    }), n_days=24, n_stations=2)
+    from src.demo_data import write_mock_cache_npz
+    from src.utils import fresh_tmp_dir
+    all_h = list(dict.fromkeys(b.train.prompt_hashes + b.val.prompt_hashes))
+    cache = write_mock_cache_npz(all_h, fresh_tmp_dir('v2_mock_') /
+                                 'c.npz', 32)
+    cr = _ao(c1, {'model': {'d_model': 16, 'n_heads': 2,
+                            'context_patch_len': 12,
+                            'context_patch_stride': 12,
+                            'allow_toy_backbone': True,
+                            'cache_npz_path': str(cache),
+                            'cache_random_init': True}})
+    from src.registry import build_model_by_key
+    m1 = build_model_by_key('ours', cr, 18, 8, 48, b.train.prompt_hashes,
+                            run_seed=111)
+    m2 = build_model_by_key('ours', cr, 18, 8, 48, b.train.prompt_hashes,
+                            run_seed=222)
+    b1 = m1.llm_branch._bank.detach().clone()
+    b2 = m2.llm_branch._bank.detach().clone()
+    assert not torch.allclose(b1, b2), 'random bank must change with seed'
+    # Fix 4: reuse requires matching fingerprint; legacy artifact skipped
+    tmp = fresh_tmp_dir('v2_fp_')
+    ar = ArtifactReuse(c1, tmp)
+    import pandas as pd
+    fr = pd.DataFrame({'station': ['a'], 'day': ['2020-01-01'],
+                       'slot': [0], 'y': [1.0], 'cap_mw': [2.0],
+                       'lead_day': [1], 'ours_nwp': [0.5]})
+    ar.save('exp1', 'ours_nwp', 1, fr, {}, cfg_fp=fp1)
+    assert ar.find('exp1', 'ours_nwp', 1) is not None
+    assert ar.find('exp1', 'ours_nwp', 1, expect_fp={'cfg_fp': fp2}) is None
+    # legacy meta without fingerprint never reused
+    mp = tmp / 'exp1_ours_nwp_s1_meta.json'
+    meta = json.loads(mp.read_text(encoding='utf-8'))
+    meta.pop('config_fp')
+    mp.write_text(json.dumps(meta), encoding='utf-8')
+    assert ar.find('exp1', 'ours_nwp', 1) is None
+    # determinism flags enabled by set_seed
+    from src.utils import set_seed as _ss
+    _ss(7)
+    assert torch.backends.cudnn.deterministic is True
+    # stats helpers: Holm/BH monotonic and bounded
+    from stats_v2 import _adjust_pvalues
+    adj = _adjust_pvalues({'a': 0.01, 'b': 0.04, 'c': 0.03})
+    for v in adj.values():
+        assert 0.0 <= v['p_holm'] <= 1.0 and 0.0 <= v['p_bh'] <= 1.0
+        assert v['p_holm'] >= v['p_bh'] - 1e-12
+    # gc protocol rejected with history; accepted for pvod
+    g = _ao(c1, {'split': {'mode': 'global_calendar'}})
+    assert g['split']['mode'] == 'global_calendar'
+    try:
+        _ao(c1, {'split': {'mode': 'global_calendar'},
+                 'data': {'include_history_power': True}})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('gc + history must be rejected')
+    print('v2 fixes checks PASSED.', flush=True)
+
+
 def main() -> int:
     """Run all local tests in sequence with progress reporting."""
     parser = argparse.ArgumentParser(
@@ -596,6 +684,7 @@ def main() -> int:
         ('external_runs_branch', _test_external_runs_branch),
         ('runner_demo_all_exps', _test_runner_demo),
         ('optional_real_qwen35', _test_real_hf_if_available),
+        ('v2_fixes', _test_v2_fixes),
     ]
     cfg = load_config(args.config)
     t0 = time.time()

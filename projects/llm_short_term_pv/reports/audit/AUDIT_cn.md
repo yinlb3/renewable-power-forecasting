@@ -147,3 +147,13 @@
 - 传统基线：`python projects/llm_short_term_pv/reports/audit/tab_baselines.py`
 - 扩展套件：`python projects/llm_short_term_pv/reports/audit/run_extensions.py --suite {exp1,cache_prompt,split}`
 - 配对汇总：`python projects/llm_short_term_pv/reports/audit/summarize_ext.py <suite> <base>`
+
+## 8. 2026-12-31 附录：V2 修复与复现核查
+
+- **缺陷 4（ArtifactReuse 无指纹）**：`src/artifacts.py` 增加 `config_fingerprint`（data/protocol/split/strategy/features/target/site/prompt/model/training，去 seed 相关项）与 `data_fingerprint`（测试键/y/cap + 划分样本数）；`find` 要求 `config_fp` 匹配，旧无指纹产物一律不复用；`save` 写入两个指纹。验证：同指纹复用、异指纹拒绝、旧 meta 拒绝（stage2 `reuse_fingerprint` PASS；runner demo 全通过）。
+- **缺陷 5（external_runs 历史功率静默全零）**：`bundle._ext_ds` 原对 `include_history_power` 拼接零矩阵；现由 `config.validate_config` 直接拒绝 `external_runs` + `include_history_power=True`（报错而非静默）。验证：`external_hist_rejected` PASS。
+- **缺陷 6（random_features_a 固定 cfg seed）**：`run_seed` 由 runner 传入 registry→NwpLlmForecaster→build_text_encoder→CachedTextBackbone，随机 bank 随运行 seed 变化；同 seed 相同、异 seed 不同（`random_bank_seed` PASS）。
+- **缺陷 7（LoRA 2e-4 文档不符）**：`research_plan_cn`/`results_cn`/`config.local.yaml` 注释统一说明：代码无 LoRA 2e-4 覆写，冻结期全部路线用 5e-4；v2 统一超参由 HPO 选定（lr=1e-4）。同时修正 `config.yaml`（3e-4）与 `config.local.yaml`（5e-4）覆盖关系的说明。
+- **复现性（实测）**：同 seed 20261222 新跑一次 exp1 比对——`patchtst`/`cross_var`/`time_llm` 与主 run 逐点完全一致（差 0）；`ours_nwp`/`ours_hist` 存在最大 0.13 MW 逐点差（nRMSE 12.2478 vs 12.2452，差 0.003 pp）。排查到训练态 CUDA dropout mask/RNG 在重复调用间不固定（同一模型重复前向逐层分叉、mask 计数不同），幅度远小于结论效应（1.5–2.7 pp），**不影响结论**；按用户决定不做第二次复跑比对（c02 skipped、exp1 不重跑）。`set_seed` 开启 `cudnn.deterministic=True`、`benchmark=False`、`use_deterministic_algorithms(True, warn_only=True)`；同 seed 两次运行在 smoke 与正式 seed1 上逐点一致（exp1/exp2 nRMSE 完全复现）。
+- **新发现（非缺陷）**：`run_v2` 新建 run 目录时 `exp4` 在 `reuse=false` 下无输入，已为 `ExperimentRunner` 增加同目录产物读取回退；`run_v2 --resume` 支持同目录复用；v2 产物文件名为 `exp{k}_timing_s{seed}.csv`/`exp{k}_metrics_overall_s{seed}.csv`，`board.py` 矩阵扫描已兼容。
+- **验证结果**：`stage2_check.py` 17/17 PASS（`reports/audit/stage2_check.json`）；`verify_v2_run.py` 对 `v2_main_s20261222` 17/17 PASS（29090 行、独立 nRMSE 差 0、指纹齐全）；`prompt_diversity.py` 输出 `reports/extensions/prompt_diversity/prompt_diversity.json`（per_station 1454 唯一文本/4 模板/余弦 0.9988/有效秩 4.49；gc 1362/4/0.9988/4.51；rich 2034/594/0.9954/8.56）。

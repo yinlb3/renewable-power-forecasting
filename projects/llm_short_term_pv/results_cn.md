@@ -1,5 +1,7 @@
 # 基于 LLM 情景条件的短期光伏功率预测：结果、评分与结论（唯一结果文档）
 
+> **V2-作废标注（2026-12-31，必读）**：§9 的“统一超参 center_l2 单 seed（20261222）重跑”（`reports/runs/unified_center_l2_s20261222/`）为旧代码产物，存在 (a) ArtifactReuse 无配置指纹、(b) `random_features_a` 随机 bank 未按运行 seed 变化（固定 cfg seed）、(c) `center_l2` 均值曾用全库提示拟合（泄漏修复前的旧 run 目录）、(d) 非确定性 GPU 内核 等缺陷，**不作为新结果引用、不与新 v2 结果混排**；新协议结果一律来自 `reports/runs/v2_*`（reuse=false，配置/数据指纹落盘）。
+
 > 本文件是本项目**唯一的结果文档**（2026-12-30 汇总，覆盖全部 5 个 seed）。
 > 实验设计与冻结配置见 [research_plan_cn.md](research_plan_cn.md)；原始数据在 `reports/` 下。
 > 历史报告与分轮复核记录已合并进本文件并从工作区移入回收站（Git 历史保留）。
@@ -11,7 +13,7 @@
 ## 1. 运行有效性与 5 个 seed 流程一致性核查
 
 - 全部 5 个 seed（`20261222`、`261230`、`27`、`823`、`9102`）均完整完成 exp1–exp4，无失败 seed。
-- 流程差异说明：首 seed `20261222` 分实验独立运行（exp1/2/3/4 各自 run 目录），最终结果经 `ArtifactReuse` 重算指标并复制 preds/meta 到 `reports/runs/final_s20261222_exp{1,2,3,4}/`；其余 4 个 seed 在同一 run 目录内顺序执行 exp1→exp4（`reports/runs/formal_s<seed>/`）。两者使用同一冻结 `config.yaml`、同一 `config.local.yaml`、同一 2B 权重、同一路线 A 缓存、同一学习率规则（cache/frozen 5e-4、LoRA 2e-4）、同一 seed 传参方式；模型/数据/指标代码一致。
+- 流程差异说明：首 seed `20261222` 分实验独立运行（exp1/2/3/4 各自 run 目录），最终结果经 `ArtifactReuse` 重算指标并复制 preds/meta 到 `reports/runs/final_s20261222_exp{1,2,3,4}/`；其余 4 个 seed 在同一 run 目录内顺序执行 exp1→exp4（`reports/runs/formal_s<seed>/`）。两者使用同一冻结 `config.yaml`、同一 `config.local.yaml`、同一 2B 权重、同一路线 A 缓存、同一学习率规则（全部路线统一 5e-4；文档曾写 LoRA 2e-4 但代码无该覆写，见 AUDIT §2）、同一 seed 传参方式；模型/数据/指标代码一致。
 - 自动审计（`reports/runs/seed_consistency_audit.csv`，5 seed × 17 模型 = 85 行）：
 
 | 检查项 | 结果 |
@@ -140,7 +142,7 @@
 ## 5. 不具备科研创新性的工程/实现发现（工程技巧与工程记录）
 
 - **2B BF16 在 16GB 卡上可完成 A/B/C 全流程**：文本主干 3.51 GiB；Trainer 全量 state_dict 复制下 HF 变体实测峰值 11.3 GB（余量约 3 GB）；单 seed exp3 约 30–45 min，4 个额外 seed 串行 2 h 51 min；路线 A 提特征 51.4 s（1,454 条，dim=2048）。属于工程可行性验证。
-- **LR 定标与调度技巧**：LR range test 得 cache ema 最小 lr≈1.97e-3、frozen≈9.1e-3，保守取 5e-4；LoRA 按 QLoRA 配方 2e-4；AdamW 常量调度 + 3% 线性 warmup、weight_decay=0。属于训练配方工程。
+- **LR 定标与调度技巧**：LR range test 得 cache ema 最小 lr≈1.97e-3、frozen≈9.1e-3，保守取 5e-4；全部路线统一 5e-4（文档曾写 LoRA 2e-4 但无实现，见 §8.1）；AdamW 常量调度 + 3% 线性 warmup、weight_decay=0。属于训练配方工程。
 - **提示 token 截断**：实测提示最大 129 token，超过 `max_text_tokens=128` 被统一截断 1 token；所有路线/变体口径一致，未改冻结配置，作为已知限制记录。
 - **代码与流程修复（R1/R2）**：`estimator.py` 术语重构残留 `per_arm` NameError；`metrics_eval.py` 配对 bootstrap 基线未取主模型导致 contrasts 对比对象错误；`run_demo.py` 在真实缓存存在时 demo 误用真实缓存；`ArtifactReuse` 复用与最终目录 preds/meta 归档；5 seed 一致性自动审计（85 行、独立复算差 0.0）。属于工程正确性修复，不构成科研创新。
 - **消融清理与参数匹配**：删除无实现的 `no_profile`；`no_site` 同时关闭提示站点背景；`no_llm` 与 2B 缓存分支参数量匹配（差 10 参数，比例 1.0000）；CrossVar 移除 0.1 隐式残差混合。属于实验控制/工程清理。
@@ -214,3 +216,44 @@
 - **核查（跑前/跑中/跑后）**：`reports/audit/stage1_check.py` ALL PASS（切分无交集、embargo≥3 天、scaler 仅训练、`ours_hist` 历史功率严格在 cutoff 前、提示确定性、cache 映射完整、center_l2 仅训练均值拟合、测试点无重复计分）；17 个 `*_preds.parquet` 均 29,090 行、键唯一、无 NaN、与冻结 run 的测试集逐点一致；17/17 独立复算 nRMSE 与 `metrics_overall.csv` 差 **0.00e+00**；统一超参在全部变体生效（meta 记录 lr=1e-4、wd=0、dropout 0.1、d_model 128）；HF 路线不受 `cache_norm` 影响。
 - **与冻结首 seed（20261222）对照**：`route_cache` 12.530→12.248（−0.28）、`ours_nwp` 12.495→12.248（−0.25）、`time_llm` 16.940→13.898（−3.04）、`patchtst` 15.115→13.751、`cross_var` 16.811→14.968；`route_hf_lora` 12.258→12.242、`route_hf_frozen` 12.599→12.760、`random_backbone_b` 12.411→12.744、`random_backbone_c` 12.320→12.628、`ablation_no_llm` 13.787→14.379（HF/随机对照与 no_llm 在统一超参下变差，属预期：统一 lr=1e-4 对它们并非最优）。
 - **结论（单 seed、待 5 seed 复核）**：center_l2 几何 + 统一超参下主模型组（ours_nwp/ours_full/static/concat/lora/random_features_a）聚集在 **12.23–12.25%**，差异 <0.03 pp；**“LLM 支路有显著增益”的正面证据在此口径下仍不成立**（random_features_a 12.232、static 12.243 与 ours_full 12.245 同级）；`no_llm` 14.379 在统一 lr 下明显差于主模型，但该变体依赖 `no_llm_match_params`（参数匹配）路径且统一 lr 下无独立调参，差异来源不能单独归因“语言知识”。下一步（§7）仍需 5 seed 重复与统一超参下的显著性检验（本表仅单 seed，无 seed 方差估计）。
+
+## 10. V2 统一协议单 seed（20261222）完整重跑（2026-12-31）
+
+> **口径**：`per_station` 主协议、单 seed `20261222`、v2 修复代码、统一超参（lr=1e-4, wd=0, dropout=0.1, d_model=128, `cache_norm=center_l2` 且均值仅用训练集拟合）、确定性内核、运行目录 `reports/runs/v2_main_s20261222/`（`reuse=false`，17 个 `*_preds.parquet` 均 29,090 行，指纹 `524db0fd…` 落盘，`verify_v2_run.py` 独立复算 nRMSE 差 0.0）。**仅 1 个 seed，不含 seed 方差，不替代 §4/§8 冻结主表**；旧 §9 单 seed 结果已作废（见文首标注）。
+
+### 10.1 exp1 深度基线（单 seed）
+
+| 模型 | nRMSE% | 相对 ours_nwp 配对差 (pp, 95% CI) | Holm p |
+|---|---:|---|---:|
+| `ours_nwp` | **12.248** | — | — |
+| `ours_hist` | 12.249 | +0.001 (−0.004, 0.007) | 0.566 |
+| `patchtst` | 13.751 | +1.506 (1.111, 1.863) | 0.000 |
+| `time_llm` | 13.898 | +1.656 (1.320, 1.978) | 0.000 |
+| `cross_var` | 14.968 | +2.725 (2.229, 3.198) | 0.000 |
+
+### 10.2 exp2 消融（单 seed，相对 `ours_full`）
+
+| 变体 | nRMSE% | 配对差 (pp, 95% CI) | Holm p |
+|---|---:|---|---:|
+| `ablation_concat_fusion` | 12.242 | −0.002 (−0.269, 0.267) | 0.988 |
+| `ours_full` | 12.244 | — | — |
+| `ablation_static_prompt` | 12.250 | +0.006 (−0.003, 0.015) | 0.579 |
+| `ablation_shuffled_prompt` | 12.322 | +0.079 (−0.076, 0.232) | 0.579 |
+| `ablation_no_site` | 12.649 | +0.409 (0.237, 0.574) | 0.000 |
+| `ablation_no_llm` | 14.373 | +2.138 (1.656, 2.655) | 0.000 |
+
+### 10.3 exp3 路线 A/B/C（单 seed）
+
+| 变体 | nRMSE% | 相对 route_cache 配对差 (pp, 95% CI) | 训练耗时 (s) | 峰值显存 (GB) |
+|---|---:|---|---:|---:|
+| `route_hf_lora` | **12.098** | −0.146 (−0.336, 0.067) | 369.8 | 11.3 |
+| `random_features_a` | 12.227 | −0.017 (−0.137, 0.100) | 40.6 | 0.09 |
+| `route_cache` | 12.244 | — | 42.3 | 0.09 |
+| `random_backbone_c` | 12.622 | +0.379 (0.246, 0.506) | 613.3 | 11.3 |
+| `route_hf_frozen` | 12.646 | +0.402 (0.176, 0.617) | 788.6 | 11.3 |
+| `random_backbone_b` | 12.749 | +0.507 (0.290, 0.742) | 475.2 | 11.3 |
+
+- 单 seed 下 LoRA 最优（12.098）但与 route_cache 的差在噪声内（Holm p 0.306）；frozen 明显差于 cache/随机对照；随机特征与 cache 持平。
+- exp4 分层（复用 exp1）：`ours_nwp` 在 7 个 lead_day 与 4 个晴空指数层均最低（lead_day 1–7：13.38/12.72/10.12/11.48/12.28/13.54/11.84；cs 四层：14.24/12.65/10.08/12.58）。
+- **与旧单 seed §9 对照**（同测试集）：exp1/exp2 基本一致（±0.01 pp）；exp3 的 frozen 由 12.760→12.646、lora 12.242→12.098，原因是确定性内核 + 新代码下训练轨迹变化。注意随机 bank 现随运行 seed 变化（旧代码固定 cfg seed）。
+- **未做（下轮）**：seed 2–5、双协议（global_calendar，旧 gc 缓存已合并为 `qwen35_2b_prompt_cache_gc_merged.npz` 1527×2048）、stride7、提示词富化、混合方案、Pareto、TSFM 运行；所有脚本已就绪（`run_v2.py`、`stats_v2.py`、`trad_baselines_v2.py`、`prompt_diversity.py`、`reports/audit/stage2_check.py`、`reports/audit/hpo_v2.py`）。单 seed 推断用 2,000 次日块 bootstrap（seed 20261222）配对差 CI 与 Holm/BH 校正。

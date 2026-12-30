@@ -1,0 +1,64 @@
+{
+  "seed": 20261222,
+  "n_runs": 24,
+  "best": {
+    "grid_index": 5,
+    "seed": 20261222,
+    "override": {
+      "training": {
+        "learning_rate": 0.0001,
+        "weight_decay": 0.0
+      },
+      "model": {
+        "dropout": 0.1,
+        "d_model": 128
+      }
+    },
+    "val_nrmse": 10.822441522687667,
+    "val_loss": 0.011260423764941237,
+    "best_epoch": 11,
+    "epochs_ran": 17,
+    "fit_seconds": 42.082578200032
+  },
+  "near_best_within_0.05pp": [
+    {
+      "grid_index": 5,
+      "val_nrmse": 10.822441522687667,
+      "override": {
+        "training": {
+          "learning_rate": 0.0001,
+          "weight_decay": 0.0
+        },
+        "model": {
+          "dropout": 0.1,
+          "d_model": 128
+        }
+      }
+    },
+    {
+      "grid_index": 7,
+      "val_nrmse": 10.832273378576636,
+      "override": {
+        "training": {
+          "learning_rate": 0.0001,
+          "weight_decay": 0.0001
+        },
+        "model": {
+          "dropout": 0.1,
+          "d_model": 128
+        }
+      }
+    }
+  ],
+  "mean_fit_seconds": 39.228107233337745,
+  "selected_v2_base": {
+    "training": {
+      "learning_rate": 0.0001,
+      "weight_decay": 0.0
+    },
+    "model": {
+      "dropout": 0.1,
+      "d_model": 128
+    }
+  }
+}
