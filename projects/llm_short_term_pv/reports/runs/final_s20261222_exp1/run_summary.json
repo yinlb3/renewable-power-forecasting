@@ -1,0 +1,17 @@
+{
+  "summary": {
+    "exp1": {
+      "title": "Deep-Baseline Comparison",
+      "models": [
+        "patchtst",
+        "cross_var",
+        "time_llm",
+        "ours_nwp",
+        "ours_hist"
+      ],
+      "seeds": [
+        20261222
+      ]
+    }
+  }
+}

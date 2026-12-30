@@ -79,10 +79,10 @@ class ExperimentRunner:
     def _resolve_cache_path(self, cfg_arm: dict, datasets: dict) -> str:
         """Return configured cache path or a fresh mock cache in demos."""
         path = str(cfg_arm['model']['cache_npz_path'])
-        if path and Path(path).is_file():
-            return path
         if not self._allow_toy:
             return path
+        # Demo/toy runs always use a fresh mock cache so that a configured
+        # real cache (whose prompt hashes match PVOD) cannot break demos.
         from .demo_data import write_mock_cache_npz
         all_h = []
         for ds in datasets.values():
@@ -144,6 +144,14 @@ class ExperimentRunner:
                     'model': {'allow_toy_backbone': True}})
         key = entry['key']
         label = entry['label']
+        if key == 'ours':
+            mode = str(base_cfg['model']['llm_mode'])
+            lrs = base_cfg['training']['learning_rates']
+            if mode not in lrs:
+                raise KeyError(
+                    f'Missing training.learning_rates entry for {mode}')
+            base_cfg = apply_overrides(base_cfg, {
+                'training': {'learning_rate': float(lrs[mode])}})
         if reuse is not None:
             found = reuse.find(tag, label, int(seed))
             if found is not None:
@@ -214,9 +222,8 @@ class ExperimentRunner:
             spec = plan[exp_id]
             if exp_id == 4:
                 models = list(self._cfg['experiments']['exp1']['models'])
+                e1_labels = [e['label'] for e in plan[1]['entries']]
                 if not exp1_merged_by_seed:
-                    e1_labels = [e['label'
-                                   ] for e in plan[1]['entries']]
                     for sd in use_seeds:
                         frames = {}
                         for lb in e1_labels:
@@ -230,22 +237,41 @@ class ExperimentRunner:
                     raise ValueError(
                         'Exp4 needs exp1 predictions; run --exp 1,4 or set '
                         'experiments.artifacts.source_dirs to an exp1 run.')
-                lead_parts, cs_parts = [], []
+                e1_primary = next(
+                    (x for x in e1_labels if x.startswith('ours')),
+                    e1_labels[0])
+                parts = {k: [] for k in (
+                    'lead', 'cs', 'lead_ci', 'lead_co', 'cs_ci', 'cs_co')}
                 for sd, mg in exp1_merged_by_seed.items():
-                    st = compute_strata(mg, models, self._cfg)
-                    l_df = st['by_lead_day']
-                    l_df['seed'] = sd
-                    c_df = st['by_cs_stratum']
-                    c_df['seed'] = sd
-                    lead_parts.append(l_df)
-                    cs_parts.append(c_df)
+                    st = compute_strata(mg, models, self._cfg,
+                                        primary=e1_primary)
+                    for k, src in (
+                            ('lead', 'by_lead_day'),
+                            ('cs', 'by_cs_stratum'),
+                            ('lead_ci', 'by_lead_day_ci'),
+                            ('lead_co', 'by_lead_day_contrasts'),
+                            ('cs_ci', 'by_cs_stratum_ci'),
+                            ('cs_co', 'by_cs_stratum_contrasts')):
+                        if src in st and len(st[src]):
+                            df = st[src].copy()
+                            df['seed'] = sd
+                            parts[k].append(df)
+                fsmap = {
+                    'lead': 'exp4_by_lead_day.csv',
+                    'cs': 'exp4_by_cs_stratum.csv',
+                    'lead_ci': 'exp4_by_lead_day_ci.csv',
+                    'lead_co': 'exp4_by_lead_day_contrasts.csv',
+                    'cs_ci': 'exp4_by_cs_stratum_ci.csv',
+                    'cs_co': 'exp4_by_cs_stratum_contrasts.csv',
+                }
                 import pandas as pd
-                pd.concat(lead_parts, ignore_index=True
-                ).to_csv(out_dir / 'exp4_by_lead_day.csv', index=False)
-                pd.concat(cs_parts, ignore_index=True
-                ).to_csv(out_dir / 'exp4_by_cs_stratum.csv', index=False)
-                summary['exp4'] = {
-                    'files': ['exp4_by_lead_day.csv', 'exp4_by_cs_stratum.csv']}
+                files = []
+                for k, fname in fsmap.items():
+                    if parts[k]:
+                        pd.concat(parts[k], ignore_index=True).to_csv(
+                            out_dir / fname, index=False)
+                        files.append(fname)
+                summary['exp4'] = {'files': files}
                 continue
 
             labels = [e['label'] for e in spec['entries']]
@@ -256,6 +282,8 @@ class ExperimentRunner:
                     labels[0] if labels else '')
             ov_rows, ci_rows, co_rows, dm_rows = [], [], [], []
             lead_rows, cs_rows, time_rows = [], [], []
+            lead_ci_rows, lead_co_rows = [], []
+            cs_ci_rows, cs_co_rows = [], []
             import pandas as pd
             for sd in use_seeds:
                 frames = {}
@@ -293,16 +321,27 @@ class ExperimentRunner:
                         df['seed'] = int(sd)
                         target.append(df)
                 if spec.get('stratify', False):
-                    st = compute_strata(mg, labels, self._cfg)
-                    for k, target in [('by_lead_day', lead_rows
-                        ), ('by_cs_stratum', cs_rows)]:
-                        df = st[k].copy()
-                        df['seed'] = int(sd)
-                        target.append(df)
+                    st = compute_strata(mg, labels, self._cfg,
+                                        primary=primary)
+                    for k, target in [
+                            ('by_lead_day', lead_rows),
+                            ('by_cs_stratum', cs_rows),
+                            ('by_lead_day_ci', lead_ci_rows),
+                            ('by_lead_day_contrasts', lead_co_rows),
+                            ('by_cs_stratum_ci', cs_ci_rows),
+                            ('by_cs_stratum_contrasts', cs_co_rows)]:
+                        if k in st and len(st[k]):
+                            df = st[k].copy()
+                            df['seed'] = int(sd)
+                            target.append(df)
             for fname, rows in [
                 ('metrics_overall.csv', ov_rows), ('bootstrap_ci.csv', ci_rows),
                 ('contrasts.csv', co_rows), ('dm.csv', dm_rows),
                 ('by_lead_day.csv', lead_rows), ('by_cs_stratum.csv', cs_rows),
+                ('by_lead_day_ci.csv', lead_ci_rows),
+                ('by_lead_day_contrasts.csv', lead_co_rows),
+                ('by_cs_stratum_ci.csv', cs_ci_rows),
+                ('by_cs_stratum_contrasts.csv', cs_co_rows),
             ]:
                 if rows:
                     pd.concat(rows, ignore_index=True).to_csv(

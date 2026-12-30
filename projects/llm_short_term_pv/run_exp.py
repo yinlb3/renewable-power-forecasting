@@ -55,6 +55,10 @@ def main() -> int:
         '--run-dir', type=Path,
         default=None, help='New output dir (must not exist).'
     )
+    parser.add_argument(
+        '--seeds', type=str, default='',
+        help='Comma-separated seed override (default: all training.seeds).'
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config)
@@ -100,8 +104,12 @@ def main() -> int:
         print(msg, flush=True)
         return 1
     ids = _parse_ids(args.exp, plan)
+    seeds = None
+    if str(args.seeds).strip():
+        seeds = [int(x.strip()) for x in str(args.seeds).split(',')
+                 if x.strip()]
     runner = ExperimentRunner(cfg)
-    runner.run(ids, args.run_dir)
+    runner.run(ids, args.run_dir, seeds=seeds)
     print(f'Run complete: {args.run_dir}', flush=True)
     return 0
 

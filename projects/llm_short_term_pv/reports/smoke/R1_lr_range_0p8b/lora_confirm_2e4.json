@@ -1,0 +1,22 @@
+{
+  "learning_rate": 0.0002,
+  "warmup_ratio": 0.03,
+  "epochs_planned": 1,
+  "epochs_ran": 1,
+  "best_epoch": 1,
+  "best_val_loss": 0.02059278069507508,
+  "train_loss": [
+    0.03124920904745721
+  ],
+  "val_loss": [
+    0.02059278069507508
+  ],
+  "fit_seconds": 140.14958279998973,
+  "fit_peak_vram_gb": 4.004840448,
+  "wall_seconds_including_build": 184.12071170000127,
+  "n_train": 1908,
+  "n_val": 42,
+  "batch_size": 8,
+  "trainable_params": 1644353,
+  "total_params": 754037377
+}

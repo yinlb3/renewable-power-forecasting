@@ -390,7 +390,8 @@ def _test_runner_demo(cfg: dict) -> None:
         'model': {
             'd_model': 16, 'n_heads': 2, 'n_layers': 1,
             'context_patch_len': 12,
-            'context_patch_stride': 12, 'allow_toy_backbone': True
+            'context_patch_stride': 12, 'allow_toy_backbone': True,
+            'cache_npz_path': '',
         },
         'training': {
             'device': 'cpu', 'epochs': 1,

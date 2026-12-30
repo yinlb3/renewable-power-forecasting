@@ -26,7 +26,7 @@ only in `core/`, and repository-level tools live only in `scripts/`.
 | Subproject path | Topic and status |
 |---|---|
 | `projects/pv_pvod_day_ahead/` | PVOD v5 day-ahead PV power forecasting; primary protocol `business_day_ahead` completed (main report `report_cn.md`) |
-| `projects/llm_short_term_pv/` | LLM-based short-term PV power forecasting (Qwen3.5); experiment-prep code and local tests verified, formal LLM experiments not launched |
+| `projects/llm_short_term_pv/` | LLM-based short-term PV power forecasting (Qwen3.5-0.8B); formal single-seed (20261222) experiments completed on PC3070; plan `research_plan_cn.md`, results `results_cn.md` |
 
 ## Current primary result (`projects/pv_pvod_day_ahead`)
 

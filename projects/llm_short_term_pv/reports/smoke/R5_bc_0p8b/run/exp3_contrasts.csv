@@ -1,2 +1,0 @@
-contrast,diff_pp,ci_low_pp,ci_high_pp,prob_better,rel_change_pct,rel_ci_low_pct,rel_ci_high_pct,seed
-route_hf_frozen minus route_hf_lora,-0.1855006152275748,-0.42136128309512244,0.07160255698446938,0.85,-1.3278934607685131,-3.1433793669275545,0.47062211280652066,20261222

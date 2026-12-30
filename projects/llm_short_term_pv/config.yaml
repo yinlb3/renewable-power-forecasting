@@ -99,7 +99,7 @@ prompt:
     rad_low: 0.1937
     var_high: 1.5592
     ramp_high: 0.0897
-  max_text_tokens: 128
+  max_text_tokens: 160
 
 model:
   llm_mode: 'cache'
@@ -126,7 +126,8 @@ model:
     - 'k_proj'
     - 'v_proj'
     - 'in_proj_qkv'
-  cache_npz_path: ''
+  cache_npz_path: "projects/llm_short_term_pv/reports/cache/\
+    qwen35_0p8b_prompts_1454.npz"
   cache_random_init: false
   random_init_backbone: false
   allow_toy_backbone: false
@@ -147,6 +148,11 @@ training:
   epochs: 30
   patience: 6
   learning_rate: 0.0003
+  learning_rates:
+    cache: 0.001
+    hf_frozen: 0.002
+    hf_lora: 0.0002
+    none: 0.001
   warmup_ratio: 0.03
   weight_decay: 0.0
   amp: false

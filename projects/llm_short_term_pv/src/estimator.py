@@ -71,7 +71,7 @@ class RunTimeEstimator:
 
         per_variant = {}
         for model, rate in rates.items():
-            # Scale observed epoch cost to full epochs and 3-seed repetition.
+            # Scale observed epoch cost to full epochs and seeds.
             full_fit = rate['sec_per_epoch'] * full_epochs * full_seeds
             full_pred = rate['predict_sec_per_sample'] * max(
                 int(timing.loc[timing['model'] == model, 'n_test_samples']
@@ -105,7 +105,7 @@ class RunTimeEstimator:
                         'timing; early stopping and data loading may '
                         'shorten real runs.',
             },
-            'per_model': per_arm,
+            'per_model': per_variant,
             'per_experiment_seconds': exp_totals,
             'total_seconds': round(sum(exp_totals.values()), 1),
         }

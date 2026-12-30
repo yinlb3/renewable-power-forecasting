@@ -149,6 +149,11 @@ def validate_config(cfg: dict) -> None:
         raise ValueError('training.seeds must not be empty.')
     if float(tr['warmup_ratio']) < 0.0:
         raise ValueError('training.warmup_ratio must be >= 0.')
+    lrs = tr['learning_rates']
+    for mode in ('cache', 'hf_frozen', 'hf_lora', 'none'):
+        if mode not in lrs or float(lrs[mode]) <= 0.0:
+            raise ValueError(
+                f'training.learning_rates.{mode} must be > 0.')
 
     art = cfg['experiments']['artifacts']
     if not isinstance(art['source_dirs'], list):
