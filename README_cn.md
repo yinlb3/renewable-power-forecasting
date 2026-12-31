@@ -22,10 +22,12 @@
 
 | 子项目路径 | 课题与当前状态 |
 |---|---|
-| `projects/pv_pvod_day_ahead/` | PVOD v5 日前光伏功率预测；主协议 `business_day_ahead` 已完成（主报告 `report_cn.md`） |
-| `projects/llm_short_term_pv/` | 基于大语言模型的短期光伏功率预测（Qwen3.5-2B）；正式 5 seed 实验已完成，计划 `research_plan_cn.md`、结果 `results_cn.md` |
+| `projects/pv_pvod_day_ahead/` | PVOD v5 日前光伏功率预测；主协议 `business_day_ahead`（主报告 `report_cn.md`） |
+| `projects/llm_short_term_pv/` | 基于大语言模型的短期光伏功率预测（Qwen3.5-2B）；当前主结果为 v2 统一协议 LoRA 主模型（计划 `research_plan_cn.md`、结果 `results_cn.md`；第一轮 5 seed 已归档至 `ARCHIVE_cn.md`） |
 
-## 当前主结果（`projects/pv_pvod_day_ahead`）
+## 当前主结果
+
+### PVOD 日前（`projects/pv_pvod_day_ahead`）
 
 主协议 `business_day_ahead`（训练截止月首 −16 h，87 折、105,083 条白天样本、
 317 个目标日，7 个合法模型，不用任何 `persist` 特征）：
@@ -42,18 +44,18 @@
 
 结果源：`projects/pv_pvod_day_ahead/reports/business_day_ahead/summary.json`。
 完整分层对照与消融见主报告
-[projects/pv_pvod_day_ahead/report_cn.md](projects/pv_pvod_day_ahead/report_cn.md)。
-几个关键非主表结论：
+[projects/pv_pvod_day_ahead/report_cn.md](projects/pv_pvod_day_ahead/report_cn.md)：
+统一协议领域基线 AnEn 14.34%、Larson 适配 14.24%、简化物理链 19.05%（Persson GBRT
+属 1–6 h 短临任务已排除）；MATNet `fw` 适配 14.98%；改进候选 `f_phys_ctx` 12.75%
+（尚未晋升主表，须用户明确批准）。
 
-- 统一协议领域基线：AnEn 14.34%（95% CI 13.88–14.83）、Larson 2016 NWP-GHI OLS
-  适配 14.24%（13.81–14.68）、适配版物理链 19.05%（18.50–19.58）。Persson GBRT
-  经全文核实属 1–6 h 短临任务，已移出日前基线候选。
-- MATNet `fw`-only 纯 NWP 适配 **14.98%（95% CI 14.53–15.42）**（`station09`
-  6 折塌缩；非塌缩同子集 14.43% 与线性 14.53% 无显著差异）；目标 min-max 缩放补充
-  消融变体（`mat_minmax.py`）为 **14.27%（13.78–14.77）**、0 塌缩，不冒充主结果。
-- 已验证改进候选（**尚未晋升主表**）：`f_phys_ctx`（25 特征、LGBM 超参不变）
-  主种子 **12.75%**（相对 `lgbm_full` 配对改善 −0.185 pp，95% CI −0.264 ~
-  −0.106），3 seeds 均值预测 12.67%；是否晋升须用户明确批准。
+### LLM 短期光伏（`projects/llm_short_term_pv`）
+
+在当前 v2 统一协议（`per_station` 协议，固定复现运行，LoRA `L0_baseline` 参数）下，
+所提 LoRA 模型整体 nRMSE 为 **12.098%**，低于方案A（离线编码）12.244%、方案B（冻结主干）
+12.646% 以及本文实现的 PatchTST 13.751% 和 CrossVar 14.968%。完整结果与 LoRA 主模型消融见
+[projects/llm_short_term_pv/results_cn.md](projects/llm_short_term_pv/results_cn.md)。
+已作废的第一轮结果与撤回口径只收在 [ARCHIVE_cn.md](ARCHIVE_cn.md) 备查，禁止作为当前结论引用。
 
 ## 环境与运行
 
@@ -79,23 +81,29 @@ python -X utf8 scripts/repo_check.py
   [literature/README.md](projects/pv_pvod_day_ahead/literature/README.md) 与
   [光伏文献综述](projects/pv_pvod_day_ahead/literature/pv_forecasting_reviews_2024_2026_cn.md)。
 
-## 目录结构
+## 目录结构与 Git 跟踪策略
 
 | 路径 | 内容 |
 |---|---|
-| `projects/` | 子项目总容器，只放平级的自包含子项目文件夹（含各自的 README/报告、配置、脚本、文献与汇总结果） |
+| `ARCHIVE_cn.md` | 全仓唯一历史与作废/撤回实验归档文档（仅备查，禁止作为当前结论引用） |
+| `AGENTS.md` | 项目专属 Agent 指南与不可破坏约束 |
+| `projects/` | 子项目总容器，只放平级的自包含子项目文件夹（含各自的 README/报告、配置、脚本与文献） |
 | `core/` | 跨子项目共享的自写 `metrics`、`bootstrap`、`folds` 与 `progress_bar` |
 | `scripts/` | 仓库级自检与通用文献工具（`repo_check.py`、`paper_reader.py`、`paper_digest.py` 及 `digest_*` 模块） |
+
+`reports/` 跟踪策略：当前主结果汇总表保留在 Git 中以便复核，同时 `.gitignore`
+规则 `**/reports/` 保证**今后 `reports/` 目录下所有新生成文件只留本地、不进 Git**。
+已撤回泄漏诊断产物与已作废的第一轮 LLM 汇总表已从 Git 索引移出（已有本地工作区中的文件仍保留在本地）。
 
 `projects/pv_pvod_day_ahead/` 内仅保留本地、被 `.gitignore` 忽略的内容包括：
 `data/`（PVOD 处理表与 `public_datasets/` 外部数据归档）、`logs/`、`local_src/`
 （`vendor/`、`PVODataset_repo/`、`MATNet_src/`、`zju_pv_power/`、`ltsf_linear_repo/`）、
 `literature/papers/`、`literature/text/`、`literature/supplementary/` 以及
-`cross_unet_review_pack/`（含出版社原文与译文的本地审查包及本地辅助脚本）。
+`cross_unet_review_pack/`。
 
 ## 作者与更新
 
 - **Author**: yinlb (yinlb3@foxmail.com)
-- 最后更新：2026-12-28
+- 最后更新：2026-12-31
 
 <h3><a href="README.md">English</a> | <strong>中文</strong></h3>

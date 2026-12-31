@@ -1,4 +1,0 @@
-contrast,mean_diff_pp,std_diff_pp,sig_seeds,better_seeds,n
-tab_lgbm minus tab_climatology,-8.120840415440195,0.12254881249166871,5,5,5
-tab_persistence minus tab_climatology,3.1455506506376487,0.0,5,0,5
-tab_ridge minus tab_climatology,-6.526653021248474,0.0,5,5,5

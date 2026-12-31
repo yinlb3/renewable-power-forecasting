@@ -23,12 +23,14 @@ only in `core/`, and repository-level tools live only in `scripts/`.
   contemporaneous archived NWP where needed, **only on user request**. No model
   experiments are run on external candidate datasets in the current stage.
 
-| Subproject path | Topic and status |
+| Subproject path | Topic and current status |
 |---|---|
-| `projects/pv_pvod_day_ahead/` | PVOD v5 day-ahead PV power forecasting; primary protocol `business_day_ahead` completed (main report `report_cn.md`) |
-| `projects/llm_short_term_pv/` | LLM-based short-term PV power forecasting (Qwen3.5-2B); formal 5-seed experiments completed; plan `research_plan_cn.md`, results `results_cn.md` |
+| `projects/pv_pvod_day_ahead/` | PVOD v5 day-ahead PV power forecasting; primary protocol `business_day_ahead` (main report `report_cn.md`) |
+| `projects/llm_short_term_pv/` | LLM-based short-term PV power forecasting (Qwen3.5-2B); current v2 unified protocol with LoRA main model (plan `research_plan_cn.md`, results `results_cn.md`; first-round 5-seed results archived in `ARCHIVE_cn.md`) |
 
-## Current primary result (`projects/pv_pvod_day_ahead`)
+## Current primary results
+
+### PVOD day-ahead (`projects/pv_pvod_day_ahead`)
 
 Primary protocol `business_day_ahead` (training cutoff at month start minus
 16 h; 87 folds, 105,083 daytime samples, 317 target days; seven valid models,
@@ -45,23 +47,24 @@ no `persist` feature):
 | nwp_direct | 19.27 (18.77–19.74) |
 
 Source: `projects/pv_pvod_day_ahead/reports/business_day_ahead/summary.json`.
-Details and full layered comparisons (domain baselines, method controls,
-Cross-Unet with history, SOTA and improvement ablations) are in
+Full layered comparisons (domain baselines, method controls, Cross-Unet with
+history, SOTA and improvement ablations) are in
 [projects/pv_pvod_day_ahead/report_cn.md](projects/pv_pvod_day_ahead/report_cn.md)
-(Chinese). Notable non-primary results:
+(Chinese): domain baselines AnEn 14.34%, Larson adaptation 14.24%, physical
+chain 19.05%; MATNet `fw` adaptation 14.98%; non-primary improvement candidate
+`f_phys_ctx` 12.75% (promotion requires explicit user approval). Persson GBRT
+is excluded from day-ahead baselines (1–6 h task).
 
-- Domain baselines under unified protocol: AnEn 14.34% (95% CI 13.88-14.83);
-  Larson 2016 NWP-GHI OLS adaptation 14.24% (13.81-14.68); adapted physical
-  chain 19.05% (18.50-19.58).
-- MATNet `fw`-only pure-NWP adaptation: **14.98% (95% CI 14.53-15.42)** (6
-  collapsed folds in `station09`; 14.43% vs `linear_sw_cosz` 14.53% on the
-  non-collapsed 98,178-row subset). Exploratory target min-max scaling variant
-  (`mat_minmax.py`): **14.27% (13.78-14.77)**, 0 collapsed folds, not primary.
-- Validated improvement candidate (NOT yet promoted to the 7-model primary
-  table): `f_phys_ctx` (25 features, unchanged LGBM settings) reaches **12.75%**
-  for the primary seed (paired diff vs `lgbm_full` -0.185 pp, CI -0.264 to
-  -0.106); 3-seed mean prediction 12.67%. Promotion requires explicit user
-  approval. Persson GBRT is excluded from day-ahead baselines (1-6 h task).
+### LLM short-term PV (`projects/llm_short_term_pv`)
+
+Under the current v2 unified protocol (`per_station`, reproducibility seed
+20261222, LoRA `L0_baseline` parameters), the proposed LoRA-conditioned model
+reaches **12.098% nRMSE**, compared with scheme A (offline cache) 12.244%,
+scheme B (frozen backbone) 12.646%, PatchTST 13.751% and CrossVar 14.968%.
+Details and LoRA main-model ablations are in
+[projects/llm_short_term_pv/results_cn.md](projects/llm_short_term_pv/results_cn.md)
+(Chinese). Abandoned first-round and withdrawn results are kept only in
+[ARCHIVE_cn.md](ARCHIVE_cn.md) and must never be cited as current results.
 
 ## Environment and usage
 
@@ -90,13 +93,21 @@ python -X utf8 scripts/repo_check.py
   [literature/README.md](projects/pv_pvod_day_ahead/literature/README.md) and
   [PV literature review](projects/pv_pvod_day_ahead/literature/pv_forecasting_reviews_2024_2026_cn.md).
 
-## Layout
+## Layout and Git tracking policy
 
 | Path | Contents |
 |---|---|
-| `projects/` | Container holding only self-contained subprojects (each has its own README/report, config, scripts, literature and reports) |
+| `ARCHIVE_cn.md` | Single consolidated archive of abandoned, withdrawn and historical protocols/results (reference only, never cite as current results) |
+| `AGENTS.md` | Project-specific agent guide and invariants |
+| `projects/` | Container holding only self-contained subprojects (each has its own README/report, config, scripts and literature) |
 | `core/` | Cross-project shared self-written `metrics`, `bootstrap`, `folds` and `progress_bar` |
 | `scripts/` | Repository-level checks and general paper-reading tools (`repo_check.py`, `paper_reader.py`, `paper_digest.py` and `digest_*` modules) |
+
+Git tracking policy for `reports/`: current primary summaries remain tracked
+for reproducibility, while `.gitignore` rule `**/reports/` ensures **new files
+under any `reports/` directory stay local and untracked**. Withdrawn diagnostic
+outputs and obsolete first-round LLM summary tables have been removed from Git
+tracking (local copies remain on disk in existing checkouts).
 
 Local-only, `.gitignore`d content inside `projects/pv_pvod_day_ahead/`:
 `data/` (prepared PVOD data and `public_datasets/` downloads), `logs/`,
@@ -107,6 +118,6 @@ Local-only, `.gitignore`d content inside `projects/pv_pvod_day_ahead/`:
 ## Author
 
 - **Author**: yinlb (yinlb3@foxmail.com)
-- Last Updated: 2026-12-28
+- Last Updated: 2026-12-31
 
 <h3><a href="README_cn.md">中文</a> | <strong>English</strong></h3>

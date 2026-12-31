@@ -1,3 +1,0 @@
-suite,label,seed,best_epoch,epochs_ran,best_val_loss,fit_seconds,peak_vram_gb,trainable_params,learning_rate
-smoke_ext,patchtst,27,4,10,0.016629061129476343,13.30281149991788,0.037694464,1333152,0.0005
-smoke_ext,ours_nwp,27,3,9,0.018045524578718913,14.062658499926329,0.057001472,276289,0.0005

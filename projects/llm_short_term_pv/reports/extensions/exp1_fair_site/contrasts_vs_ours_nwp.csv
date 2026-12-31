@@ -1,5 +1,0 @@
-contrast,mean_diff_pp,std_diff_pp,sig_seeds,n
-cross_var minus ours_nwp,1.7051417439129122,1.0138165408269944,4,5
-ours_hist minus ours_nwp,0.5691237271584406,1.083776802858933,4,5
-patchtst minus ours_nwp,1.4952236992559609,0.5674422759564365,5,5
-time_llm minus ours_nwp,0.4700182608995025,0.8128094764513635,3,5

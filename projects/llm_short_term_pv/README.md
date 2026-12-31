@@ -1,81 +1,76 @@
 # LLM-Based Short-Term PV Power Forecasting
 
-Qwen3.5 LLM+NWP 情景条件短期光伏功率预测子项目（PVOD v5，7 天 168 h 多步、10 站联合建模，路线 A/B/C 与随机对照）。仅使用深度模型基线，非深度模型不参与对比。
+基于 Qwen3.5-2B 气象情景条件与 LoRA 适配的短期光伏出力预测子项目（PVOD v5，7 天 168 h 多步、10 站联合建模）。当前主视角为方案C（LoRA），方案A（离线编码）与方案B（冻结主干）作使用方案对照。
 
-## 文档入口（每个主题只保留一份）
+## 文档入口
 
-- **实验计划（唯一）**：[research_plan_cn.md](research_plan_cn.md) — 研究问题、冻结超参、数据口径、实验分组、执行/验收流程与时间线。
-- **结果与结论（唯一）**：[results_cn.md](results_cn.md) — 5 seed 有效性审计、评分、实验结果、分析结论与科研创新性排序、工程/trick 发现、局限、产物路径。
-- **文献索引与阅读笔记**：[literature/阅读笔记索引与下载清单_cn.md](literature/阅读笔记索引与下载清单_cn.md)（2026-12-30 新增 14 篇 prompt/各向异性/基线核查笔记与 6 篇 PVOD 侧对应笔记，入口见 [literature/README.md](literature/README.md)；单份资产登记 `literature/catalog/literature_assets_20261230.json`、参考代码清单 `literature/catalog/github_refs_20261230.json`）
-- **核查与扩展实验报告（2026-12-30）**：[reports/audit/AUDIT_cn.md](reports/audit/AUDIT_cn.md)
-- **配置**：[config.yaml](config.yaml) 为冻结配置；`config.local.yaml`（gitignored）仅覆盖本机路径/seed/学习率。
+- **当前实验计划**：[research_plan_cn.md](research_plan_cn.md) — v2 协议口径、模型方案、固定超参、实验分组与运行规范。
+- **当前结果与结论**：[results_cn.md](results_cn.md) — 主实验、LoRA 超参定论与 LoRA 主模型消融的现行结果（唯一有效结果文档）。
+- **历史与作废归档（仅备查）**：[../../ARCHIVE_cn.md](../../ARCHIVE_cn.md) — 第一轮 5 seed、旧审计、作废单 seed 等历史记录集中于此，禁止作为当前结论引用。
+- **文献索引**：[literature/README.md](literature/README.md) 与 [阅读笔记索引与下载清单](literature/阅读笔记索引与下载清单_cn.md)。
+- **配置**：`config.yaml` 为基础配置；`config_v2_base.yaml` 为 v2 统一超参覆盖；本机私有覆盖用 `config.local.yaml`（Git 忽略）。
 
-> **文档整理说明**：原分轮复核记录（`reports/reviews/*`）、运行时估算（`reports/estimates/*`）、单 seed/汇总分报告（`reports/formal_run_2b_*.md`）、旧计划表与审稿笔记，以及非本机 smoke 产物和首 seed 重复训练目录已移入回收站。原因是这些文档包含已被 5 seed 结果覆盖的过时结论或非本机内容，且同一主题存在多份副本；现工作区只保留唯一的计划文档 `research_plan_cn.md` 与唯一的结果文档 `results_cn.md`，原始数据保留在 `reports/runs/`、`reports/cache/`、`reports/smoke/R1_lr_range_2b/`，旧内容可在 Git 历史或回收站中追溯。
+## 当前核心结论（v2 协议，固定运行用于复现）
 
-## 本机硬件与软件环境（性能参数）
+- 所提 LoRA 模型整体 nRMSE 为 **12.098%**（η=87.902%，站-日合格率 93.214%），低于 PatchTST（13.751%）与 CrossVar（14.968%）等本文统一实现基线；方案A（离线编码）与方案B（冻结主干）分别为 12.244% 与 12.646%。
+- LoRA 相对冻结主干低 0.548 pp（波动范围 0.253～0.828 大于 0）；与方案A 差 0.146 pp 未达统计显著，选 LoRA 还因其训练快于方案B、免离线缓存维护。
+- LoRA 主模型消融表明：去情景编码、去站点、打乱提示、去门控改拼接分别使 nRMSE 相对统一 12.098% 基准升高 2.188、1.311、1.279、1.010 个百分点，而静态提示与历史出力无正增益；随机初始化 LoRA 主干比预训练主干高 0.523 pp，支持预训练表示先验在低秩微调下的作用。
+- 基线口径说明：`time_llm` 是无预训练 LLM 的原型重编程实现，已从论文剔除；`patchtst` 与 `cross_var` 为本文统一实现，非官方复现。传统基线中的 LightGBM 仅在实验记录中备查，当前论文稿未采用。
 
-- GPU：NVIDIA GeForce RTX 4080 SUPER，显存 16,376 MiB（16 GB），驱动 621.47，CUDA UMD 13.5。
-- CPU / 内存：Intel Core i7-14700KF（20 核 / 28 线程），32 GB 内存（31.8 GiB 可见），Windows。
-- 软件：`ml` conda 环境，Python 3.13.18，torch 2.15.0+cu134（CUDA 13.4），transformers 5.27.1，bitsandbytes 0.51.0，accelerate 1.16.0，flash-linear-attention 0.6.2，triton-windows 3.9.0，numpy 2.5.5 / pandas 3.1.2 / pyarrow 26.0.1。
-- 模型与实测开销：Qwen3.5-2B BF16（文本主干 1.882B 参数 / 3.51 GiB）；HF 变体训练峰值显存 11.3 GB；单 seed exp3 约 30–45 min；路线 A 提特征（1,454 条）51.4 s；5 seed 总计约 3.5 h。
+## 环境与模型
 
-## 当前状态（2026-12-30，本机 RTX 4080 SUPER 16GB + Qwen3.5-2B BF16）
+- Python `>=3.13,<3.14`（依赖见根目录 `requirements.txt`），PyTorch（CUDA）与 Transformers；本地模型路径通过 `config.local.yaml` 指定，不硬编码个人盘符路径。
+- 参考硬件与实测开销：RTX 4080 SUPER 16 GB 上，Qwen3.5-2B BF16 文本主干约 1.88B 参数；HF 方案训练峰值显存约 11.3 GB；LoRA 单次训练约 370 s，冻结主干约 789 s，离线缓存路线训练约 42 s（离线提特征约 51 s）。
+- 方案B/C 使用 HF safetensors；LoRA 为自写原生 PyTorch 实现（`src/lora.py`），不依赖 peft，且不使用功率自回归反馈。
 
-- 全部 5 个冻结 seed（`20261222, 261230, 27, 823, 9102`）均完整完成 exp1–exp4；结果、评分与结论见 [results_cn.md](results_cn.md)。
-- 关键结果（5 seed 均值）：exp1 `ours_nwp` 13.42±0.78%，PatchTST 15.87±0.81%、CrossVar 16.76±0.44%、Time-LLM 15.75±0.80%；exp3 LoRA 12.29±0.09%、cache 13.42±0.77%、frozen 12.76±0.21%，随机主干对照 12.32–12.42%（B/C 预训练主干无显著优势；路线 A 预训练嵌入相对随机特征跨 seed 不稳定）。
-- 检查：`py_compile`、`run_demo.py` 10/10、`run_exp.py --check-plan`、`run_demo.py --lint-only`、`scripts/repo_check.py` 均通过。
+## 目录与脚本职责
 
-## 目录与脚本
+- **当前主运行脚本**：
+  - `run_v2.py`：v2 统一协议主 runner（`--protocol per_station|global_calendar`，`--exp 1,2,3,4`，`--seeds`，`--run-dir`，`--resume`，`--mode list`）。
+  - `lora_ablation.py`：LoRA 主模型 7 变体消融 runner（`--run-dir` 必填，支持 `--skip-existing` 断点复用）。
+  - `run_lora_cmp.py`、`run_lora_v2exp.py`：LoRA 文献默认超参试验（L1–L3）复现脚本（对应保留的 `config_v2_lora.yaml`、`config_v2_lora_combo.yaml`）。
+  - `stats_v2.py`、`prompt_diversity.py`、`trad_baselines_v2.py`：多 seed 统计/提示词多样性分析/传统基线评估工具。
+- **通用基础与自检**：
+  - `extract_feat.py`：离线提示嵌入提取（`--from-pvod`，支持断点续提）。
+  - `run_demo.py`：离线自检套件（10 项检查，`--lint-only` 仅做静态检查）。
+  - `run_exp.py`：早期基于 `ExperimentRunner` 的通用实验计划自检 CLI（保留 `--check-plan`、`--list`、`--demo` 与 `--exp` 接口；**当前正式结果一律使用 `run_v2.py`**）。
+  - `fetch_model.py`、`gguf_meta.py`：模型权重下载辅助与 GGUF 头信息检查工具。
+  - `src/`：配置、数据包、数据集、提示构造与控制、编码器、LoRA、模型、基线、训练器、指标与产物复用等核心模块（当前与通用自检脚本共用，保持完整）。
+- **验证脚本（位于 `reports/audit/` 但已跟踪入库）**：`stage2_check.py`（17 项阶段检查）、`verify_v2_run.py`（独立复算与指纹审计，`--run-dir` 必填）、`hpo_v2.py`（验证集超参复核）。
 
-- `run_exp.py`：统一实验 CLI（`--list`、`--check-plan`、`--demo`、`--exp`、`--run-dir`，拒绝覆盖已有目录）。
-- `extract_feat.py`：路线 A 离线提示特征提取（`--from-pvod`、`--limit`、`--resume-from`、`--mock`；`extract.backend=hf_local` 使用本地 HF safetensors，HTTP 接口保留兼容）。
-- `run_demo.py`：本地验证套件（10 组：lint、配置校验、core 兼容、提示/站点、PVOD 窗口、LoRA/门控梯度、提取器 CLI、外部 NWP 分支、全实验 runner demo、可选 tiny Qwen3.5 接口）；`--lint-only` 仅做静态检查。
-- `fetch_model.py`：基于 `curl.exe` 的 HF 权重下载器（`--endpoint hf|hf-mirror|modelscope`、断点续传、哈希校验、`--no-proxy`）；`gguf_meta.py`：只读 GGUF 头检查。
-- `src/`：`config`、`bundle`、`datasets`、`sampling`、`site`、`prompting`、`prompt_controls`、`encoders`、`lora`、`backbones`、`models`、`baselines_nn`、`registry`、`trainer`、`metrics_eval`、`experiments`、`runner`、`artifacts`、`estimator`、`param_match`、`demo_data`。
-
-## 用法
+## 运行示例（均在仓库根目录执行，输出到新目录）
 
 ```bash
-# 静态检查与离线 demo
+# 静态自检与计划检查
 python -X utf8 projects/llm_short_term_pv/run_demo.py --lint-only
-python -X utf8 projects/llm_short_term_pv/run_demo.py
 python -X utf8 projects/llm_short_term_pv/run_exp.py --check-plan
+python -X utf8 scripts/repo_check.py
 
-# 路线 A 提特征（本机已生成 reports/cache/qwen35_2b_prompt_cache.npz）
+# 离线提示嵌入提取（方案A 缓存，本地保存）
 python -X utf8 projects/llm_short_term_pv/extract_feat.py --from-pvod \
     --out projects/llm_short_term_pv/reports/cache/qwen35_2b_prompt_cache.npz
 
-# 正式实验（需本地 config.local.yaml；--exp 1,2,3,4）
-python -X utf8 projects/llm_short_term_pv/run_exp.py --exp 1,4 \
-    --run-dir projects/llm_short_term_pv/reports/runs/<new_dir>
+# v2 主实验（指定新运行目录）
+python -X utf8 projects/llm_short_term_pv/run_v2.py --protocol per_station \
+    --run-dir projects/llm_short_term_pv/reports/runs/<new_v2_run>
+
+# LoRA 主模型消融（指定新运行目录）
+python -X utf8 projects/llm_short_term_pv/lora_ablation.py \
+    --run-dir projects/llm_short_term_pv/reports/runs/<new_lora_abl_dir>
+
+# 独立复算与阶段检查
+python -X utf8 projects/llm_short_term_pv/reports/audit/verify_v2_run.py \
+    --run-dir projects/llm_short_term_pv/reports/runs/v2_main_s20261222
+python -X utf8 projects/llm_short_term_pv/reports/audit/stage2_check.py
 ```
 
-## 输出布局（`reports/`，本地数据）
+## 产物与 Git 跟踪边界
 
-- `runs/final_s20261222_exp{1,2,3,4}/`：首 seed 最终结果（preds/meta/metrics/CI/contrasts/timing/summary）。
-- `runs/formal_s{261230,27,823,9102}/`：其余 4 个 seed 完整结果（exp1–exp4 同一目录）。
-- `runs/all_seeds_*.csv`、`seed_consistency_audit.csv`：5 seed 汇总指标/评分/配对差/分层/一致性审计。
-- `cache/qwen35_2b_prompt_cache.npz`：路线 A 提示嵌入缓存（1,454×2048）。
-- `smoke/R1_lr_range_2b/`：LR range test 记录。
-- 运行目录只新建不覆盖；中断恢复时通过 `ArtifactReuse` 按 `tag+label+seed` 复用已完成变体。
-
-## 环境说明
-
-- `ml` 环境：Python 3.13，torch 2.15.0+cu134，transformers 5.27.1，bitsandbytes 0.51.0，flash-linear-attention 0.6.2，triton-windows 3.9.0，numpy/pandas/pyarrow/PyYAML/scipy/tqdm。
-- 路线 B/C 使用 HF safetensors（非 GGUF）；路线 C 使用原生 PyTorch LoRA（`src/lora.py`，不依赖 peft）；路线 C 禁止将预测功率反馈为输入（`strategy.autoregressive_power_feedback` 固定 `false`）。
-
-## V2 运行与新增脚本（2026-12-31）
-
-- `run_v2.py`：v2 统一协议 runner（`--protocol per_station|global_calendar`，`--base-yaml config_v2_base.yaml`，`--seeds`，`--exp 1,2,3,4`，`--resume` 复用同目录已完成产物，`--mode list`）。输出 `v2_main_s<seed>/` 或 `v2_gc_s<seed>/`。
-- `config_v2_base.yaml`：v2 统一超参覆盖（lr=1e-4, wd=0, dropout=0.1, d_model=128, center_l2）；`config_v2_extra.yaml`：seed 2–5 列表。
-- `stats_v2.py`：5 seed 平均预测 + 日块 bootstrap、配对差 CI、Holm/BH 校正。
-- `trad_baselines_v2.py`：传统基线统一口径（LGBM/Ridge/气候/持续性，两协议）。
-- `prompt_diversity.py`：提示模板数/字符 Jaccard/token 长度/嵌入有效秩与线性探针。
-- `reports/audit/stage2_check.py`：阶段检查（17 项）；`reports/audit/hpo_v2.py`：验证集 HPO 复核；`reports/audit/verify_v2_run.py`：run 目录独立审计。
-- 缓存：`reports/cache/qwen35_2b_prompt_cache_gc_merged.npz`（1527×2048，旧 1454 + gc 73 合并）。
+- `reports/runs/v2_main_s20261222/`、`reports/runs/v2_lora_abl_s20261222/`、LoRA 超参试验汇总、`reports/audit/` 的现行验证脚本等**已在 Git 中保留跟踪**，支撑结果复核。
+- `.gitignore` 中设有 `**/reports/`：**今后 `reports/` 目录下新生成的任何文件默认只留本地、不提交 Git**。预测 `.parquet`、提示缓存 `.npz`、模型权重 `local_models/` 一律只在本地。
 
 ## License
 
 MIT（与 `renewable-power-forecasting` 仓库一致）。
 
-Last Updated: 2026-12-30
+Last Updated: 2026-12-31

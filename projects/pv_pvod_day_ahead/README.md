@@ -16,8 +16,8 @@ protocol inside the `renewable-power-forecasting` monorepo.
   subproject. Sections `anen`, `physical_chain`, `matnet`, `improve`,
   `improve_feat`, `matnet_dayloss` and `stage_diag` hold fixed parameters.
 - Scripts at the root of this folder: data preparation (`prepare_data.py`,
-  `audit_pvod.py`), primary forecast and sensitivity/lead/plot scripts
-  (`pvod_*.py`), MATNet scripts (`matnet_baseline.py`, `mat_dayloss.py`,
+  `audit_pvod.py`), primary forecast, lead and plot scripts (`pvod_forecast.py`,
+  `pvod_lead.py`, `pvod_plot.py`), MATNet scripts (`matnet_baseline.py`, `mat_dayloss.py`,
   `mat_minmax.py`) and stage synthesis/improvement scripts (`bl_diag.py`,
   `sota_eval.py`, `sota_sub.py`, `dayloss_eval.py`, `imp_run.py`, `imp_deep.py`,
   `imp_feat.py`, `feat_deep.py`).
@@ -34,8 +34,9 @@ protocol inside the `renewable-power-forecasting` monorepo.
     (current stage: data preparation and review only, no model experiments).
   - `literature/`: reading notes (`reading_notes/`), catalog, literature review
     and `index.json`; PDFs, extracted texts and supplementary files are local-only.
-  - `reports/`: small summary CSV/JSON tables (tracked); prediction parquets
-    stay local and Git-ignored.
+  - `reports/`: summary CSV/JSON tables. Current primary summaries remain
+    tracked in Git; **all new files under `reports/` are Git-ignored** and stay
+    local. Prediction parquets are local and Git-ignored.
 
 Local-only Git-ignored folders inside this subproject: `data/` (including
 `data/public_datasets/` external dataset archive), `logs/`, `local_src/`
@@ -61,7 +62,9 @@ python -X utf8 projects/pv_pvod_day_ahead/pvod_plot.py --report-dir projects/pv_
 python -X utf8 scripts/repo_check.py
 ```
 
-Never overwrite `main` or `sensitivity` (withdrawn 0 h leakage diagnostics).
+Withdrawn 0 h leakage diagnostics (`main`, `sensitivity`), pilot and legacy
+`embargo3` outputs have been removed from Git tracking; their archival notes
+live in [../../ARCHIVE_cn.md](../../ARCHIVE_cn.md). Never cite them.
 
 ## SOTA and improvement scripts (write to a NEW `--out-dir` only)
 
@@ -91,4 +94,4 @@ python -X utf8 projects/pv_pvod_day_ahead/author_case/vendor_wheels.py patch --w
 ## Author
 
 - **Author**: yinlb (yinlb3@foxmail.com)
-- Last Updated: 2026-12-28
+- Last Updated: 2026-12-31

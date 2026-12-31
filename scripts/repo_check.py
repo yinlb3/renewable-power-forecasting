@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Founded: 2026-12-22
-# Modified: 2026-12-28
+# Modified: 2026-12-31
 # @author yinlb
 """Zero-dependency repository hygiene and syntax checks (stdlib only).
 
@@ -42,11 +42,13 @@ def _git_tracked_files() -> list[str]:
     excluded by .gitignore (PDFs, parquet, data) stay excluded.
     """
     out = subprocess.run(
-        ['git', 'ls-files', '--cached', '--others', '--exclude-standard'],
-        cwd=str(ROOT), capture_output=True,
-        text=True, encoding='utf-8', check=True,
-    ).stdout
-    return sorted({line for line in out.splitlines() if line.strip()})
+        [
+            'git', '-c', 'core.quotepath=false', 'ls-files', '-z',
+            '--cached', '--others', '--exclude-standard',
+        ],
+        cwd=str(ROOT), capture_output=True, check=True,
+    ).stdout.decode('utf-8')
+    return sorted({p for p in out.split('\0') if p.strip()})
 
 
 def _own_python_files(tracked: list[str]) -> list[Path]:

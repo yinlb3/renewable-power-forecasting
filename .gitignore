@@ -97,18 +97,15 @@ projects/llm_short_term_pv/literature/catalog/extra_downloads.json
 projects/pv_pvod_day_ahead/cross_unet_review_pack/
 
 # CSV rule: ignore CSV by default (raw station data, prediction dumps),
-# then whitelist small summary tables and fixed external input tables.
+# then whitelist fixed input catalogs and registries (not reports/ outputs).
 *.csv
 !examples/**/*.csv
 !projects/pv_pvod_day_ahead/literature/catalog/*.csv
 !projects/pv_pvod_day_ahead/method_controls/method_register.csv
-!projects/pv_pvod_day_ahead/reports/**/*.csv
-!projects/pv_pvod_day_ahead/author_case/reports/**/*.csv
-!projects/llm_short_term_pv/reports/**/*.csv
 
-# Never whitelist per-sample prediction CSVs, only metric summaries
-projects/pv_pvod_day_ahead/**/predictions*.csv
-projects/llm_short_term_pv/reports/**/predictions*.csv
+# New files under any reports/ directory stay local and Git-ignored;
+# only specific current summary files already in Git history remain tracked.
+**/reports/
 
 # Retired legacy top-level scratch folder (AGENTS.md: work/ retired; keep local files untracked)
 work/

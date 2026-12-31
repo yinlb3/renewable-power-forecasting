@@ -42,47 +42,11 @@
    故新增文献一律**先不填引用数**，避免混用不同来源或编造数字；后续
    在同一来源（OpenAlex 带 key）统一补录并写查询日期。
 
----
+> 2026-12-31 整合说明：早期检索与执行历史过程、已废止的下载清单与 PatchTST 1 epoch 试运行残件已集中移入根目录 `ARCHIVE_cn.md`（§2.3–§2.4）备查，本文件只保留当前有效筛选原则与执行结论。
 
-## 以下为 2026-12-22 上午的检索与执行历史记录（保留作过程溯源）
+## 全文阅读后的判断（仍然有效）
 
-### 历史检索步骤（可复做，注意 OpenAlex 现需 key）
-
-1. 用 OpenAlex 取 PVOD 原文记录
-   `https://api.openalex.org/works/https://doi.org/10.1016/j.solener.2021.09.050`
-   → `W3205172610`，`cited_by_count=138`（2026-12-22 快照）。
-2. 取施引记录：`/works?filter=cites:W3205172610&sort=cited_by_count:desc&per-page=50`。
-   前几名包括 Tao et al. 2024 (Applied Energy, 126)、
-   `A hybrid energy storage ...` (67)、BP-AdaBoost (66)、
-   Inception-ResNet+Informer (59)、综述 (58)、
-   fine-grained temporal attention (55)、CDG (32)、MSTFCN (22)。
-   它们是“引用 PVOD 的论文”，不自动等于“用 PVOD 做实验”。
-3. 从 2026 Nature Communications 论文
-   （10.1038/s41467-026-73817-3）找到其 PVOD 基线仓库
-   [ZjuMachine/PV-power](https://github.com/ZjuMachine/PV-power)：
-   Apache-2.0，main commit
-   `bfd6bd5080ee33f2fff0395fd0c394c9ab8fcb2a`（2026-05-06），
-   README 列出 patchtst、timesnet、timemixer、crossformer、transformer、
-   cyclenet、patchmlp、paifilter 等通用时序模型。它的 Cross-Unet 是 2026
-   新领域方法，不算“高引”。
-4. 对每个候选方法原文，用 OpenAlex 的 `works` 记录取
-   `cited_by_count`（同为 2026-12-22，`citation_source` 写入登记表），
-   通过 GitHub API 取官方仓库、最新 commit 和 SPDX license。
-   这些计数多数落在 arXiv 或会议记录上，未对版本去重；年代和领域
-   不同的引用数不可横向当质量分，只用于筛候选。
-5. 对 Tao 2024、fine-grained attention、CDG、MSTFCN 四个 PVOD 高引
-   施引方法做了 GitHub repository search；没搜到公开代码不能作为
-   排除理由。当时先下载全文阅读（下载链接见同目录
-   `download_list_2026-12-22.md`）。
-
-### 历史第一批记录（原 `first_wave`，已废止该执行顺序）
-
-原 `decision=first_wave` 曾列 PatchTST (7445)、TimesNet (4577)、
-TimeMixer (1992)，理由均为通用序列模型引用高且在 ZjuMachine 仓库有
-PVOD 入口。**这三者都是通用时序模型，不是光伏领域论文基线**，现已改入
-`method_control_hold`（PatchTST 为 `blocked_cpu_smoke`）。
-
-### 全文阅读后的判断（仍然有效）
+> 注：OpenAlex 2026-12-22 检索快照步骤与已废止的 `first_wave`（PatchTST/TimesNet/TimeMixer）执行顺序记录已移至 `ARCHIVE_cn.md` §2.4 备查。
 
 - **Tao 2024（PTFNet）-> `field_baseline_candidate`**：p8 明确用 PVOD
   的 station01 和 station08，NWP 提前 28–54 h，输入过去 LMD + 次日 NWP
@@ -112,7 +76,8 @@ PVOD 入口。**这三者都是通用时序模型，不是光伏领域论文基�
 
 - PatchTST：`blocked_cpu_smoke`（S-1=station00，1 epoch 20.1 min，未复现；
   只运行 S-1 是因为 S-2 在论文 Table 1 为 station04 而仓库 `S-2.csv` 为
-  station01，冲突未解决）。产物说明见同目录 `patchtst/README.md`。
+  station01，冲突未解决；当时 1 epoch 试运行残件记录见 `ARCHIVE_cn.md` §2.3，
+  原 `method_controls/patchtst/` 残件已删除）。
 - XGBoost、Random Forest：`reproduced_unified`（87 折
   business_day_ahead，nRMSE 14.06/13.84 为当时 1 seed 历史记录），属方法
   对照；当前 3 seeds 均值结果（XGBoost 14.07%、RF 13.77%）汇总在
@@ -154,7 +119,7 @@ Mayer & Gróf（2021）物理模型链、Larson（2016）NWP 最小二乘。
 1. 逐篇完成方法与 PVOD 的映射记录、独立脚本与配置、3–5 折烟测、
    全 87 折运行。输出写到
    `projects/pv_pvod_day_ahead/reports/<method>_business_day_ahead/`；逐样本预测
-   parquet 只留本地，汇总 CSV/JSON 入库。现有 7 个模型只作参考，
+   parquet 只留本地；按现行规则 `reports/` 下新汇总文件也只留本地不入 Git。现有 7 个模型只作参考，
    不称为最终模型，不改它们的主结果。
 2. 每轮复核代码与结果：逐行代码检查、指标由保存预测复算、样本覆盖与
    折一致性、业务时点与训练截止断言、与原文公式和固定参数核对。
