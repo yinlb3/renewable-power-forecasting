@@ -1,0 +1,18 @@
+# LoRA (route C) hyperparameters from literature/community defaults.
+# No HPO: lr 1e-4 (LoRA/QLoRA/PEFT range), r=8, alpha=8 (LuRA default),
+# dropout 0.05 and wd 0.01 (community/PEFT defaults added), targets all
+# attention projections incl. o_proj.
+model:
+  llm_mode: hf_lora
+  lora_rank: 8
+  lora_alpha: 8.0
+  lora_dropout: 0.05
+  lora_target_substrings:
+    - 'q_proj'
+    - 'k_proj'
+    - 'v_proj'
+    - 'o_proj'
+    - 'in_proj_qkv'
+training:
+  learning_rate: 0.0001
+  weight_decay: 0.01

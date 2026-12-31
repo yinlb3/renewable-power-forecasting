@@ -257,3 +257,32 @@
 - exp4 分层（复用 exp1）：`ours_nwp` 在 7 个 lead_day 与 4 个晴空指数层均最低（lead_day 1–7：13.38/12.72/10.12/11.48/12.28/13.54/11.84；cs 四层：14.24/12.65/10.08/12.58）。
 - **与旧单 seed §9 对照**（同测试集）：exp1/exp2 基本一致（±0.01 pp）；exp3 的 frozen 由 12.760→12.646、lora 12.242→12.098，原因是确定性内核 + 新代码下训练轨迹变化。注意随机 bank 现随运行 seed 变化（旧代码固定 cfg seed）。
 - **未做（下轮）**：seed 2–5、双协议（global_calendar，旧 gc 缓存已合并为 `qwen35_2b_prompt_cache_gc_merged.npz` 1527×2048）、stride7、提示词富化、混合方案、Pareto、TSFM 运行；所有脚本已就绪（`run_v2.py`、`stats_v2.py`、`trad_baselines_v2.py`、`prompt_diversity.py`、`reports/audit/stage2_check.py`、`reports/audit/hpo_v2.py`）。单 seed 推断用 2,000 次日块 bootstrap（seed 20261222）配对差 CI 与 Holm/BH 校正。
+### 10.4 LoRA 超参试验记录（最终采用 L0_baseline）
+
+- **最终/LoRA 主实验参数 = L0_baseline**：`lr=1e-4, weight_decay=0, lora_dropout=0, lora_rank=8, lora_alpha=8, lora_target_substrings=[q_proj,k_proj,v_proj,in_proj_qkv], lr_schedule=const, grad_accum_steps=1, batch_size=8, epochs=30, patience=6, warmup=3%`。v2 主实验 exp1–4 的 `route_hf_lora`（seed 20261222）一直按这套参数训练（12.098%），其余变体亦未改动。
+- 按与 L0 的差异命名（`hn_<id>` 表示相对 L0 的变更）：
+  | id | 相对 L0 的变化 | 单 seed test nRMSE% | 对 L0 差 (pp, 95% CI) | 处理 |
+  |---|---|---:|---|---|
+  | `L0_baseline` | —（基准） | **12.098** | 0 | 采用为主实验参数 |
+  | `hn_lit_d0.05_wd0.01_oproj`（L1） | `+dropout 0.05`、`+wd 0.01`、`+o_proj` | 12.251 | +0.155（−0.006..0.313，ns） | 弃用（点估计更差） |
+  | `hn_acc2_cos_oproj`（L2） | `+grad_accum 2`、`+cosine`、`+o_proj`，不早停 30ep | 12.311（best ep8） | +0.213（0.074..0.359，显著差） | 弃用 |
+  | `hn_cos_oproj`（L3） | `+cosine`、`+o_proj`（batch 8, lr 1e-4, patience 6） | 12.363（best ep6，ep12 早停） | +0.265（0.104..0.429，显著差） | 弃用 |
+  | `hn_b16_lr2e4`（L4） | 真 `batch_size=16` + `lr=2e-4` | — | — | 中止：显存 15.4/16.4 GB 贴顶、ep3 起速度骤降（未完成） |
+- 记录文件：`reports/extensions/lora_hparam_trials/lora_hparam_trials.{csv,json}`（含最优参数对照与命名规则）。试验产物：`reports/runs/v2_lora_lit_s20261222/`（L1）、`reports/runs/v2_lora_exp/lora_combo/`（L2）、`reports/runs/v2_lora_exp/r_co2_v2/`（L3）；`v2_lora_exp/r_co2_lr1e4` 为 L3 的同配置首跑（未保留完整快照，结果与 L3 一致：ep4/6 附近同样差于 L0）。
+- 说明：以上均为单 seed（20261222）验证，不做 HPO；文献默认值初值（cosine、o_proj、wd/dropout、真 batch 16）经数据检验未带来改善，故固定采用 L0_baseline（其 lr=1e-4 来自旧 cache HPO 统一超参，本表如实记录 LoRA 专属尝试全部被否）。
+### 10.5 LoRA 主视角消融（seed 20261222，单 seed，`reports/runs/v2_lora_abl_s20261222/`）
+
+> 口径：`model.llm_mode=hf_lora`，L0_baseline 参数；`lora_no_llm` 用 `llm_mode=none, no_llm_ref_mode=hf_lora`（2 层 NoLLM 主干 396,544 参数，与 cache 版 `ablation_no_llm` 的 1 层 ff=890 295,418 参数结构不同，不能直接互换）；`lora_hist` 为可选扩展输入。每变体 29,090 行；`contrasts_adj.csv` 含 Holm/BH。
+
+| 变体 | nRMSE% | 对 lora_full 差 (pp, 95% CI) | Holm p | 训练耗时 (s) |
+|---|---:|---|---:|---:|
+| `lora_full`（基线） | **12.102** | — | — | 371.5 |
+| `lora_static_prompt` | 12.114 | +0.012 (−0.025, 0.051) | 1.0 | 326.0 |
+| `lora_hist`（可选） | 12.117 | +0.018 (−0.177, 0.205) | 1.0 | 361.7 |
+| `lora_concat_fusion`（去门控→拼接） | 13.108 | **+1.013** (0.680, 1.349) | 0.0 | 433.7 |
+| `lora_shuffled_prompt` | 13.377 | **+1.276** (0.823, 1.755) | 0.0 | 657.3 |
+| `lora_no_site` | 13.409 | **+1.309** (0.853, 1.790) | 0.0 | 576.1 |
+| `lora_no_llm` | 14.286 | **+2.192** (1.739, 2.685) | 0.0 | 37.8 |
+
+- 结论（LoRA 主视角）：文本/LLM 支路是最大贡献项（去 LLM 差 +2.19）；站点信息、FiLM 门控注入、提示与样本的实例对应（shuffled）均显著必要；**动态情景文案本身（static）与历史出力（hist）无增益**。
+- 与 cache 版 exp2 方向一致但惩罚更大（cache：concat −0.002 ns、shuffled +0.079 ns、no_site +0.409、no_llm +2.138），支持“LoRA 真正在用 prompt token，而 cache 路线对提示内容不敏感”。

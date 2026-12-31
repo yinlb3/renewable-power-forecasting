@@ -1,0 +1,15 @@
+{
+ "actor": "C_lora",
+ "seed": 20261222,
+ "entries": [
+  "lora_full",
+  "lora_static_prompt",
+  "lora_no_site",
+  "lora_concat_fusion",
+  "lora_shuffled_prompt",
+  "lora_no_llm",
+  "lora_hist"
+ ],
+ "protocol": "per_station",
+ "note": "LoRA-route ablations; single seed; 2026-12-31"
+}

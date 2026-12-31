@@ -97,3 +97,17 @@
 - **本轮交付（单 seed 20261222，per_station）**：`reports/runs/v2_main_s20261222/` exp1–4 全量，`verify_v2_run` 17/17 通过；结果见 `results_cn.md` §10。
 - **本轮未交付（保留计划，下轮）**：seed 2–5（P4）、global_calendar 双协议对照（P5）、stride7 敏感性、传统基线两协议 5 seed 重跑、提示词富化/昼间统计消融、LGBM 残差混合、路线 Pareto 重训（复用既有 timing）、TSFM 运行。
 - **统一超参**：沿用既有选定 lr=1e-4、wd=0、dropout=0.1、d_model=128（val 复核 10.822，与旧 10.880 同级），全部变体一致，不逐模型调参。
+### 7.2 LoRA 超参最终确定（2026-12-31）
+
+- **主实验 LoRA 参数固定为 `L0_baseline`**：`lr=1e-4, wd=0, dropout=0, rank=8, alpha=8, target=[q_proj,k_proj,v_proj,in_proj_qkv], lr_schedule=const, grad_accum=1, batch=8, epochs=30, patience=6, warmup 3%`。全部 v2 主实验（exp1–4，seed 20261222）本来就用这套；其余变体无需重跑。
+- 文献默认值尝试（L1 `+dropout0.05 +wd0.01 +o_proj` 12.251、L2 `+grad_accum2 +cosine +o_proj` 12.311、L3 `+cosine +o_proj` 12.363）全部差于 L0（12.098），L4 真 `batch16+lr2e-4` 因显存贴顶中止。记录见 `reports/extensions/lora_hparam_trials/` 与 `results_cn §10.4`。
+- 结论：不做 LoRA 专属 HPO；保留 L0_baseline，按“与 L0 的差异”命名尝试组（`hn_*`）。
+### 7.3 本地保存模型参数的目录约定
+
+- 从 2026-12-31 起，之后需要落盘训练的模型参数统一保存到仓库根 `local_models/runs/`（Git 已忽略，属本地产物，不提交/上传）；文件夹名须带区分信息，建议 `<日期>_<项目>_<协议>_<模型或变体>_<seed>`，例如 `20261231_lora_combo_per_station_hf_lora_s20261222/`。
+- 目前历史训练**未保存**任何训练权重（trainer 仅内存 best_state，不写盘）；如需事后提取快照，可在 Trainer 中加 checkpoint 导出钩子再导出到该目录。
+- 预训练权重仍在 `D:/models/Qwen3.5-2B` 等，不随实验复制。
+### 7.4 LoRA 主视角消融（§7.4）
+
+- 2026-12-31 完成 seed 20261222 单 seed 的 LoRA 消融网格（`reports/runs/v2_lora_abl_s20261222/`，7 变体，含可选 hist）：`lora_full` 12.102 为基准，`static` +0.012／`hist` +0.018 不显著，`concat` +1.013、`shuffled` +1.276、`no_site` +1.309、`no_llm` +2.192 均显著变差。结果见 `results_cn §10.5`，含 Holm/BH 校正（`contrasts_adj.csv`）。
+- 修复：`models.py` forward 的 FiLM 分支加 dtype 对齐（`ctx.to(film weight dtype)`，`fs/fb` 回 `h_num.dtype`），解决 `no_site` 变体下 `mat1 and mat2 must have the same dtype (BFloat16 vs Float)`；`lora_ablation.py` 增加 `--skip-existing` 断点复用、`hist.get('predict_peak_vram_gb', 0.0)` 容错。

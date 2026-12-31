@@ -1,0 +1,19 @@
+# LoRA (route C) combined literature-based overrides: grad accumulation 2
+# (effective batch 16), cosine LR schedule, and full attention targets
+# including o_proj. Applied together for a single seed-20261222 experiment.
+model:
+  llm_mode: hf_lora
+  lora_rank: 8
+  lora_alpha: 8.0
+  lora_dropout: 0.0
+  lora_target_substrings:
+    - 'q_proj'
+    - 'k_proj'
+    - 'v_proj'
+    - 'o_proj'
+    - 'in_proj_qkv'
+training:
+  learning_rate: 0.0001
+  weight_decay: 0.0
+  grad_accum_steps: 2
+  lr_schedule: 'cosine'

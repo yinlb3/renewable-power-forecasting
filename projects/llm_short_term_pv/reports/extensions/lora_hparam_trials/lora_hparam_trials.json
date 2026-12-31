@@ -1,0 +1,78 @@
+{
+ "primary_lora_config": {
+  "id": "L0_baseline",
+  "source": "v2_main_s20261222 exp3 route_hf_lora (seed 20261222)",
+  "model": {
+   "llm_mode": "hf_lora",
+   "lora_rank": 8,
+   "lora_alpha": 8.0,
+   "lora_dropout": 0.0,
+   "lora_target_substrings": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "in_proj_qkv"
+   ]
+  },
+  "training": {
+   "learning_rate": 0.0001,
+   "weight_decay": 0.0,
+   "lr_schedule": "const",
+   "grad_accum_steps": 1,
+   "batch_size": 8,
+   "epochs": 30,
+   "patience": 6,
+   "warmup_ratio": 0.03
+  },
+  "test_nrmse_pct_s20261222": 12.098,
+  "note": "main v2 experiment (exp1-4) already used this config; no rerun needed"
+ },
+ "trials": [
+  {
+   "id": "L0_baseline",
+   "base": "-",
+   "changes": "baseline (lr 1e-4, wd 0, dropout 0, rank 8, alpha 8, const lr, target q/k/v/in_proj_qkv, batch 8, patience 6)",
+   "test_nrmse_pct": 12.098,
+   "delta_pp": 0.0,
+   "ci": "0 (reference)",
+   "decision": "ADOPTED primary"
+  },
+  {
+   "id": "L1_lit",
+   "base": "L0_baseline",
+   "changes": "+dropout0.05 +wd0.01 +o_proj",
+   "test_nrmse_pct": 12.251,
+   "delta_pp": 0.155,
+   "ci": "-0.006..0.313 (ns)",
+   "decision": "rejected (ns, worse point)"
+  },
+  {
+   "id": "L2_combo_acc2_cos_oproj",
+   "base": "L0_baseline",
+   "changes": "+grad_accum2 +cosine +o_proj (no early stop, 30ep)",
+   "test_nrmse_pct": 12.311,
+   "delta_pp": 0.213,
+   "ci": "0.074..0.359 (sig worse)",
+   "decision": "rejected (worse)"
+  },
+  {
+   "id": "L3_cos_oproj_lr1e4",
+   "base": "L0_baseline",
+   "changes": "+cosine +o_proj (batch 8, lr 1e-4, patience 6)",
+   "test_nrmse_pct": 12.363,
+   "delta_pp": 0.265,
+   "ci": "0.104..0.429 (sig worse)",
+   "decision": "rejected (worse)"
+  },
+  {
+   "id": "L4_b16_lr2e4",
+   "base": "L0_baseline",
+   "changes": "batch16 +lr2e-4 (real batch 16)",
+   "test_nrmse_pct": null,
+   "delta_pp": null,
+   "ci": null,
+   "decision": "aborted: OOM-adjacent slowdown at 15.4GB/16.4GB, ep3 stalled"
+  }
+ ],
+ "naming_rule": "hn_<id> = changes vs L0_baseline (e.g. hn_lit_d0.05_wd0.01_oproj)"
+}

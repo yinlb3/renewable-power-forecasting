@@ -1,0 +1,6 @@
+trial_id,base,artifact,changes_vs_baseline,test_nrmse_pct,delta_vs_L0_pp,ci_or_note,decision
+L0_baseline,-,projects/llm_short_term_pv/reports/runs/v2_main_s20261222/exp3_route_hf_lora_s20261222_preds.parquet,"baseline (lr 1e-4, wd 0, dropout 0, rank 8, alpha 8, const lr, target q/k/v/in_proj_qkv, batch 8, patience 6)",12.098,0.0,0 (reference),ADOPTED primary
+L1_lit,L0_baseline,projects/llm_short_term_pv/reports/runs/v2_lora_lit_s20261222/exp3_route_hf_lora_s20261222_preds.parquet,+dropout0.05 +wd0.01 +o_proj,12.251,0.155,-0.006..0.313 (ns),"rejected (ns, worse point)"
+L2_combo_acc2_cos_oproj,L0_baseline,projects/llm_short_term_pv/reports/runs/v2_lora_exp/lora_combo/ep8_preds.parquet,"+grad_accum2 +cosine +o_proj (no early stop, 30ep)",12.311,0.213,0.074..0.359 (sig worse),rejected (worse)
+L3_cos_oproj_lr1e4,L0_baseline,projects/llm_short_term_pv/reports/runs/v2_lora_exp/r_co2_v2/ep6_preds.parquet,"+cosine +o_proj (batch 8, lr 1e-4, patience 6)",12.363,0.265,0.104..0.429 (sig worse),rejected (worse)
+L4_b16_lr2e4,L0_baseline,,batch16 +lr2e-4 (real batch 16),,,,"aborted: OOM-adjacent slowdown at 15.4GB/16.4GB, ep3 stalled"

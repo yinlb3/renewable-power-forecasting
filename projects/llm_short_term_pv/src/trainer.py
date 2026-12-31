@@ -116,33 +116,41 @@ class Trainer:
         mark = max(1, n_batches // 10)
         if prog is not None:
             prog['mark'] = mark
+        accum = max(1, int(self._cfg['training'].get(
+            'grad_accum_steps', 1) or 1))
+        n_b = len(loader)
         for b_i, batch in enumerate(loader, start=1):
             xb = {
                 k: v.to(self._device) for k, v in batch.items()
                 if isinstance(v, torch.Tensor)
             }
-            opt.zero_grad(set_to_none=True)
+            if (b_i - 1) % accum == 0:
+                opt.zero_grad(set_to_none=True)
             with torch.autocast(device_type='cuda', enabled=self._use_amp):
                 pred = self._model(xb)
                 loss = self._loss(pred, xb['y'], xb['mask'])
+            loss = loss / float(accum)
             if self._use_amp:
                 scaler_amp.scale(loss).backward()
-                scaler_amp.unscale_(opt)
             else:
                 loss.backward()
-            if self._clip > 0:
-                torch.nn.utils.clip_grad_norm_(
-                    [p for p in self._model.parameters() if p.requires_grad],
-                    self._clip,
-                )
-            if self._use_amp:
-                scaler_amp.step(opt)
-                scaler_amp.update()
-            else:
-                opt.step()
-            if lr_sched is not None:
-                lr_sched.step()
-            tot_loss += float(loss.detach().item()) * int(xb['x'].shape[0])
+            step_now = (b_i % accum == 0) or (b_i == n_b)
+            if step_now:
+                if self._use_amp:
+                    scaler_amp.unscale_(opt)
+                if self._clip > 0:
+                    torch.nn.utils.clip_grad_norm_(
+                        [p for p in self._model.parameters()
+                         if p.requires_grad], self._clip)
+                if self._use_amp:
+                    scaler_amp.step(opt)
+                    scaler_amp.update()
+                else:
+                    opt.step()
+                if lr_sched is not None:
+                    lr_sched.step()
+            tot_loss += float(loss.detach().item()) * accum * int(
+                xb['x'].shape[0])
             n_seen += int(xb['x'].shape[0])
             mean_l = tot_loss / max(n_seen, 1)
             if bar is not None:
@@ -180,16 +188,16 @@ class Trainer:
         tot, n_seen = 0.0, 0
         with torch.no_grad():
             for batch in loader:
-                xb = {k: v.to(self._device
-                    ) for k, v in batch.items() if isinstance(v, torch.Tensor)}
+                xb = {k: v.to(self._device) for k, v in batch.items()
+                      if isinstance(v, torch.Tensor)}
                 pred = self._model(xb)
                 loss = self._loss(pred, xb['y'], xb['mask'])
                 tot += float(loss.item()) * int(xb['x'].shape[0])
                 n_seen += int(xb['x'].shape[0])
         return tot / max(n_seen, 1)
 
-    def fit(self, train_ds, val_ds, desc: str = 'train', seed: int | None = None
-    ) -> dict:
+    def fit(self, train_ds, val_ds, desc: str = 'train',
+            seed: int | None = None, snap_cb=None, snap_after=None) -> dict:
         """Fit model with early stopping on validation loss."""
         t0 = time.perf_counter()
         if torch.cuda.is_available():
@@ -208,14 +216,26 @@ class Trainer:
         patience = int(t_cfg['patience'])
         warmup_ratio = float(t_cfg['warmup_ratio'])
         batch_size = int(t_cfg['batch_size'])
-        steps_per_epoch = max((len(train_ds) + batch_size - 1)
-                              // batch_size, 1)
+        accum = int(t_cfg.get('grad_accum_steps', 1) or 1)
+        accum = max(1, accum)
+        steps_per_epoch = max(
+            (len(train_ds) + batch_size * accum - 1) // (batch_size * accum),
+            1)
         warmup_steps = int(round(
             warmup_ratio * epochs * steps_per_epoch))
+        cos = bool(t_cfg.get('lr_schedule', 'const') == 'cosine')
         lr_sched = None
-        if warmup_steps > 0:
+        if warmup_steps > 0 or cos:
             def _lr_lambda(step: int) -> float:
-                return min(1.0, float(step + 1) / float(warmup_steps))
+                total = max(warmup_steps + epochs * steps_per_epoch, 1)
+                if step < warmup_steps:
+                    return float(step + 1) / float(warmup_steps)
+                if not cos:
+                    return 1.0
+                prog_t = float(step - warmup_steps) / float(
+                    max(epochs * steps_per_epoch, 1))
+                prog_t = min(prog_t, 1.0)
+                return 0.5 * (1.0 + np.cos(np.pi * prog_t))
             lr_sched = torch.optim.lr_scheduler.LambdaLR(opt, _lr_lambda)
         best_loss, best_ep, bad = float('inf'), -1, 0
         best_state = None
@@ -244,6 +264,9 @@ class Trainer:
             finally:
                 if bar is not None:
                     bar.close()
+            if snap_cb is not None and snap_after is not None and \
+                    ep in snap_after:
+                snap_cb(ep)
             va_loss = self._eval_loss(val_ds)
             tr_hist.append(tr_loss)
             va_hist.append(va_loss)
@@ -285,6 +308,8 @@ class Trainer:
             'configured_epochs': int(t_cfg['epochs']),
             'configured_patience': int(t_cfg['patience']),
             'configured_batch_size': int(t_cfg['batch_size']),
+            'grad_accum_steps': accum,
+            'lr_schedule': str(t_cfg.get('lr_schedule', 'const')),
         })
         return {'best_epoch': int(best_ep), 'best_val_loss': float(
                 best_loss), 'train_loss': tr_hist, 'val_loss': va_hist,
@@ -292,6 +317,8 @@ class Trainer:
                 'learning_rate': float(t_cfg['learning_rate']),
                 'weight_decay': float(t_cfg['weight_decay']),
                 'batch_size': int(t_cfg['batch_size']),
+                'grad_accum_steps': accum,
+                'lr_schedule': str(t_cfg.get('lr_schedule', 'const')),
                 'configured_epochs': int(t_cfg['epochs']),
                 'configured_patience': int(t_cfg['patience'])}
 
@@ -309,8 +336,8 @@ class Trainer:
         use_amp = self._use_amp
         with torch.no_grad():
             for batch in loader:
-                xb = {k: v.to(self._device
-                    ) for k, v in batch.items() if isinstance(v, torch.Tensor)}
+                xb = {k: v.to(self._device) for k, v in batch.items()
+                      if isinstance(v, torch.Tensor)}
                 with torch.autocast(device_type='cuda', enabled=use_amp):
                     pred = self._model(xb)
                 out.append(pred.detach().float().cpu().numpy())

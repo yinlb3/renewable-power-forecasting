@@ -127,7 +127,10 @@ class NwpLlmForecaster(nn.Module):
             ).unsqueeze(1) if self._use_site else 0.0
             if self._inject == 'film':
                 ctx = e_llm + (s_proj if self._use_site else 0.0)
-                fs, fb = self._film(ctx).chunk(2, dim=-1)
+                fd = self._film.weight.dtype
+                fs, fb = self._film(ctx.to(dtype=fd)).chunk(2, dim=-1)
+                fs = fs.to(dtype=h_num.dtype)
+                fb = fb.to(dtype=h_num.dtype)
                 h = (1.0 + self._gate * fs) * h_num + self._gate * fb
             else:
                 parts = [h_num, e_llm.expand(-1, h_num.shape[1], -1)]
