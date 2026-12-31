@@ -26,7 +26,7 @@ only in `core/`, and repository-level tools live only in `scripts/`.
 | Subproject path | Topic and current status |
 |---|---|
 | `projects/pv_pvod_day_ahead/` | PVOD v5 day-ahead PV power forecasting; primary protocol `business_day_ahead` (main report `report_cn.md`) |
-| `projects/llm_short_term_pv/` | LLM-based short-term PV power forecasting (Qwen3.5-2B); current v2 unified protocol with LoRA main model (plan `research_plan_cn.md`, results `results_cn.md`; first-round 5-seed results archived in `ARCHIVE_cn.md`) |
+| `projects/llm_short_term_pv/` | LLM-based PV output forecasting (Qwen3.5-2B). The 7-day v2 line was withdrawn on 2026-12-31; the subproject is being revised to day-ahead (1-day) horizon with 10-station shared modeling (historical plan `research_plan_cn.md`; withdrawal notes in `ARCHIVE_cn.md`) |
 
 ## Current primary results
 
@@ -55,16 +55,18 @@ chain 19.05%; MATNet `fw` adaptation 14.98%; non-primary improvement candidate
 `f_phys_ctx` 12.75% (promotion requires explicit user approval). Persson GBRT
 is excluded from day-ahead baselines (1–6 h task).
 
-### LLM short-term PV (`projects/llm_short_term_pv`)
+### LLM PV output subproject (`projects/llm_short_term_pv`)
 
-Under the current v2 unified protocol (`per_station`, reproducibility seed
-20261222, LoRA `L0_baseline` parameters), the proposed LoRA-conditioned model
-reaches **12.098% nRMSE**, compared with scheme A (offline cache) 12.244%,
-scheme B (frozen backbone) 12.646%, PatchTST 13.751% and CrossVar 14.968%.
-Details and LoRA main-model ablations are in
-[projects/llm_short_term_pv/results_cn.md](projects/llm_short_term_pv/results_cn.md)
-(Chinese). Abandoned first-round and withdrawn results are kept only in
-[ARCHIVE_cn.md](ARCHIVE_cn.md) and must never be cited as current results.
+**Withdrawn 7-day v2 line (2026-12-31).** Its 7-day NWP windows concatenated
+seven different daily-ahead runs rather than a single operational run and its
+reported metrics (including 12.098% nRMSE) are withdrawn. `results_cn.md` and
+the v2 summary CSV/JSON files were removed from Git tracking and archived
+locally outside the repository. The current revision uses a 1-day horizon
+following published PVOD window rules on all 10 stations; its manuscript and
+tables are local working files (`paper/manuscript/论文_v4.md`, untracked) and
+no Git-tracked summary is published yet. All withdrawn protocols are
+documented in [ARCHIVE_cn.md](ARCHIVE_cn.md) and must never be cited as
+current results.
 
 ## Environment and usage
 

@@ -43,14 +43,14 @@ description: Project guide for the public-data renewable power forecasting study
     `lgbm_full` 12.93%. Metric `nrmse_cap_pct` (daytime); ACC is auxiliary and
     never `100 - nrmse_cap_pct`. Business timing: target day `D` uses WRF run
     initialized `D-2` 12 UTC, used at `D-1` 08:00 BJT (lead 28–51.75 h).
-  - `projects/llm_short_term_pv/` (`research_plan_cn.md`, `results_cn.md`):
-    Qwen3.5-2B BF16 scenario-condition LLM + NWP forecasting (7-day horizon).
-    Current mainline is the **v2 unified protocol** (`per_station`, fixed
-    reproducibility seed 20261222, `d_model=128`, `lr=1e-4`, `center_l2` with
-    train-only mean, deterministic settings), main model **scheme C (LoRA
-    `L0_baseline`)** with **12.098% nRMSE**. LoRA `L0_baseline` hyperparameters
-    are fixed (`r=8`, `alpha=8`, `lora_dropout=0`, targets
-    `q_proj/k_proj/v_proj/in_proj_qkv`, `wd=0`), no per-model HPO.
+  - `projects/llm_short_term_pv/` (`research_plan_cn.md`):
+    **Withdrawn 7-day line (2026-12-31, reference only — never cite)**:
+    PVOD 7-day inputs concatenated 7 different daily-ahead WRF runs, which is
+    not a single-run operational 7-day forecast. All 7-day v2 results
+    (including `12.098%`), caches, `results_cn.md` and `论文_v1`–`论文_v3`
+    drafts were archived outside Git with originals recycled on 2026-12-31
+    (see §7 and §8). Historical LoRA `L0` hyperparameters (`r=8`, `alpha=8`,
+    `lora_dropout=0`, `wd=0`) remain the reference starting point only.
 
 ## 2. Commands
 
@@ -98,6 +98,14 @@ python -X utf8 scripts/paper_reader.py outline <txt-or-pdf>
   "臂"); use formal terms "运行/执行" (not "跑"), "试运行/可行性验证" (not "冒烟"
   or "smoke" as prose), "无显著差异" (not "打平"), "固定" (not "锁死/钉住"),
   "模型规模" (not "档位"). Keep code identifiers and paths unchanged.
+- **出力 / 日前 terminology (mandatory, follows `论文_v3` style)**: in Chinese
+  manuscripts/prose/abstracts/titles/captions write **"出力"**, never generic
+  "功率" (only exceptions: fixed technical names such as 逆变器额定功率 and
+  verbatim published titles such as GB/T 40607—2021 《调度侧风电或光伏功率预测
+  系统技术要求》; SI unit `MW` and capacity `装机容量` stay unchanged). For the
+  LLM PV task write **"日前预测" / "日前出力预测"**, never "短期预测". Accuracy
+  symbol η is written "准确率 η" and PVOD is "公共光伏出力数据集"; English uses
+  `Photovoltaic Output Forecasting` / `power output` to match.
 
 ## 5. Git workflow
 
@@ -151,7 +159,59 @@ python -X utf8 scripts/paper_reader.py outline <txt-or-pdf>
   - 2026-12-31: Repository consolidation — single history archive
     `ARCHIVE_cn.md`, obsolete/withdrawn summary files untracked from Git
     (kept locally), obsolete configs/scripts removed, `**/reports/` ignored.
-- In Progress: None.
-- Todo: Await user decision on committing/pushing the consolidation changes.
+- In Progress:
+  - `llm_short_term_pv` revision on PVOD **1-day** horizon following NC
+    (Zhang et al. 2026, Cross-Unet) data-window rules extended to all 10
+    stations with cross-station shared modeling (power `P/C` per-unit,
+    train-only shared weather scaler, drop windows with missing timestamps,
+    unified calendar 80/10/10 cuts, daily 00:00 BJT issue, single seed).
+    Withdrawn 7-day runs/drafts are archived **outside the repository**
+    (sibling folder `rpf_local_archive/`, never in Git) with originals in the
+    Windows Recycle Bin; never cite `12.098%` or 7-day results as current.
+- Todo: Await user decision on committing/pushing repository changes.
+
+## 8. Experiment-discussion sync and rerun/resume rules
+
+- **Experiment-discussion sync (interleaved workflow)**:
+  - GPU training runs in isolated background subprocesses and does not
+    consume chat tokens. While training runs, continue parallel discussion
+    and non-GPU work (analysis, table/plot scripts, verification, manuscript
+    drafting) instead of blocking the conversation or tight polling loops.
+  - User messages are often interjections mid-task: answering a new message
+    **never cancels unfinished earlier tasks or pending reasoning**. Merge
+    unfinished prior items with the new request into one persistent backlog
+    (local working copy `.workbuddy/goal/merged_backlog.md`, never committed)
+    and advance both under the goal-timeline / unattended mode (no proactive
+    questions or permission requests during unattended runs).
+  - Watch background task notifications and live logs actively. On a real
+    failure, fix root cause and rerun cleanly (fail-fast over silent partial
+    batches). Verify live process state before reacting to a notification,
+    because stopped/replaced old tasks also emit exit-code notifications.
+- **Rerun vs resume rules (no luck-based mixing)**:
+  - **No rerun needed**: changes that do not alter model inputs, weights,
+    training math or evaluation data (summary/table generation, display
+    labels, bootstrap/verification scripts, dashboard progress display,
+    plotting, manuscript text) are applied in place or in parallel on saved
+    predictions/metadata without touching running training.
+  - **Resume allowed**: after interruption under an **unchanged** config and
+    frozen code version, restart the queue and skip completed variants only
+    when prediction/metric files **and model files** exist and pass model
+    reload checks. A variant interrupted mid-training restarts from scratch
+    unless a full optimizer/scheduler checkpoint was explicitly saved and
+    verified. Each new config writes to a **fresh** output directory so stale
+    files from older configs can never be picked up by skip checks.
+  - **Mandatory full rerun (never warm-start, never mix in one table)**:
+    any change to prompt text, prompt thresholds or token budget, input
+    features, window length or split dates, missing-data handling, model
+    architecture, fusion mode, LoRA rank/alpha/targets or loss function.
+    Discard partial runs from the old config; do not continue training from
+    their weights and do not mix old-config and new-config predictions in
+    the same comparison or paired significance test.
+  - **Freeze training code during a live queue**: because the queue spawns
+    fresh Python subprocesses per variant, do **not** edit shared training,
+    model or dataset code on disk while the queue is running (later variants
+    would load a different code version into the same table). Edit only
+    separate summary/plot/verification/manuscript files until the queue ends,
+    or stop the queue cleanly and restart after the planned code change.
 
 Last Updated: 2026-12-31

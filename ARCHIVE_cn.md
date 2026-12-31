@@ -4,13 +4,19 @@
 > **禁止引用规则**：本文件中的任何数值、结论与排名均**不得**作为当前论文或报告的有效结果引用；当前有效结果一律以下列文档为准：
 > - 根入口：[README.md](README.md)（英文）/ [README_cn.md](README_cn.md)（中文）
 > - PVOD 日前主报告：[projects/pv_pvod_day_ahead/report_cn.md](projects/pv_pvod_day_ahead/report_cn.md)
-> - LLM 短期光伏当前结果与计划：[projects/llm_short_term_pv/results_cn.md](projects/llm_short_term_pv/results_cn.md)、[projects/llm_short_term_pv/research_plan_cn.md](projects/llm_short_term_pv/research_plan_cn.md)
+> - LLM 光伏子项目原 7 天计划（已撤回）：[projects/llm_short_term_pv/research_plan_cn.md](projects/llm_short_term_pv/research_plan_cn.md)（原 `results_cn.md` 与 v2 汇总文件已移出 Git 并打包至仓外本地归档目录，原件经回收站清理）
 >
-> **存储说明**：为缩减 Git 跟踪体积，本次整合把下述历史轮次的旧汇总 CSV/JSON 从 Git 索引移出（取消跟踪）；本机磁盘上的原文件保留在 `projects/*/reports/` 原位置不动，且已被 `.gitignore` 的 `**/reports/` 规则忽略，不会再次提交。已提交到远端的历史版本仍可通过 Git 提交历史回溯。
+> **存储说明**：历史轮次旧汇总 CSV/JSON 从 Git 索引移出后，早期轮次原文件曾留在本地 `projects/*/reports/`；2026-12-31 撤回 v2 7 天口径时，相关运行结果、缓存与 v1–v3 手稿已统一打包至仓外 `rpf_local_archive` 目录（不入 Git），工作区内原文件已移入回收站。已提交到远端的历史版本仍可通过 Git 提交历史回溯。
 
 ---
 
-## 一、LLM 短期光伏子项目：历史轮次与作废结果
+## 一、LLM 光伏子项目：历史轮次与作废结果
+
+### 1.0 第二轮 v2 7 天统一协议撤回记录（2026-12-31 撤回）
+
+- **撤回对象**：`per_station` 协议、`d_model=128`、`lr=1e-4`、LoRA `L0_baseline`（r=8、α=8）的 7 天（672 时段）全部实验结果，包括主模型原报告 nRMSE 12.098%、方案A 12.244%、方案B 12.646% 及全部对应消融、随机对照和 L1–L3 超参结果，对应 `results_cn.md` 与 `v2_main_s20261222` 等运行汇总。
+- **撤回原因**：① 原 7 天数值输入把连续 7 个目标日各自的日前 NWP（各来自 `D_d−2` 12 UTC 起报）拼接成一条序列，不是预测发起时刻单次起报的连续 168 h 预报，窗口第 2～7 天引入了预测发起时尚未起报发布的 NWP；② 历史出力消融组在第 5～7 天滞后特征全为 0；③ 原提示词超 128 词元被硬截断，多数样本只保留开头部分。该任务口径已被用户裁决退回 PVOD 支持的日前 1 天尺度。
+- **处理方式**：7 天 v2 结果 CSV/JSON 移出 Git 跟踪并归档，本地工作稿 `论文_v1`～`论文_v3` 打包后移入回收站；新版手稿另存 `论文_v4`（本地工作文件，不入 Git）。
 
 ### 1.1 第一轮 5 seed 冻结协议与执行记录（2026-12-30 完成，2026-12-31 整体作废）
 

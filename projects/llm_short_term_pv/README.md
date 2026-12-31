@@ -1,21 +1,18 @@
-# LLM-Based Short-Term PV Power Forecasting
+# LLM-Based PV Output Forecasting
 
-基于 Qwen3.5-2B 气象情景条件与 LoRA 适配的短期光伏出力预测子项目（PVOD v5，7 天 168 h 多步、10 站联合建模）。当前主视角为方案C（LoRA），方案A（离线编码）与方案B（冻结主干）作使用方案对照。
+基于 Qwen3.5-2B 气象情景条件与 LoRA 适配的光伏出力预测子项目（PVOD v5，日前 1 天、10 站跨站共享建模）。原 7 天 168 h 口径已于 2026-12-31 撤回。
 
 ## 文档入口
 
-- **当前实验计划**：[research_plan_cn.md](research_plan_cn.md) — v2 协议口径、模型方案、固定超参、实验分组与运行规范。
-- **当前结果与结论**：[results_cn.md](results_cn.md) — 主实验、LoRA 超参定论与 LoRA 主模型消融的现行结果（唯一有效结果文档）。
-- **历史与作废归档（仅备查）**：[../../ARCHIVE_cn.md](../../ARCHIVE_cn.md) — 第一轮 5 seed、旧审计、作废单 seed 等历史记录集中于此，禁止作为当前结论引用。
-- **文献索引**：[literature/README.md](literature/README.md) 与 [阅读笔记索引与下载清单](literature/阅读笔记索引与下载清单_cn.md)。
-- **配置**：`config.yaml` 为基础配置；`config_v2_base.yaml` 为 v2 统一超参覆盖；本机私有覆盖用 `config.local.yaml`（Git 忽略）。
+- **历史实验计划（已撤回，仅备查）**：[research_plan_cn.md](research_plan_cn.md) — 原 v2 7 天协议口径与运行规范。
+- **撤回与历史归档（仅备查）**：[../../ARCHIVE_cn.md](../../ARCHIVE_cn.md) — 第一轮 5 seed、v2 7 天口径、旧审计与作废实验记录，禁止作为当前结论引用。
+- **当前修订交付（本地未跟踪）**：手稿 `paper/manuscript/论文_v4.md`（及同名 `.docx`、`.pdf`），数据与模型结果在 `projects/llm_short_term_pv/reports/runs/nc10_1d_v3_batch1/`。以上均为本地路径，不入 Git。
 
-## 当前核心结论（v2 协议，固定运行用于复现）
+## 当前口径与阶段性事实（1 天 NC 窗口取数、10 站共享、统一日历切分）
 
-- 所提 LoRA 模型整体 nRMSE 为 **12.098%**（η=87.902%，站-日合格率 93.214%），低于 PatchTST（13.751%）与 CrossVar（14.968%）等本文统一实现基线；方案A（离线编码）与方案B（冻结主干）分别为 12.244% 与 12.646%。
-- LoRA 相对冻结主干低 0.548 pp（波动范围 0.253～0.828 大于 0）；与方案A 差 0.146 pp 未达统计显著，选 LoRA 还因其训练快于方案B、免离线缓存维护。
-- LoRA 主模型消融表明：去情景编码、去站点、打乱提示、去门控改拼接分别使 nRMSE 相对统一 12.098% 基准升高 2.188、1.311、1.279、1.010 个百分点，而静态提示与历史出力无正增益；随机初始化 LoRA 主干比预训练主干高 0.523 pp，支持预训练表示先验在低秩微调下的作用。
-- 基线口径说明：`time_llm` 是无预训练 LLM 的原型重编程实现，已从论文剔除；`patchtst` 与 `cross_var` 为本文统一实现，非官方复现。传统基线中的 LightGBM 仅在实验记录中备查，当前论文稿未采用。
+- 数据取数遵循 PVOD 原文与 Zhang 等（Nature Communications, 2026, Cross-Unet）窗口规则：历史 96 步（6 个 LMD 实测气象 + 历史出力标幺值）与未来 96 步对齐 6 个 NWP 变量，含缺时间戳的窗口整窗舍弃不填补，统一日历 80%/10%/10% 切分（测试 297 个站-日、白天评价点 15,924 个）。
+- 出力以装机容量为基准值化为标幺值（P/C），气象变量采用训练段共享均值与标准差标准化。训练损失在全部 96 个时段计算，早停与指标在白天时段统计。
+- 现行表格以 `paper/manuscript/论文_v4.md` 及运行目录 `paper_tables/` 中的实测汇总为准；7 天 v2 的旧指标（12.098% 等）一律作废不引用。
 
 ## 环境与模型
 

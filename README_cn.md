@@ -23,7 +23,7 @@
 | 子项目路径 | 课题与当前状态 |
 |---|---|
 | `projects/pv_pvod_day_ahead/` | PVOD v5 日前光伏功率预测；主协议 `business_day_ahead`（主报告 `report_cn.md`） |
-| `projects/llm_short_term_pv/` | 基于大语言模型的短期光伏功率预测（Qwen3.5-2B）；当前主结果为 v2 统一协议 LoRA 主模型（计划 `research_plan_cn.md`、结果 `results_cn.md`；第一轮 5 seed 已归档至 `ARCHIVE_cn.md`） |
+| `projects/llm_short_term_pv/` | 基于大语言模型的光伏出力预测（Qwen3.5-2B）。原 7 天 v2 口径已于 2026-12-31 撤回，当前修订为日前 1 天口径、10 站共享建模（历史计划 `research_plan_cn.md`、撤回记录 `ARCHIVE_cn.md`） |
 
 ## 当前主结果
 
@@ -49,13 +49,14 @@
 属 1–6 h 短临任务已排除）；MATNet `fw` 适配 14.98%；改进候选 `f_phys_ctx` 12.75%
 （尚未晋升主表，须用户明确批准）。
 
-### LLM 短期光伏（`projects/llm_short_term_pv`）
+### LLM 光伏出力子项目（`projects/llm_short_term_pv`）
 
-在当前 v2 统一协议（`per_station` 协议，固定复现运行，LoRA `L0_baseline` 参数）下，
-所提 LoRA 模型整体 nRMSE 为 **12.098%**，低于方案A（离线编码）12.244%、方案B（冻结主干）
-12.646% 以及本文实现的 PatchTST 13.751% 和 CrossVar 14.968%。完整结果与 LoRA 主模型消融见
-[projects/llm_short_term_pv/results_cn.md](projects/llm_short_term_pv/results_cn.md)。
-已作废的第一轮结果与撤回口径只收在 [ARCHIVE_cn.md](ARCHIVE_cn.md) 备查，禁止作为当前结论引用。
+**7 天 v2 口径已撤回（2026-12-31）。** 原 7 天输入拼接了 7 个不同目标日的日前起报，
+并非单次业务起报的连续预报，其全部指标（含原 nRMSE 12.098%）一并撤回。原
+`results_cn.md` 与 v2 汇总 CSV/JSON 已从 Git 移出并归档至仓外本地目录。当前修订采用
+日前 1 天口径，在 PVOD 全部 10 个站点上做跨站共享建模。现行手稿与表格为本地未跟踪文件
+（`paper/manuscript/论文_v4.md`），Git 内暂不发布汇总结果表。所有撤回协议记录见
+[ARCHIVE_cn.md](ARCHIVE_cn.md)，禁止作为当前结论引用。
 
 ## 环境与运行
 
